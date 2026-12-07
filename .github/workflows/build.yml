@@ -142,8 +142,18 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/ios.pkg" "$IOS_URL"
           sudo installer -pkg "$RUNNER_TEMP/ios.pkg" -target /
           rm -f "$RUNNER_TEMP/editor.pkg" "$RUNNER_TEMP/ios.pkg"
-          ls /Applications/Unity/PlaybackEngines || true
-          echo "UNITY_EDITOR_PATH=/Applications/Unity/Unity.app/Contents/MacOS/Unity" >> "$GITHUB_ENV"
+          UNITY_APP=$(find /Applications -maxdepth 4 -type d -name "Unity.app" 2>/dev/null | head -n 1)
+          IOS_DIR=$(find /Applications -maxdepth 5 -type d -name "iOSSupport" 2>/dev/null | head -n 1)
+          echo "Unity.app: $UNITY_APP"
+          echo "iOSSupport: $IOS_DIR"
+          test -n "$UNITY_APP"
+          ENGINES="$(dirname "$UNITY_APP")/PlaybackEngines"
+          if [ -n "$IOS_DIR" ] && [ "$(dirname "$IOS_DIR")" != "$ENGINES" ]; then
+            sudo mkdir -p "$ENGINES"
+            sudo ln -s "$IOS_DIR" "$ENGINES/iOSSupport"
+          fi
+          ls -la "$ENGINES" || true
+          echo "UNITY_EDITOR_PATH=$UNITY_APP/Contents/MacOS/Unity" >> "$GITHUB_ENV"
           echo "UNITY_PROJECT_PATH=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
 
       - name: Activate Unity license
