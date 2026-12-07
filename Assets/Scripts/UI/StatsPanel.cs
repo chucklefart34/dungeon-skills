@@ -292,7 +292,7 @@ namespace DungeonSkills.UI
 
             sb.Append(Header("CURRENT AREA"));
             var run = DungeonRun.Current;
-            if (run == null) sb.Append("Hub (safe). Training Grounds enemies give XP but no loot.\n");
+            if (run == null) sb.Append("Hub (safe). Training Grounds enemies give XP and 1 coin each, but no items.\n");
             else
             {
                 var d = run.Config.DifficultyData;

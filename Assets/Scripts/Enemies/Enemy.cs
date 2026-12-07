@@ -28,11 +28,16 @@ namespace DungeonSkills.Enemies
         static readonly Color WindupTint = new Color(1.8f, 0.7f, 0.6f, 1f);
 
         public EnemyDefinition Def { get; private set; }
-        /// <summary>Training Grounds enemies give XP but never drop loot.</summary>
+        /// <summary>Training Grounds enemies give XP and a coin, but no item loot.</summary>
         public bool NoLoot;
         /// <summary>Global enemy speed multiplier (Heat curse: Frenzied).</summary>
         public static float SpeedMult = 1f;
         float _spawnAge;
+        static readonly System.Random PracticeRng = new System.Random();
+
+        /// <summary>Training Grounds enemies pay a flat practice reward (not affected by any stats).</summary>
+        static int PracticeCoins() => PracticeRng.Next(1000000) == 0 ? 5000000 : 1;
+        Transform _visual;
         public Health Health { get; private set; }
         public Vector3 Home { get; set; }
         public float LeashRadius { get; set; } = 12f;
@@ -66,7 +71,6 @@ namespace DungeonSkills.Enemies
             go.transform.SetParent(parent, false);
             go.transform.position = position;
             go.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
-            go.transform.localScale = Vector3.one * 0.05f;
 
             var cc = go.AddComponent<CharacterController>();
             cc.radius = def.Radius;
@@ -77,7 +81,13 @@ namespace DungeonSkills.Enemies
             var e = go.AddComponent<Enemy>();
             e.Def = def;
             e.Home = position;
-            e._model = EnemyLibrary.BuildModel(def.ModelId, go.transform);
+            // The model sits under a pivot so the spawn pop can scale the visuals without
+            // scaling the CharacterController (a scaled controller sinks into the floor).
+            var pivot = new GameObject("Visual").transform;
+            pivot.SetParent(go.transform, false);
+            pivot.localScale = Vector3.one * 0.05f;
+            e._visual = pivot;
+            e._model = EnemyLibrary.BuildModel(def.ModelId, pivot);
             e._flash = go.AddComponent<FlashController>();
 
             e.Health = go.AddComponent<Health>();
@@ -139,7 +149,7 @@ namespace DungeonSkills.Enemies
                 float p = Mathf.Clamp01(_spawnAge / 0.35f);
                 float c = 1.7f;
                 float ease = 1f + (c + 1f) * Mathf.Pow(p - 1f, 3f) + c * Mathf.Pow(p - 1f, 2f);
-                transform.localScale = Vector3.one * Mathf.Max(0.05f, ease);
+                if (_visual != null) _visual.localScale = Vector3.one * Mathf.Max(0.05f, ease);
             }
 
             if (Def.IsBoss) ActiveBoss = IsEngaged ? this : (ActiveBoss == this ? null : ActiveBoss);
@@ -414,7 +424,8 @@ namespace DungeonSkills.Enemies
             var heat = Dungeon.HeatState.Current;
             if (heat != null && heat.Volatile && !Def.IsBoss)
                 DelayedBlast.Spawn(transform.position, 2.4f, Def.Damage * _damageMult * 1.2f, 0.8f);
-            if (!NoLoot) LootPickup.Drop(Def.Loot, transform.position, LootRng, 0f, LootModifiers.Current.EnemyExtras, 1f);
+            if (NoLoot) LootPickup.SpawnCoins(PracticeCoins(), transform.position);
+            else LootPickup.Drop(Def.Loot, transform.position, LootRng, 0f, LootModifiers.Current.EnemyExtras, 1f);
             SkillRewards.Grant(SkillType.Combat, Def.Xp);
             if (Def.IsBoss && Hud.Instance != null)
                 Hud.Instance.Toast($"{Def.DisplayName} defeated!", 3f);

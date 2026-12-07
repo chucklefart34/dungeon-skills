@@ -100,7 +100,7 @@ namespace DungeonSkills.World
             var spawner = new GameObject("Spawner").AddComponent<EnemySpawner>();
             spawner.transform.SetParent(root, false);
             spawner.LeashRadius = 8f;
-            spawner.NoLoot = true;   // practice only: XP but no drops
+            spawner.NoLoot = true;   // practice only: XP and a coin, no item drops
             spawner.RespawnDelay = 6f;
             spawner.Add(EnemyLibrary.Slime, ArenaCenter + new Vector3(-2.5f, 0.1f, 2.5f));
             spawner.Add(EnemyLibrary.Slime, ArenaCenter + new Vector3(-2f, 0.1f, -3f), 1f);

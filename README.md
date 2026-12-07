@@ -113,7 +113,7 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 - **Drops:** each enemy has its own gear drops at about 0.2–1.5% each. Chests have better odds, and the Gemheart Golem drops the best gear. Voidreaver and Void Talisman drop only on Hard and Nightmare.
 - **RARE DROP!** alerts appear for anything under 5% (CRAZY RARE for Epic, INSANE for Legendary) and show your Magic Find bonus. Magic Find boosts every roll under 20%.
 - **Tooltips** show stars, base stats (after stars) plus the prefix bonus, the set bonus or ability, and a "RARE SWORD" style footer. On PC they also pop up when you hover a slot.
-- **Training Grounds** enemies give XP but never drop loot or coins. A Normal run is free when you can't afford the entry cost, so you can't get stuck broke.
+- **Training Grounds** enemies give XP and exactly 1 coin each, but never drop items. A Normal run is free when you can't afford the entry cost, so you can't get stuck broke.
 
 ## Phase 2/3 (in progress)
 
