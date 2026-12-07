@@ -205,6 +205,21 @@ namespace DungeonSkills.Visual
             return b.ToMesh("Signpost");
         });
 
+        /// <summary>A grassy burrow with a little doorway and a sign: where you switch animals.</summary>
+        public static Mesh AnimalDen() => Cached("den", () =>
+        {
+            var b = new MeshBuilder();
+            b.Blob(new Vector3(0f, 0.55f, 0f), new Vector3(1.5f, 0.9f, 1.3f), PaletteColor.GrassDark, 951, 0.12f);
+            b.Blob(new Vector3(0.6f, 1.1f, -0.3f), new Vector3(0.6f, 0.4f, 0.6f), PaletteColor.Grass, 952, 0.15f);
+            b.Prism(new Vector3(0f, 0f, 1.05f), 0.55f, 0.5f, 0.9f, 8, PaletteColor.WoodDark, PaletteColor.Wood, 22.5f);
+            b.Box(new Vector3(0f, 0.42f, 1.42f), new Vector3(0.62f, 0.8f, 0.1f), PaletteColor.Black);
+            b.Box(new Vector3(0f, 0.95f, 1.42f), new Vector3(0.9f, 0.14f, 0.16f), PaletteColor.Wood);
+            b.Box(new Vector3(-1.2f, 0.55f, 1.2f), new Vector3(0.1f, 1.1f, 0.1f), PaletteColor.WoodDark);
+            b.Box(new Vector3(-1.2f, 1.0f, 1.25f), new Vector3(0.7f, 0.32f, 0.06f), PaletteColor.WoodLight);
+            b.Blob(new Vector3(1.1f, 0.15f, 1.1f), new Vector3(0.3f, 0.2f, 0.3f), PaletteColor.FlowerYellow, 953, 0.2f);
+            return b.ToMesh("AnimalDen");
+        });
+
         public static Mesh Lantern() => Cached("lantern", () =>
         {
             var b = new MeshBuilder();

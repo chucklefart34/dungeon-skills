@@ -67,7 +67,10 @@ namespace DungeonSkills.Core
             _trainingRoot = TrainingGroundsBuilder.Build();
             Player = PlayerController.Create(HubBuilder.SpawnPoint);
             IsoCameraRig.Create(Player.transform);
-            Player.ApplyUpgrades(profile);
+            WorldEnvironment.Apply(EnvironmentSettings.Overworld);
+            var savedAnimal = AnimalLibrary.Get(profile.Animal);
+            Player.SetAnimal(savedAnimal ?? AnimalLibrary.Rabbit, profile);
+            if (savedAnimal == null) profile.Animal = "";
             profile.UpgradesChanged += () => Player.ApplyUpgrades(profile);
             profile.EquipmentChanged += () => Player.ApplyUpgrades(profile);
             profile.SkillLevelUp += (skill, level) => Player.ApplyUpgrades(profile);
@@ -85,10 +88,32 @@ namespace DungeonSkills.Core
                     $"You kept half of each stack and <color=#ffd36b>{coins} coins</color>.\nLost:\n" + ModalDialog.ItemLines(lost),
                     () => { }, new ModalDialog.Choice("OK", ModalDialog.Primary, () => { }));
             }
-            else if (!hadSave)
+            if (savedAnimal == null)
             {
-                Hud.Instance.Toast("Welcome, adventurer!\nTrain on the island to the east, then enter the Crystal Mines through the portal.", 6f);
+                AnimalSelectPanel.Instance.Open(true, animal =>
+                {
+                    ChooseAnimal(animal);
+                    Hud.Instance.Toast($"Welcome, {animal.Name}!\nTrain on the island to the east, then enter the Crystal Mines through the portal.", 6f);
+                });
             }
+        }
+
+        public void ChooseAnimal(AnimalDefinition animal)
+        {
+            Player.SetAnimal(animal, PlayerProfile.Current);
+            _autosaver.MarkDirty();
+            Combat.Shard.Burst(Player.transform.position + Vector3.up, Visual.PaletteColor.Gold, 16, 5f);
+        }
+
+        public void OpenAnimalDen()
+        {
+            if (_run != null || AnimalSelectPanel.Instance == null) return;
+            AnimalSelectPanel.Instance.Open(false, animal =>
+            {
+                if (animal == Player.Animal) return;
+                ChooseAnimal(animal);
+                Hud.Instance.PickupFeed($"You are now a {animal.Name}!", new Color(1f, 0.85f, 0.4f));
+            });
         }
 
         /// <summary>Opens the run setup screen (focus, difficulty, cost, rules) for a dungeon.</summary>

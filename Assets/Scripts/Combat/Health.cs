@@ -32,6 +32,8 @@ namespace DungeonSkills.Combat
         /// <summary>Height above the pivot where health bars and damage numbers appear.</summary>
         public float BarHeight = 1.6f;
         public bool Invulnerable;
+        /// <summary>Multiplies all incoming damage (e.g. Turtle 0.75).</summary>
+        public float DamageTakenMult = 1f;
 
         public float Current { get; private set; }
         public float LastDamageTime { get; private set; } = -999f;
@@ -54,6 +56,7 @@ namespace DungeonSkills.Combat
         public bool TakeDamage(DamageInfo info)
         {
             if (IsDead || Invulnerable || info.Amount <= 0f) return false;
+            info.Amount = Mathf.Max(1f, Mathf.Round(info.Amount * DamageTakenMult));
             Current = Mathf.Max(0f, Current - info.Amount);
             LastDamageTime = Time.time;
             Damaged?.Invoke(info);

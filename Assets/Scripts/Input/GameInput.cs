@@ -29,7 +29,26 @@ namespace DungeonSkills.Input
         /// <summary>Frame a menu was last closed on, so the key that closed it doesn't also trigger gameplay.</summary>
         public static int UIClosedFrame = -1;
 
-        static bool _uiInteract, _uiAttack, _uiDodge;
+        static bool _uiInteract, _uiAttack, _uiDodge, _uiAbility;
+
+        public static void PressAbility() => _uiAbility = true;
+
+        /// <summary>True once per ability press (Q / gamepad RB / ABILITY button).</summary>
+        public static bool ConsumeAbility()
+        {
+            bool pressed = _uiAbility;
+            _uiAbility = false;
+#if ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            if (k != null && k.qKey.wasPressedThisFrame) pressed = true;
+            var g = Gamepad.current;
+            if (g != null && g.rightShoulder.wasPressedThisFrame) pressed = true;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Q)) pressed = true;
+#endif
+            if (UIBlocking) return false;
+            return pressed;
+        }
 
         public static void PressInteract() => _uiInteract = true;
         public static void PressAttack() => _uiAttack = true;

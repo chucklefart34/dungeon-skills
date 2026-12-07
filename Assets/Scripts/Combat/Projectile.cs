@@ -14,17 +14,26 @@ namespace DungeonSkills.Combat
         GameObject _owner;
         const float Radius = 0.3f;
 
+        bool _crit;
+        PaletteColor _burst = PaletteColor.Crystal;
+
         public static Projectile Spawn(Mesh mesh, Vector3 position, Vector3 direction, float speed, float damage, Team team, GameObject owner)
+            => Spawn(mesh, position, direction, speed, damage, team, owner, false, true, PaletteColor.Crystal);
+
+        public static Projectile Spawn(Mesh mesh, Vector3 position, Vector3 direction, float speed, float damage, Team team, GameObject owner,
+            bool crit, bool glow, PaletteColor burst)
         {
             direction.y = 0f;
             direction.Normalize();
-            var go = SceneUtil.MeshObject("Projectile", mesh, null, position, 0f, 1f, LowPolyMaterials.Glow, false);
+            var go = SceneUtil.MeshObject("Projectile", mesh, null, position, 0f, 1f, glow ? LowPolyMaterials.Glow : null, !glow);
             go.transform.rotation = Quaternion.LookRotation(direction);
             var p = go.AddComponent<Projectile>();
             p._velocity = direction * speed;
             p._damage = damage;
             p._team = team;
             p._owner = owner;
+            p._crit = crit;
+            p._burst = burst;
             return p;
         }
 
@@ -44,11 +53,11 @@ namespace DungeonSkills.Combat
                         {
                             health.TakeDamage(new DamageInfo
                             {
-                                Amount = _damage, SourcePosition = transform.position - _velocity.normalized,
+                                Amount = _damage, Crit = _crit, SourcePosition = transform.position - _velocity.normalized,
                                 Knockback = 5f, Source = gameObject
                             });
                         }
-                        Shard.Burst(hit.point, PaletteColor.Crystal, 5, 3f, 0.6f);
+                        Shard.Burst(hit.point, _burst, 5, 3f, 0.6f);
                         Destroy(gameObject);
                         return;
                     }

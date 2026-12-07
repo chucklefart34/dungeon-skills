@@ -26,56 +26,48 @@ namespace DungeonSkills.Player
         bool _downed;
         float _downedBlend;
 
-        public static PlayerAvatar Create(Transform parent)
+        public static PlayerAvatar Create(Transform parent, AnimalDefinition animal)
         {
-            var root = new GameObject("Avatar");
+            var root = new GameObject("Avatar_" + animal.Id);
             root.transform.SetParent(parent, false);
             var avatar = root.AddComponent<PlayerAvatar>();
-            avatar.Build();
+            avatar.Build(animal);
             return avatar;
         }
 
-        void Build()
+        bool _showWeapon = true;
+
+        void Build(AnimalDefinition animal)
         {
+            var model = AnimalModels.Build(animal.Id);
+            _showWeapon = model.ShowWeapon;
             _body = new GameObject("Body").transform;
             _body.SetParent(transform, false);
 
-            // Legs pivot at the hips.
-            _legL = Limb("LegL", _body, new Vector3(-0.15f, 0.62f, 0f), LegMesh());
-            _legR = Limb("LegR", _body, new Vector3(0.15f, 0.62f, 0f), LegMesh());
+            var lp = model.LegPivot;
+            _legL = Limb("LegL", _body, new Vector3(-lp.x, lp.y, lp.z), model.Leg);
+            _legR = Limb("LegR", _body, lp, model.Leg);
+            SceneUtil.MeshObject("BodyMesh", model.Body, _body, Vector3.zero);
+            _torsoArmor = new GameObject("NoArmour");
+            _torsoArmor.transform.SetParent(_body, false);
 
-            var torso = new MeshBuilder();
-            torso.Prism(new Vector3(0f, 0.58f, 0f), 0.3f, 0.36f, 0.55f, 4, PaletteColor.ClothBlue, PaletteColor.ClothBlueDark, 45f, true);
-            _torsoArmor = SceneUtil.MeshObject("Armour", ArmorMesh(PaletteColor.ClothBlue), _body, Vector3.zero);
-            _torsoArmor.SetActive(false);
-            torso.Box(new Vector3(0f, 0.66f, 0f), new Vector3(0.56f, 0.1f, 0.46f), PaletteColor.Leather);
-            torso.Box(new Vector3(0f, 0.66f, 0.235f), new Vector3(0.12f, 0.1f, 0.03f), PaletteColor.Gold);
-            torso.Box(new Vector3(0f, 1.1f, 0f), new Vector3(0.6f, 0.12f, 0.5f), PaletteColor.ClothBlueDark);
-            SceneUtil.MeshObject("Torso", torso.ToMesh("Torso"), _body, Vector3.zero);
-
-            // Head pivots at the neck so it can bob slightly.
             _head = new GameObject("Head").transform;
             _head.SetParent(_body, false);
-            _head.localPosition = new Vector3(0f, 1.16f, 0f);
-            var head = new MeshBuilder();
-            head.Box(new Vector3(0f, 0.25f, 0f), new Vector3(0.46f, 0.44f, 0.42f), PaletteColor.Skin);
-            head.Box(new Vector3(0f, 0.5f, -0.03f), new Vector3(0.5f, 0.12f, 0.48f), PaletteColor.Hair);
-            head.Box(new Vector3(0f, 0.32f, -0.2f), new Vector3(0.5f, 0.38f, 0.1f), PaletteColor.Hair);
-            head.Box(new Vector3(-0.1f, 0.27f, 0.215f), new Vector3(0.06f, 0.09f, 0.02f), PaletteColor.Black);
-            head.Box(new Vector3(0.1f, 0.27f, 0.215f), new Vector3(0.06f, 0.09f, 0.02f), PaletteColor.Black);
-            SceneUtil.MeshObject("HeadMesh", head.ToMesh("Head"), _head, Vector3.zero);
+            _head.localPosition = model.HeadPivot;
+            SceneUtil.MeshObject("HeadMesh", model.Head, _head, Vector3.zero);
 
-            // Arms pivot at the shoulders.
-            _armL = Limb("ArmL", _body, new Vector3(-0.38f, 1.08f, 0f), ArmMesh());
-            _armR = Limb("ArmR", _body, new Vector3(0.38f, 1.08f, 0f), ArmMesh());
+            var ap = model.ArmPivot;
+            _armL = Limb("ArmL", _body, new Vector3(-ap.x, ap.y, ap.z), model.ArmL);
+            _armR = Limb("ArmR", _body, ap, model.ArmR);
 
             // The sword is held in the right hand. At rest the blade points forward;
             // during swings it rotates to extend the arm.
             HandSocketR = new GameObject("HandSocketR").transform;
             HandSocketR.SetParent(_armR, false);
-            HandSocketR.localPosition = new Vector3(0f, -0.48f, 0.02f);
+            HandSocketR.localPosition = model.HandOffset;
             HandSocketR.localRotation = SocketRest;
             _sword = SceneUtil.MeshObject("Sword", SwordMesh(PaletteColor.StoneLight), HandSocketR, new Vector3(0f, 0.2f, 0f));
+            _sword.SetActive(_showWeapon);
 
             // Pickaxe, shown while mining.
             var pick = new MeshBuilder();
@@ -121,17 +113,13 @@ namespace DungeonSkills.Player
                 _sword.GetComponent<MeshFilter>().sharedMesh = SwordMesh(blade);
                 _sword.transform.localScale = new Vector3(bladeScale, bladeScale, bladeScale);
             }
-            if (_torsoArmor != null)
-            {
-                _torsoArmor.SetActive(showArmor);
-                if (showArmor) _torsoArmor.GetComponent<MeshFilter>().sharedMesh = ArmorMesh(armor);
-            }
+            // Animals don't wear the old humanoid chest plate; armour shows up in their stats.
         }
 
         /// <summary>Swap between the sword and the pickaxe.</summary>
         public void SetTool(bool pickaxe)
         {
-            if (_sword != null) _sword.SetActive(!pickaxe);
+            if (_sword != null) _sword.SetActive(!pickaxe && _showWeapon);
             if (_pickaxe != null) _pickaxe.SetActive(pickaxe);
         }
 

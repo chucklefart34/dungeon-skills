@@ -54,6 +54,7 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 | Attack (3-hit combo) | Left click / J (aims at mouse) | X / RT | ATTACK button (auto-aim) |
 | Dodge roll (invincible) | Space / Shift | B / LB | DODGE button |
 | Skills | K | Select | SKILLS button |
+| Animal ability | Q | RB | ability button (with cooldown dial) |
 | Use | E | A | USE button |
 | Bag | I / Tab | Y | BAG button (top right) |
 | Zoom | Mouse wheel / +- | | |
@@ -101,6 +102,16 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 - Coins, stash, bag, pouch and upgrade tiers save automatically about a second after any change, and when the app is paused or closed.
 - Save file: `save.json` in Unity's persistent data folder (Windows: `%USERPROFILE%\AppData\LocalLow\chucklefart34\Dungeon Skills`).
 - Closing the game mid-dungeon counts as leaving early on the next launch.
+
+## Animals
+You pick an animal on first launch and can switch any time at the **Animal Den** in the hub (south-west). Skills, gear and items stay with you.
+
+| Animal | Playstyle | Strengths / weaknesses | Ability (Q / RB / touch) |
+|---|---|---|---|
+| Rabbit | Brawler (Combat +25% XP) | +20% move speed, +15% damage, +20% attack speed, shorter dodge cooldown; −10% health | **Pounce:** leap onto the nearest enemy and slam for double damage (6 s) |
+| Turtle | Tank miner (Mining +25% XP) | +60% health, −25% damage taken, +35% mining speed; −18% move speed | **Shell Up:** 2.5 s immune, heal 20%, knock enemies away (12 s) |
+| Pelican | Treasure hunter (Treasure Hunting +25% XP) | 3× loot pickup range, +35% rare drops, +30% coins; −10% damage | **Gulp:** pull in all loot within 15 m and get a speed burst (14 s) |
+| Chicken | Ranged skirmisher (Dungeoneering +25% XP) | Throws eggs (third throw is a spread of three), +10% speed, quick dodge; −20% health, −15% damage | **Egg Bomb:** lob a giant egg for triple damage in a wide area (7 s) |
 
 ## Phase 2/3 (in progress)
 

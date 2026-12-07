@@ -135,6 +135,7 @@ namespace DungeonSkills.Progression
                 mult *= ctx.DifficultyXpMult;
                 if (ctx.Focus == skill) mult *= ctx.FocusXpMult;
             }
+            if (profile.FavoredSkill == skill) mult *= 1.25f;
             int xp = Mathf.Max(1, Mathf.RoundToInt(baseXp * mult));
             int levels = profile.AddSkillXp(skill, xp);
             XpGained?.Invoke(skill, xp, levels);

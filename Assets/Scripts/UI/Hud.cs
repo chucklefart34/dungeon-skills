@@ -47,7 +47,9 @@ namespace DungeonSkills.UI
         readonly Stack<Text> _numberPool = new Stack<Text>();
         readonly List<EnemyBar> _bars = new List<EnemyBar>();
 
-        Text _coinText, _bagText, _areaLabel, _xpText, _bossName;
+        Text _coinText, _bagText, _areaLabel, _xpText, _bossName, _abilityText;
+        Image _abilityDial;
+        Text _abilityLabel;
         CanvasGroup _xpGroup;
         RectTransform _xpFill, _bossRoot, _bossFill;
         float _xpTime;
@@ -135,9 +137,11 @@ namespace DungeonSkills.UI
             UiFactory.MakeImage(_hpFill, "Fill", new Color(0.86f, 0.25f, 0.27f));
             _hpText = UiFactory.Label(hp, "HealthText", "100 / 100", 22, TextAnchor.MiddleCenter, Color.white);
 
+            var abil = UiFactory.MakeRect("Ability", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(470f, -76f), new Vector2(600f, 34f));
+            _abilityText = UiFactory.Label(abil, "AbilityText", "", 24, TextAnchor.MiddleLeft, new Color(0.85f, 0.75f, 1f));
             var hint = UiFactory.MakeRect("Hint", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -122f), new Vector2(1400f, 40f));
             _hint = UiFactory.Label(hint, "HintText",
-                "WASD: move   Left click / J: attack   Space / Shift: dodge   E: use   I / Tab: bag   K: skills   Wheel: zoom   F2: touch controls",
+                "WASD: move   Left click / J: attack   Space / Shift: dodge   Q: ability   E: use   I / Tab: bag   K: skills   Wheel: zoom   F2: touch controls",
                 22, TextAnchor.UpperLeft, new Color(1f, 1f, 1f, 0.7f));
 
             var prompt = UiFactory.MakeRect("Prompt", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(1000f, 60f));
@@ -160,6 +164,17 @@ namespace DungeonSkills.UI
             VirtualJoystick.Create(_touchRoot.transform);
             TouchButton("AttackButton", new Vector2(-190f, 190f), 230f, new Color(1f, 0.45f, 0.4f, 0.8f), "ATTACK", GameInput.PressAttack);
             TouchButton("DodgeButton", new Vector2(-430f, 120f), 160f, new Color(0.45f, 0.75f, 1f, 0.8f), "DODGE", GameInput.PressDodge);
+            var abilityButton = TouchButton("AbilityButton", new Vector2(-450f, 330f), 150f, new Color(0.75f, 0.55f, 1f, 0.85f), "SKILL", GameInput.PressAbility);
+            var dialRt = UiFactory.Stretch("Cooldown", abilityButton.transform);
+            _abilityDial = dialRt.gameObject.AddComponent<Image>();
+            _abilityDial.sprite = UiFactory.Circle;
+            _abilityDial.type = Image.Type.Filled;
+            _abilityDial.fillMethod = Image.FillMethod.Radial360;
+            _abilityDial.fillOrigin = (int)Image.Origin360.Top;
+            _abilityDial.color = new Color(0f, 0f, 0f, 0.6f);
+            _abilityDial.raycastTarget = false;
+            dialRt.SetAsFirstSibling();
+            _abilityLabel = abilityButton.GetComponentInChildren<Text>();
             _useButton = TouchButton("UseButton", new Vector2(-230f, 430f), 160f, new Color(1f, 0.85f, 0.4f, 0.85f), "USE", GameInput.PressInteract);
             _useLabel = _useButton.GetComponentInChildren<Text>();
 
@@ -226,6 +241,7 @@ namespace DungeonSkills.UI
             ForgePanel.Create(canvas);
             SkillsPanel.Create(canvas);
             RunSetupPanel.Create(canvas);
+            AnimalSelectPanel.Create(canvas);
             ModalDialog.Create(canvas);
 
             var fader = UiFactory.Stretch("Fader", canvas);
@@ -252,6 +268,18 @@ namespace DungeonSkills.UI
                 var player = PlayerController.Instance;
                 if (player != null) Combat.Shard.Burst(player.transform.position + Vector3.up, Visual.PaletteColor.Gold, 14, 5f);
             }
+        }
+
+        void UpdateAbility()
+        {
+            var player = PlayerController.Instance;
+            if (player == null || player.Ability == null) return;
+            var a = player.Animal;
+            float f = player.Ability.CooldownFraction;
+            _abilityDial.fillAmount = f;
+            _abilityLabel.text = a.AbilityName.ToUpperInvariant();
+            string key = _touchControls ? "" : "[Q] ";
+            _abilityText.text = f <= 0f ? $"{key}{a.AbilityName}: ready" : $"{key}{a.AbilityName}: {f * a.AbilityCooldown:0.0}s";
         }
 
         void UpdateXpBar()
@@ -365,6 +393,7 @@ namespace DungeonSkills.UI
             UpdateFade();
             UpdateXpBar();
             UpdateBossBar();
+            UpdateAbility();
             if (!GameInput.UIBlocking && GameInput.UIClosedFrame != Time.frameCount && GameInput.ToggleSkillsPressed && SkillsPanel.Instance != null)
                 SkillsPanel.Instance.Open();
 

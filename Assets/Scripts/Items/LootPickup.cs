@@ -13,7 +13,10 @@ namespace DungeonSkills.Items
     /// </summary>
     public class LootPickup : MonoBehaviour
     {
-        const float MagnetRange = 2.6f;
+        const float BaseMagnetRange = 2.6f;
+        /// <summary>Set from the player's animal (Pelican pulls loot from much further away).</summary>
+        public static float MagnetMultiplier = 1f;
+        static float MagnetRange => BaseMagnetRange * MagnetMultiplier;
         const float CollectRange = 0.7f;
         const float Lifetime = 180f;
 
@@ -128,6 +131,15 @@ namespace DungeonSkills.Items
             }
             _model.localPosition = Vector3.up * (_landed ? Mathf.Sin(_age * 3f) * 0.08f + 0.08f : 0f);
             _model.Rotate(0f, 90f * dt, 0f, Space.World);
+        }
+
+        /// <summary>Pulls this loot to the player right away (Pelican's Gulp).</summary>
+        public void Attract()
+        {
+            if (!CanFit()) return;
+            _landed = true;
+            _age = Mathf.Max(_age, 0.6f);
+            _magnet = true;
         }
 
         bool CanFit()

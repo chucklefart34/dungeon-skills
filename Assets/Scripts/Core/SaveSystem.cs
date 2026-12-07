@@ -33,6 +33,7 @@ namespace DungeonSkills.Core
             public int[] Tiers;
             public int[] SkillXp;
             public string EquippedWeapon;
+            public string Animal;
             public List<SlotData> Stash = new List<SlotData>();
             public List<SlotData> Bag = new List<SlotData>();
             public List<SlotData> Pouch = new List<SlotData>();
@@ -53,7 +54,8 @@ namespace DungeonSkills.Core
                     InRun = p.InRun,
                     Tiers = (int[])p.UpgradeTiers.Clone(),
                     SkillXp = (int[])p.SkillXp.Clone(),
-                    EquippedWeapon = p.EquippedWeapon != null ? p.EquippedWeapon.Id : ""
+                    EquippedWeapon = p.EquippedWeapon != null ? p.EquippedWeapon.Id : "",
+                    Animal = p.Animal
                 };
                 Write(p.Stash, data.Stash);
                 Write(p.RunBag, data.Bag);
@@ -89,6 +91,7 @@ namespace DungeonSkills.Core
                     for (int i = 0; i < data.Tiers.Length && i < Upgrades.Tracks.Length; i++)
                         p.SetTier(Upgrades.Tracks[i], data.Tiers[i]);
                 p.LoadSkillXp(data.SkillXp);
+                p.Animal = data.Animal ?? "";
                 if (!string.IsNullOrEmpty(data.EquippedWeapon)) p.LoadEquipped(ItemDatabase.Get(data.EquippedWeapon));
                 interruptedRun = data.InRun;
                 return true;

@@ -16,19 +16,20 @@ namespace DungeonSkills.World
         public float FogStart, FogEnd;
         public Color Background;
 
+        /// <summary>Hub and overworld: warm late-afternoon light with a soft golden haze.</summary>
         public static EnvironmentSettings Overworld => new EnvironmentSettings
         {
-            SunColor = new Color(1f, 0.95f, 0.86f),
-            SunIntensity = 1.25f,
-            SunEuler = new Vector3(52f, -35f, 0f),
-            ShadowStrength = 0.55f,
-            AmbientSky = new Color(0.62f, 0.74f, 0.92f),
-            AmbientEquator = new Color(0.55f, 0.58f, 0.6f),
-            AmbientGround = new Color(0.36f, 0.33f, 0.3f),
-            FogColor = Palette.Get(PaletteColor.WaterDeep),
-            FogStart = 45f,
-            FogEnd = 110f,
-            Background = Palette.Get(PaletteColor.WaterDeep)
+            SunColor = new Color(1f, 0.84f, 0.64f),
+            SunIntensity = 1.2f,
+            SunEuler = new Vector3(34f, -62f, 0f),
+            ShadowStrength = 0.6f,
+            AmbientSky = new Color(0.68f, 0.66f, 0.74f),
+            AmbientEquator = new Color(0.62f, 0.56f, 0.52f),
+            AmbientGround = new Color(0.32f, 0.3f, 0.26f),
+            FogColor = new Color(0.76f, 0.69f, 0.62f),
+            FogStart = 27f,
+            FogEnd = 78f,
+            Background = new Color(0.76f, 0.69f, 0.62f)
         };
     }
 

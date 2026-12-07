@@ -56,6 +56,9 @@ namespace DungeonSkills.Player
         Vector3 _planarVelocity, _impulse, _dodgeDir;
         float _verticalVelocity, _dodgeTime, _dodgeCooldown, _hurtTime, _respawnTimer;
 
+        public AnimalDefinition Animal { get; private set; } = AnimalLibrary.Rabbit;
+        public PlayerAbility Ability { get; private set; }
+
         public static PlayerController Create(Vector3 position)
         {
             var go = new GameObject("Player");
@@ -69,7 +72,7 @@ namespace DungeonSkills.Player
 
             var pc = go.AddComponent<PlayerController>();
             pc.RespawnPoint = position;
-            pc.Avatar = PlayerAvatar.Create(go.transform);
+            pc.Avatar = PlayerAvatar.Create(go.transform, pc.Animal);
             pc._flash = go.AddComponent<FlashController>();
 
             pc.Health = go.AddComponent<Health>();
@@ -82,6 +85,7 @@ namespace DungeonSkills.Player
             pc.Combat = go.AddComponent<PlayerCombat>();
             pc.Mining = go.AddComponent<PlayerMining>();
             go.AddComponent<PlayerInteractor>();
+            pc.Ability = go.AddComponent<PlayerAbility>();
             return pc;
         }
 
@@ -101,16 +105,42 @@ namespace DungeonSkills.Player
             int mining = profile.SkillLevel(Progression.SkillType.Mining);
 
             float baseDamage = weapon != null ? weapon.WeaponDamage : sword.Value;
-            Stats.Damage = baseDamage * Progression.SkillInfo.CombatDamageMult(combat);
+            var animal = Animal;
+            Stats.Damage = baseDamage * Progression.SkillInfo.CombatDamageMult(combat) * animal.Damage;
+            Stats.MoveSpeed = 6.5f * animal.MoveSpeed;
+            Stats.AttackSpeed = animal.AttackSpeed;
+            Stats.Ranged = animal.RangedAttack;
+            Health.DamageTakenMult = animal.DamageTaken;
+            Items.LootPickup.MagnetMultiplier = animal.LootMagnet;
+            profile.FavoredSkill = animal.FavoredSkill;
             Stats.CritChance = 0.12f + (weapon != null ? weapon.WeaponCrit : 0f) + Progression.SkillInfo.CombatCritBonus(combat);
             Stats.Special = weapon != null ? weapon.Special : WeaponSpecial.None;
             float fraction = Health.Max > 0f ? Health.Current / Health.Max : 1f;
-            Stats.MaxHealth = armor.Value;
+            Stats.MaxHealth = Mathf.Round(armor.Value * animal.MaxHealth);
             Health.SetMax(Stats.MaxHealth, true);
             if (!IsDead) Health.SetFraction(fraction);
-            if (Mining != null) Mining.SwingTime = pick.Value * Progression.SkillInfo.MiningSpeedMult(mining);
+            if (Mining != null) Mining.SwingTime = pick.Value * Progression.SkillInfo.MiningSpeedMult(mining) / animal.MiningSpeed;
             Avatar.SetGear(weapon != null ? weapon.BladeColor : sword.Color, armor.Color, armorTier > 0, weapon != null ? weapon.BladeScale : 1f);
         }
+
+        /// <summary>Switches to a different animal: new body, new stats, new ability.</summary>
+        public void SetAnimal(AnimalDefinition animal, PlayerProfile profile)
+        {
+            if (animal == null) return;
+            Animal = animal;
+            if (profile != null) profile.Animal = animal.Id;
+            if (Avatar != null) Destroy(Avatar.gameObject);
+            Avatar = PlayerAvatar.Create(transform, animal);
+            _flash.Refresh();
+            ApplyUpgrades(profile);
+            if (Ability != null) Ability.ResetCooldown();
+        }
+
+        /// <summary>Lets abilities freeze the player in place (e.g. Shell Up).</summary>
+        public bool Rooted { get; set; }
+        public bool ExtraInvulnerable { get; set; }
+        /// <summary>Temporary movement speed multiplier (e.g. Pelican's Gulp).</summary>
+        public float SpeedBoost { get; set; } = 1f;
 
         void Awake()
         {
@@ -144,7 +174,7 @@ namespace DungeonSkills.Player
 
             _dodgeCooldown -= dt;
             _hurtTime -= dt;
-            if (GameInput.ConsumeDodge() && _dodgeCooldown <= 0f && !IsDodging) StartDodge(wishDir);
+            if (GameInput.ConsumeDodge() && _dodgeCooldown <= 0f && !IsDodging && !Rooted) StartDodge(wishDir);
 
             if (IsDodging)
             {
@@ -155,7 +185,7 @@ namespace DungeonSkills.Player
             }
             else
             {
-                _planarVelocity = Vector3.MoveTowards(_planarVelocity, wishDir * Stats.MoveSpeed * MoveMultiplier, Acceleration * dt);
+                _planarVelocity = Vector3.MoveTowards(_planarVelocity, Rooted ? Vector3.zero : wishDir * Stats.MoveSpeed * MoveMultiplier * SpeedBoost, Acceleration * dt);
                 if (!LockFacing && wishDir.sqrMagnitude > 0.0025f)
                     transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(wishDir), TurnSpeed * dt);
             }
@@ -163,7 +193,7 @@ namespace DungeonSkills.Player
             ApplyMotion(_planarVelocity, dt);
 
             bool dodgeInvuln = IsDodging && (DodgeDuration - _dodgeTime) < DodgeIFrames;
-            Health.Invulnerable = dodgeInvuln || _hurtTime > 0f;
+            Health.Invulnerable = dodgeInvuln || _hurtTime > 0f || ExtraInvulnerable;
 
             if (Time.time - Health.LastDamageTime > 5f) Health.Heal(Stats.OutOfCombatRegen * dt);
 
@@ -185,7 +215,7 @@ namespace DungeonSkills.Player
         {
             _dodgeDir = wishDir.sqrMagnitude > 0.01f ? wishDir.normalized : transform.forward;
             _dodgeTime = DodgeDuration;
-            _dodgeCooldown = DodgeCooldown;
+            _dodgeCooldown = DodgeCooldown * Animal.DodgeCooldown;
             transform.rotation = Quaternion.LookRotation(_dodgeDir);
             Avatar.PlayDodge(DodgeDuration);
             Combat.CancelAttack();

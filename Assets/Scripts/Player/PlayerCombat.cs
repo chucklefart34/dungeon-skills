@@ -103,7 +103,7 @@ namespace DungeonSkills.Player
             _buffer = 0f;
             _currentIndex = _comboIndex;
             _comboIndex = (_comboIndex + 1) % 3;
-            _attackDuration = _currentIndex == 2 ? FinisherDuration : AttackDuration;
+            _attackDuration = (_currentIndex == 2 ? FinisherDuration : AttackDuration) / Mathf.Max(0.5f, _player.Stats.AttackSpeed);
             _attackTime = _attackDuration;
             _hitApplied = false;
 
@@ -111,11 +111,12 @@ namespace DungeonSkills.Player
             transform.rotation = Quaternion.LookRotation(_aim);
             _player.LockFacing = true;
             _player.MoveMultiplier = 0.25f;
-            _player.AddImpulse(_aim * (_currentIndex == 2 ? 5f : 3f));
+            if (!_player.Stats.Ranged) _player.AddImpulse(_aim * (_currentIndex == 2 ? 5f : 3f));
             _player.Avatar.PlayAttack(_currentIndex, _attackDuration);
         }
 
-        Vector3 ResolveAim()
+        /// <summary>Where the player is aiming: mouse on PC, otherwise the nearest enemy or movement direction.</summary>
+        public Vector3 ResolveAim()
         {
             // PC: aim at the mouse cursor on the ground.
             var rig = IsoCameraRig.Instance;
@@ -145,7 +146,7 @@ namespace DungeonSkills.Player
                 Vector3 d = h.transform.position - transform.position;
                 d.y = 0f;
                 float dist = d.magnitude;
-                if (dist > AutoAimRange) continue;
+                if (dist > (_player.Stats.Ranged ? AutoAimRange * 2f : AutoAimRange)) continue;
                 float angle = Vector3.Angle(preferred, d);
                 float score = dist + angle * 0.03f;
                 if (score < bestScore)
@@ -165,6 +166,11 @@ namespace DungeonSkills.Player
 
         void ApplyHit()
         {
+            if (_player.Stats.Ranged)
+            {
+                ThrowEggs();
+                return;
+            }
             ShowSlash();
             _hitThisSwing.Clear();
             Vector3 origin = transform.position + Vector3.up * 0.8f;
@@ -218,6 +224,30 @@ namespace DungeonSkills.Player
             {
                 HitStop.Do(anyCrit || _currentIndex == 2 ? 0.08f : 0.045f);
                 if (IsoCameraRig.Instance != null) IsoCameraRig.Instance.Shake(_currentIndex == 2 ? 0.35f : 0.18f);
+            }
+        }
+
+        static Mesh _eggMesh;
+
+        /// <summary>Chicken: throws eggs instead of swinging. The third throw is a spread of three.</summary>
+        void ThrowEggs()
+        {
+            if (_eggMesh == null)
+            {
+                var b = new MeshBuilder();
+                b.Blob(Vector3.zero, new Vector3(0.13f, 0.17f, 0.13f), PaletteColor.Feather, 91, 0.05f);
+                _eggMesh = b.ToMesh("Egg");
+            }
+            var stats = _player.Stats;
+            int count = _currentIndex == 2 ? 3 : 1;
+            for (int i = 0; i < count; i++)
+            {
+                float angle = count == 1 ? 0f : (i - 1) * 14f;
+                Vector3 dir = Quaternion.Euler(0f, angle, 0f) * _aim;
+                bool crit = Random.value < stats.CritChance;
+                float dmg = stats.Damage * (crit ? stats.CritMultiplier : 1f) * Random.Range(0.9f, 1.1f);
+                Projectile.Spawn(_eggMesh, transform.position + Vector3.up * 0.8f + dir * 0.5f, dir, 17f, Mathf.Round(dmg),
+                    Team.Player, gameObject, crit, false, PaletteColor.Feather);
             }
         }
 

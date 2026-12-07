@@ -56,9 +56,9 @@ namespace DungeonSkills.Dungeon
                 AmbientSky = new Color(0.32f, 0.36f, 0.55f),
                 AmbientEquator = new Color(0.3f, 0.3f, 0.42f),
                 AmbientGround = new Color(0.16f, 0.14f, 0.2f),
-                FogColor = new Color(0.06f, 0.06f, 0.11f),
-                FogStart = 32f,
-                FogEnd = 70f,
+                FogColor = new Color(0.07f, 0.08f, 0.13f),
+                FogStart = 20f,
+                FogEnd = 52f,
                 Background = new Color(0.04f, 0.04f, 0.07f)
             },
             Enemies = new[] { EnemyLibrary.Slime, EnemyLibrary.CaveBat, EnemyLibrary.Glowcap, EnemyLibrary.CrystalBeetle, EnemyLibrary.StoneGolem },

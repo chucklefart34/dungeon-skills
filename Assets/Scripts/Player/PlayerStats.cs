@@ -16,6 +16,10 @@ namespace DungeonSkills.Player
         public float Defense = 0f;
         /// <summary>Health regenerated per second after a few seconds without taking damage.</summary>
         public float OutOfCombatRegen = 8f;
+        /// <summary>Multiplies swing speed (1.2 = 20% faster attacks).</summary>
+        public float AttackSpeed = 1f;
+        /// <summary>Basic attack throws eggs instead of swinging (Chicken).</summary>
+        public bool Ranged;
         /// <summary>Special effect of the equipped weapon.</summary>
         public Items.WeaponSpecial Special = Items.WeaponSpecial.None;
 

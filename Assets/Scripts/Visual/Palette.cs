@@ -18,7 +18,8 @@ namespace DungeonSkills.Visual
         CrystalDeep, Portal, PortalDeep, Black, White, FlowerRed,
         FlowerYellow, FlowerPurple, Ember, Moss, Slime,
         SlimeDark, Shell, ShellDark, Hurt, Copper,
-        IronOre
+        IronOre, FurBrown, FurLight, Pink, ShellGreen, TurtleSkin,
+        Beak, Feather, FeatherGrey
     }
 
     public static class Palette
@@ -28,15 +29,16 @@ namespace DungeonSkills.Visual
 
         static readonly string[] Hex =
         {
-            "#86C35C", "#62A24A", "#4A813C", "#A27A51", "#7A5A3C", "#E3D196",
+            "#8DAE5A", "#6C9244", "#527636", "#A27A51", "#7A5A3C", "#E3D196",
             "#BDB8AB", "#918D84", "#65615B", "#BE9060", "#8C603B", "#5E3F27",
-            "#96D263", "#5DAA4F", "#3E8046", "#317052", "#255541", "#4FA8CE",
-            "#2F7AA6", "#F1C49C", "#6B3F24", "#3F70C2", "#2B4E8E", "#C2473F",
+            "#86AC52", "#5F8E3F", "#426B35", "#317052", "#255541", "#4B8BA3",
+            "#2C5C74", "#F1C49C", "#6B3F24", "#3F70C2", "#2B4E8E", "#C2473F",
             "#EFE3C2", "#7A4B2D", "#CBD3DB", "#7E8892", "#EBBB33", "#72E6FF",
             "#3A8FD9", "#A06EFF", "#5C3BD3", "#1D1D24", "#F6F5EF", "#E25B5B",
             "#F3D24C", "#B47BE0", "#FF8A3D", "#6E8F3A", "#7BD860",
             "#3F9E4A", "#4C3B6E", "#2D2446", "#FF5A5A", "#D2783C",
-            "#E0CDB4"
+            "#E0CDB4", "#A97B56", "#EEE2CF", "#F2A7B5", "#5E7F3E", "#9DB36A",
+            "#F2A23A", "#F3F1EA", "#B9BDC4"
         };
 
         static Texture2D _texture;

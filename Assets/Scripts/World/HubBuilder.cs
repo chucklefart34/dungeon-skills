@@ -69,7 +69,12 @@ namespace DungeonSkills.World
             var sign = SceneUtil.MeshObject("Signpost", PropFactory.Signpost(), statics, new Vector3(1.6f, 0f, -6.5f), 200f);
             AddCollider(sign, new Vector3(0f, 0.7f, 0f), new Vector3(0.3f, 1.4f, 0.3f));
             AddInteractable(sign, "Signpost", "Read",
-                "WELCOME TO THE HUB\nNorth: Dungeon Portal   West: Stash & Forge (upgrades)\nEast: Merchant, then the bridge to the Training Grounds", 2.2f);
+                "WELCOME TO THE HUB\nNorth: Dungeon Portal   West: Stash & Forge (upgrades)   South-west: Animal Den\nEast: Merchant, then the bridge to the Training Grounds", 2.2f);
+
+            var den = SceneUtil.MeshObject("AnimalDen", PropFactory.AnimalDen(), statics, new Vector3(-4.5f, 0f, -10.5f), 25f);
+            AddCollider(den, new Vector3(0f, 0.7f, 0f), new Vector3(2.6f, 1.4f, 2.2f));
+            var denUse = AddInteractable(den, "Animal Den", "Visit", null, 3f, new Vector3(0f, 0f, 1.8f));
+            denUse.OnInteract = () => { if (Core.GameRoot.Instance != null) Core.GameRoot.Instance.OpenAnimalDen(); };
 
             // --- Stone path from spawn to the portal ---
             for (int i = 0; i < 9; i++)
@@ -120,7 +125,7 @@ namespace DungeonSkills.World
             var keepOut = new[]
             {
                 new Vector4(0f, 0f, 11f, 4.5f), new Vector4(-6.5f, 0f, 2.5f, 2.5f), new Vector4(7f, 0f, 4f, 3.5f),
-                new Vector4(-6f, 0f, -6f, 2.5f), new Vector4(0f, 0f, -4f, 4f), new Vector4(0f, 0f, 3f, 3f)
+                new Vector4(-6f, 0f, -6f, 2.5f), new Vector4(-4.5f, 0f, -10.5f, 3.5f), new Vector4(0f, 0f, -4f, 4f), new Vector4(0f, 0f, 3f, 3f)
             };
             bool Blocked(Vector3 p, float pad)
             {

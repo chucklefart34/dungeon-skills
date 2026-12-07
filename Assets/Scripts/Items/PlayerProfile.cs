@@ -62,6 +62,11 @@ namespace DungeonSkills.Items
             CoinsChanged?.Invoke();
         }
 
+        /// <summary>The chosen animal's id ("" until the player picks one).</summary>
+        public string Animal { get; set; } = "";
+        /// <summary>Skill that gets +25% XP from the chosen animal (set by the player controller).</summary>
+        public SkillType? FavoredSkill { get; set; }
+
         // ------------------------------------------------------------ Skills
 
         public int[] SkillXp { get; } = new int[SkillInfo.All.Length];

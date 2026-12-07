@@ -68,11 +68,14 @@ namespace DungeonSkills.Dungeon
             var diff = Config.DifficultyData;
             var profile = PlayerProfile.Current;
             int treasure = profile != null ? profile.SkillLevel(SkillType.Treasure) : 0;
+            var animal = PlayerController.Instance != null ? PlayerController.Instance.Animal : null;
+            float rare = animal != null ? animal.RareFind : 1f;
+            float coin = animal != null ? animal.CoinFind : 1f;
             LootModifiers.Current = new LootModifiers
             {
                 ChanceMult = diff.LootChanceMult,
-                RareChanceMult = SkillInfo.TreasureMagicFind(treasure),
-                CoinMult = diff.CoinMult * SkillInfo.TreasureCoinMult(treasure),
+                RareChanceMult = SkillInfo.TreasureMagicFind(treasure) * rare,
+                CoinMult = diff.CoinMult * SkillInfo.TreasureCoinMult(treasure) * coin,
                 EnemyExtras = diff.EnemyExtras,
                 ChestExtras = diff.ChestExtras
             };
