@@ -90,31 +90,28 @@ namespace DungeonSkills.Player
         }
 
         /// <summary>
-        /// Recalculates stats and visible gear from forge upgrades, the equipped weapon and
+        /// Recalculates stats and visible gear from equipped gear (with stars and prefixes) and
         /// skill levels. Called whenever any of those change.
         /// </summary>
         public void ApplyUpgrades(PlayerProfile profile)
         {
             if (profile == null) return;
-            var sword = Upgrades.Sword.Current(profile.Tier(Upgrades.Sword));
-            var pick = Upgrades.Pickaxe.Current(profile.Tier(Upgrades.Pickaxe));
-            int armorTier = profile.Tier(Upgrades.Armor);
-            var armor = Upgrades.Armor.Current(armorTier);
             var gear = profile.GearStats(out var set);
             var weapon = profile.EquippedWeapon;
+            var tool = profile.EquippedTool;
             int combat = profile.SkillLevel(Progression.SkillType.Combat);
             int mining = profile.SkillLevel(Progression.SkillType.Mining);
             var animal = Animal;
             GearStats = gear;
             ActiveSet = set;
 
-            // SkyBlock-style damage: weapon damage scaled by Strength, then crits.
-            float weaponDamage = weapon != null ? gear.Damage : sword.Value + gear.Damage;
+            // SkyBlock-style damage: weapon damage scaled by Strength, then crits. Fists deal 10.
+            float weaponDamage = weapon != null ? gear.Damage : BaseFistDamage + gear.Damage;
             Stats.Damage = weaponDamage * (1f + gear.Strength / 100f) * Progression.SkillInfo.CombatDamageMult(combat) * animal.Damage;
-            Stats.CritChance = Mathf.Clamp01((12f + gear.CritChance) / 100f + Progression.SkillInfo.CombatCritBonus(combat));
-            Stats.CritMultiplier = 1f + (50f + gear.CritDamage) / 100f;
+            Stats.CritChance = Mathf.Clamp01((BaseCritChance + gear.CritChance) / 100f + Progression.SkillInfo.CombatCritBonus(combat));
+            Stats.CritMultiplier = 1f + (BaseCritDamage + gear.CritDamage) / 100f;
             Stats.Special = weapon != null ? weapon.Item.Special : WeaponSpecial.None;
-            Stats.MoveSpeed = 6.5f * animal.MoveSpeed * Mathf.Max(0.5f, 1f + gear.Speed / 100f);
+            Stats.MoveSpeed = BaseMoveSpeed * animal.MoveSpeed * Mathf.Max(0.5f, 1f + gear.Speed / 100f);
             Stats.AttackSpeed = animal.AttackSpeed * Mathf.Max(0.4f, 1f + gear.AttackSpeed / 100f);
             Stats.Ranged = animal.RangedAttack;
             Stats.Defense = gear.Defense;
@@ -126,12 +123,30 @@ namespace DungeonSkills.Player
             profile.FavoredSkill = animal.FavoredSkill;
 
             float fraction = Health.Max > 0f ? Health.Current / Health.Max : 1f;
-            Stats.MaxHealth = Mathf.Round((armor.Value + gear.Health) * animal.MaxHealth);
+            Stats.MaxHealth = Mathf.Round((BaseHealth + gear.Health) * animal.MaxHealth);
             Health.SetMax(Stats.MaxHealth, true);
             if (!IsDead) Health.SetFraction(fraction);
             if (Mining != null)
-                Mining.SwingTime = pick.Value * Progression.SkillInfo.MiningSpeedMult(mining) / animal.MiningSpeed / Mathf.Max(0.5f, 1f + gear.MiningSpeed / 100f);
-            Avatar.SetGear(weapon != null ? weapon.Item.BladeColor : sword.Color, armor.Color, armorTier > 0, weapon != null ? weapon.Item.BladeScale : 1f);
+                Mining.SwingTime = MiningSwingTime(tool != null, gear.MiningSpeed, mining, animal);
+            Avatar.SetGear(weapon != null ? weapon.Item.BladeColor : PaletteColor.Skin, PaletteColor.ClothBlue, false, weapon != null ? weapon.Item.BladeScale : 0.001f);
+            Avatar.SetPickaxe(tool != null ? tool.Item.BladeColor : PaletteColor.StoneLight);
+        }
+
+        public const float BaseHealth = 100f;
+        public const float BaseFistDamage = 10f;
+        public const float BaseCritChance = 12f;
+        public const float BaseCritDamage = 50f;
+        public const float BaseMoveSpeed = 6.5f;
+        public const float BaseSwingTime = 0.6f;
+        public const float BareHandMiningPenalty = 1.6f;
+
+        /// <summary>Seconds per pickaxe swing: 0.6s / (1 + Mining Speed%), sped up by Mining level and the animal.</summary>
+        public static float MiningSwingTime(bool hasPickaxe, float miningSpeed, int miningLevel, AnimalDefinition animal)
+        {
+            float t = BaseSwingTime / Mathf.Max(0.3f, 1f + miningSpeed / 100f);
+            t *= Progression.SkillInfo.MiningSpeedMult(miningLevel) / animal.MiningSpeed;
+            if (!hasPickaxe) t *= BareHandMiningPenalty;
+            return t;
         }
 
         /// <summary>Stats from worn gear (for the UI).</summary>
@@ -233,6 +248,7 @@ namespace DungeonSkills.Player
             _dodgeCooldown = DodgeCooldown * Animal.DodgeCooldown;
             transform.rotation = Quaternion.LookRotation(_dodgeDir);
             Avatar.PlayDodge(DodgeDuration);
+            Core.Sfx.Play(Core.SfxId.Dodge);
             Combat.CancelAttack();
         }
 
@@ -245,6 +261,7 @@ namespace DungeonSkills.Player
             if (away.sqrMagnitude > 0.0001f) AddImpulse(away.normalized * info.Knockback * 1.5f);
             if (IsoCameraRig.Instance != null) IsoCameraRig.Instance.Shake(0.45f);
             HitStop.Do(0.04f);
+            Core.Sfx.Play(Core.SfxId.Hurt);
         }
 
         void OnDied()

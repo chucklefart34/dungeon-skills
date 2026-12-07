@@ -61,7 +61,7 @@ namespace DungeonSkills.Items
             Add("golem_fragment", "Golem Fragment", Rarity.Uncommon, IconShape.Chunk, PaletteColor.StoneLight, PaletteColor.Crystal, 10,
                 "A chunk of living stone, still humming. Reinforces armour.");
             Add("void_essence", "Void Essence", Rarity.Epic, IconShape.Orb, PaletteColor.ShellDark, PaletteColor.Portal, 120,
-                "Only found on Hard difficulty or above. Powers the strongest forge upgrades.");
+                "Only found on Hard difficulty or above. Used to forge voidsteel gear.");
             Add("abyssal_core", "Abyssal Core", Rarity.Legendary, IconShape.Orb, PaletteColor.Black, PaletteColor.Hurt, 400,
                 "Only found on Nightmare. Pulses like a heartbeat.");
             Add("gemheart", "Gemheart", Rarity.Epic, IconShape.Gem, PaletteColor.Hurt, PaletteColor.Gold, 150,
@@ -88,6 +88,32 @@ namespace DungeonSkills.Items
             blade.Ability = "Ability: Crystal Shockwave. Every third swing releases a shockwave around you.";
             blade.BladeColor = PaletteColor.Crystal;
             blade.BladeScale = 1.35f;
+
+            // ---------------- Crafted weapons (Forge)
+            Gear("wooden_sword", "Wooden Sword", Rarity.Common, EquipSlot.Weapon, "SWORD", null, IconShape.Blade, PaletteColor.Wood, PaletteColor.WoodLight, 5,
+                new StatBlock { Damage = 12 }, "Every adventurer starts somewhere.").BladeColor = PaletteColor.WoodLight;
+            Gear("copper_sword", "Copper Sword", Rarity.Common, EquipSlot.Weapon, "SWORD", null, IconShape.Blade, PaletteColor.Leather, PaletteColor.Copper, 30,
+                new StatBlock { Damage = 18, Strength = 4 }, "Forged from mine copper.").BladeColor = PaletteColor.Copper;
+            Gear("iron_sword", "Iron Sword", Rarity.Uncommon, EquipSlot.Weapon, "SWORD", null, IconShape.Blade, PaletteColor.Leather, PaletteColor.Metal, 80,
+                new StatBlock { Damage = 25, Strength = 10, CritChance = 3 }, "Solid and dependable.").BladeColor = PaletteColor.Metal;
+            Gear("prismatic_blade", "Prismatic Blade", Rarity.Rare, EquipSlot.Weapon, "SWORD", null, IconShape.Blade, PaletteColor.Gold, PaletteColor.Crystal, 200,
+                new StatBlock { Damage = 34, CritChance = 8, CritDamage = 25 }, "Splits light into every colour.").BladeColor = PaletteColor.Crystal;
+            var voidsteel = Gear("voidsteel_sword", "Voidsteel Sword", Rarity.Epic, EquipSlot.Weapon, "SWORD", null, IconShape.Blade, PaletteColor.ShellDark, PaletteColor.Portal, 450,
+                new StatBlock { Damage = 46, Strength = 22, CritDamage = 35 }, "Cold to the touch, heavy with the void.");
+            voidsteel.BladeColor = PaletteColor.Portal;
+            voidsteel.BladeScale = 1.15f;
+
+            // ---------------- Pickaxes (tool slot)
+            Gear("old_pickaxe", "Old Pickaxe", Rarity.Common, EquipSlot.Tool, "PICKAXE", null, IconShape.Pickaxe, PaletteColor.Wood, PaletteColor.MetalDark, 5,
+                new StatBlock { MiningSpeed = 0 }, "Chipped, but it still works.").BladeColor = PaletteColor.MetalDark;
+            Gear("copper_pickaxe", "Copper Pickaxe", Rarity.Common, EquipSlot.Tool, "PICKAXE", null, IconShape.Pickaxe, PaletteColor.Wood, PaletteColor.Copper, 25,
+                new StatBlock { MiningSpeed = 25 }, "Bites into stone nicely.").BladeColor = PaletteColor.Copper;
+            Gear("iron_pickaxe", "Iron Pickaxe", Rarity.Uncommon, EquipSlot.Tool, "PICKAXE", null, IconShape.Pickaxe, PaletteColor.Wood, PaletteColor.Metal, 70,
+                new StatBlock { MiningSpeed = 55, MiningFortune = 5 }, "Mines iron like it's butter.").BladeColor = PaletteColor.Metal;
+            Gear("gilded_pickaxe", "Gilded Pickaxe", Rarity.Rare, EquipSlot.Tool, "PICKAXE", null, IconShape.Pickaxe, PaletteColor.WoodLight, PaletteColor.Gold, 180,
+                new StatBlock { MiningSpeed = 90, MiningFortune = 15, MagicFind = 3 }, "Gold finds gold.").BladeColor = PaletteColor.Gold;
+            Gear("voidsteel_pickaxe", "Voidsteel Pickaxe", Rarity.Epic, EquipSlot.Tool, "PICKAXE", null, IconShape.Pickaxe, PaletteColor.ShellDark, PaletteColor.Portal, 400,
+                new StatBlock { MiningSpeed = 140, MiningFortune = 30 }, "Stone parts before it.").BladeColor = PaletteColor.Portal;
 
             // ---------------- Armour sets
             ArmorPiece("slime", "Slime", Rarity.Common, PaletteColor.Slime, 20, new[]

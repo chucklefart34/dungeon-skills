@@ -70,6 +70,7 @@ namespace DungeonSkills.Player
             _cooldown = Animal.AbilityCooldown;
             _p.Combat.CancelAttack();
             if (_p.Mining != null) _p.Mining.Stop();
+            Core.Sfx.Play(Core.SfxId.Ability);
             switch (Animal.Ability)
             {
                 case AnimalAbility.Pounce: Pounce(); break;
@@ -179,6 +180,7 @@ namespace DungeonSkills.Player
 
         public static void Explode(Vector3 center, float radius, float damage, float knockback)
         {
+            Core.Sfx.Play(Core.SfxId.Explosion, Mathf.Clamp01(radius / 3.5f));
             bool any = false;
             foreach (var h in Health.All.ToArray())
             {

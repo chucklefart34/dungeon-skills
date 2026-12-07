@@ -28,6 +28,9 @@ namespace DungeonSkills.Enemies
         static readonly Color WindupTint = new Color(1.8f, 0.7f, 0.6f, 1f);
 
         public EnemyDefinition Def { get; private set; }
+        /// <summary>Training Grounds enemies give XP but never drop loot.</summary>
+        public bool NoLoot;
+        float _spawnAge;
         public Health Health { get; private set; }
         public Vector3 Home { get; set; }
         public float LeashRadius { get; set; } = 12f;
@@ -61,6 +64,7 @@ namespace DungeonSkills.Enemies
             go.transform.SetParent(parent, false);
             go.transform.position = position;
             go.transform.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+            go.transform.localScale = Vector3.one * 0.05f;
 
             var cc = go.AddComponent<CharacterController>();
             cc.radius = def.Radius;
@@ -124,6 +128,16 @@ namespace DungeonSkills.Enemies
                 transform.localScale = Vector3.one * Mathf.Max(0.01f, k);
                 if (k <= 0f) Destroy(gameObject);
                 return;
+            }
+
+            // Spawn pop: scale in with a little overshoot.
+            if (_spawnAge < 0.35f)
+            {
+                _spawnAge += dt;
+                float p = Mathf.Clamp01(_spawnAge / 0.35f);
+                float c = 1.7f;
+                float ease = 1f + (c + 1f) * Mathf.Pow(p - 1f, 3f) + c * Mathf.Pow(p - 1f, 2f);
+                transform.localScale = Vector3.one * Mathf.Max(0.05f, ease);
             }
 
             if (Def.IsBoss) ActiveBoss = IsEngaged ? this : (ActiveBoss == this ? null : ActiveBoss);
@@ -393,7 +407,8 @@ namespace DungeonSkills.Enemies
             _cc.enabled = false;
             if (_telegraph != null) _telegraph.gameObject.SetActive(false);
             Shard.Burst(transform.position + Vector3.up * 0.5f, Def.BurstColor, Def.IsBoss ? 30 : 10, Def.IsBoss ? 9f : 5f, Def.IsBoss ? 1.6f : 1f);
-            LootPickup.Drop(Def.Loot, transform.position, LootRng, 0f, LootModifiers.Current.EnemyExtras, 1f);
+            Core.Sfx.Play(Core.SfxId.EnemyDie, Def.IsBoss ? 1f : 0.7f, Def.IsBoss ? 0.6f : 1f);
+            if (!NoLoot) LootPickup.Drop(Def.Loot, transform.position, LootRng, 0f, LootModifiers.Current.EnemyExtras, 1f);
             SkillRewards.Grant(SkillType.Combat, Def.Xp);
             if (Def.IsBoss && Hud.Instance != null)
                 Hud.Instance.Toast($"{Def.DisplayName} defeated!", 3f);

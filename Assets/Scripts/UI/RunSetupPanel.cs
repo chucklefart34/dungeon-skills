@@ -50,11 +50,7 @@ namespace DungeonSkills.UI
             var safe = UiFactory.Stretch("Safe", root);
             safe.gameObject.AddComponent<SafeArea>();
 
-            var w = UiFactory.MakeRect("Window", safe, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1560f, 960f));
-            UiFactory.MakeImage(w, "Window", new Color(0.14f, 0.13f, 0.19f, 0.98f), null, true);
-            var header = UiFactory.MakeRect("Header", w, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 76f));
-            UiFactory.MakeImage(header, "Header", new Color(0.22f, 0.2f, 0.32f, 1f));
-            _title = UiFactory.Label(header, "Title", "", 38, TextAnchor.MiddleCenter, Color.white);
+            var w = UiFactory.Window(safe, "RunWindow", new Vector2(1560f, 960f), "", ItemIcons.Ui(UiIcon.Dungeoneering), new Color(0.24f, 0.2f, 0.38f, 1f), Close, out _title);
 
             Label(w, "FOCUS  -  what fills the dungeon, and which skill gets +50% XP", new Vector2(40f, -96f), new Vector2(1480f, 40f), 28, Color.white);
             for (int i = 0; i < 4; i++)
@@ -139,9 +135,18 @@ namespace DungeonSkills.UI
         void OnEnter()
         {
             var p = PlayerProfile.Current;
-            if (p.Coins < _config.DifficultyData.EntryCost) return;
+            if (p.Coins < EffectiveCost(_config)) { DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.Error); return; }
             Close();
             _onEnter?.Invoke(new RunConfig { Focus = _config.Focus, Difficulty = _config.Difficulty });
+        }
+
+        /// <summary>Normal runs are free when you can't afford them, so you can never get stuck broke.</summary>
+        public static int EffectiveCost(RunConfig config)
+        {
+            int cost = config.DifficultyData.EntryCost;
+            var p = PlayerProfile.Current;
+            if (config.Difficulty == Difficulty.Normal && p != null && p.Coins < cost) return 0;
+            return cost;
         }
 
         void Update()
@@ -177,14 +182,16 @@ namespace DungeonSkills.UI
             }
 
             var d = _config.DifficultyData;
-            bool afford = p.Coins >= d.EntryCost;
+            int cost = EffectiveCost(_config);
+            bool afford = p.Coins >= cost;
             string bagWarning = p.RunBag.IsEmpty ? "" :
                 $"  <color=#ff9b8a>Your bag already holds {p.RunBag.UsedSlots} stacks; they're at risk too.</color>";
             _summary.text =
                 $"Clear the <b>Crystal Heart</b> to open extraction and keep everything. Leaving early keeps half. Getting knocked out loses your Run Bag (the Secure Pouch is safe).{bagWarning}\n" +
                 $"You have <color=#ffd36b>{p.Coins} coins</color>." +
-                (afford ? "" : $"  <color=#ff8f80>You need {d.EntryCost - p.Coins} more. Earn some in the Training Grounds or sell loot to the Merchant.</color>");
-            _enterLabel.text = $"Enter ({d.EntryCost} coins)";
+                (cost == 0 && d.EntryCost > 0 ? "  <color=#9be38a>You're short on coins, so this Normal run is free.</color>" : "") +
+                (afford ? "" : $"  <color=#ff8f80>You need {cost - p.Coins} more. Sell loot to the Merchant or run Normal (free when you're broke).</color>");
+            _enterLabel.text = cost == 0 ? "Enter (free)" : $"Enter ({cost} coins)";
             _enterImage.color = afford ? new Color(0.3f, 0.55f, 0.35f) : new Color(0.3f, 0.3f, 0.34f);
         }
     }

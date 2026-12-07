@@ -41,37 +41,38 @@ namespace DungeonSkills.UI
             UiFactory.MakeImage(root, "Dim", new Color(0f, 0f, 0f, 0.55f), null, true);
             var safe = UiFactory.Stretch("Safe", root);
             safe.gameObject.AddComponent<SafeArea>();
-            var w = UiFactory.MakeRect("Window", safe, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1200f, 900f));
-            UiFactory.MakeImage(w, "Window", new Color(0.14f, 0.13f, 0.19f, 0.98f), null, true);
-            var header = UiFactory.MakeRect("Header", w, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 70f));
-            UiFactory.MakeImage(header, "Header", new Color(0.22f, 0.2f, 0.32f, 1f));
-            UiFactory.Label(header, "Title", "SKILLS", 36, TextAnchor.MiddleCenter, Color.white);
-
-            var close = UiFactory.MakeRect("X", w, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-12f, -10f), new Vector2(54f, 50f));
-            var img = UiFactory.MakeImage(close, "X", new Color(0.55f, 0.2f, 0.22f), null, true);
-            var b = close.gameObject.AddComponent<Button>();
-            b.targetGraphic = img;
-            b.onClick.AddListener(Close);
-            UiFactory.Label(close, "XText", "X", 28, TextAnchor.MiddleCenter, Color.white);
+            var w = UiFactory.Window(safe, "SkillsWindow", new Vector2(1200f, 920f), "SKILLS", Items.ItemIcons.Ui(Items.UiIcon.Skills),
+                new Color(0.26f, 0.21f, 0.4f, 1f), Close, out _);
 
             for (int i = 0; i < SkillInfo.All.Length; i++)
             {
                 var skill = SkillInfo.All[i];
-                var rt = UiFactory.MakeRect(skill.ToString(), w, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -96f - i * 196f), new Vector2(1128f, 180f));
-                UiFactory.MakeImage(rt, skill.ToString(), new Color(0.1f, 0.09f, 0.14f, 1f));
+                var rt = UiFactory.Card(w, skill.ToString(), new Vector2(36f, -100f - i * 200f), new Vector2(1128f, 186f));
                 var row = new Row { Skill = skill };
-                row.Title = Label(rt, new Vector2(24f, -14f), new Vector2(1080f, 44f), 32, SkillInfo.UiColor(skill));
-                var bar = UiFactory.MakeRect("Bar", rt, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -64f), new Vector2(1080f, 26f));
+                UiFactory.Icon(rt, Items.ItemIcons.Ui(SkillIcon(skill)), new Vector2(0f, 1f), new Vector2(64f, -66f), 92f);
+                row.Title = Label(rt, new Vector2(128f, -14f), new Vector2(970f, 44f), 32, SkillInfo.UiColor(skill));
+                var bar = UiFactory.MakeRect("Bar", rt, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(128f, -64f), new Vector2(976f, 26f));
                 UiFactory.MakeImage(bar, "BarBg", new Color(0.05f, 0.05f, 0.08f, 1f));
                 row.Fill = UiFactory.MakeRect("Fill", bar, Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
                 row.Fill.offsetMin = new Vector2(3f, 3f);
                 row.Fill.offsetMax = new Vector2(-3f, -3f);
                 UiFactory.MakeImage(row.Fill, "Fill", SkillInfo.UiColor(skill));
-                row.Info = Label(rt, new Vector2(24f, -98f), new Vector2(1080f, 80f), 23, Color.white);
+                row.Info = Label(rt, new Vector2(128f, -98f), new Vector2(976f, 84f), 23, Color.white);
                 row.Info.supportRichText = true;
                 _rows.Add(row);
             }
             _root.SetActive(false);
+        }
+
+        static Items.UiIcon SkillIcon(SkillType s)
+        {
+            switch (s)
+            {
+                case SkillType.Combat: return Items.UiIcon.Combat;
+                case SkillType.Mining: return Items.UiIcon.Mining;
+                case SkillType.Treasure: return Items.UiIcon.Treasure;
+                default: return Items.UiIcon.Dungeoneering;
+            }
         }
 
         static Text Label(Transform parent, Vector2 topLeft, Vector2 size, int fontSize, Color color)

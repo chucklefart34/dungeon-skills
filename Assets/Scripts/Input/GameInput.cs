@@ -240,6 +240,85 @@ namespace DungeonSkills.Input
             }
         }
 
+        // ------------------------------------------------------------ Rhythm lanes (crafting)
+
+        static readonly bool[] _laneTouch = new bool[4];
+
+        /// <summary>Touch buttons for the forge rhythm game.</summary>
+        public static void PressLane(int lane) { if (lane >= 0 && lane < 4) _laneTouch[lane] = true; }
+
+        /// <summary>True once per press of a rhythm lane: D F J K, or the arrow keys (Left Down Up Right).</summary>
+        public static bool ConsumeLane(int lane)
+        {
+            bool pressed = _laneTouch[lane];
+            _laneTouch[lane] = false;
+#if ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            if (k != null)
+            {
+                switch (lane)
+                {
+                    case 0: pressed |= k.dKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame; break;
+                    case 1: pressed |= k.fKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame; break;
+                    case 2: pressed |= k.jKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame; break;
+                    default: pressed |= k.kKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame; break;
+                }
+            }
+            var g = Gamepad.current;
+            if (g != null)
+            {
+                switch (lane)
+                {
+                    case 0: pressed |= g.dpad.left.wasPressedThisFrame || g.buttonWest.wasPressedThisFrame; break;
+                    case 1: pressed |= g.dpad.down.wasPressedThisFrame || g.buttonSouth.wasPressedThisFrame; break;
+                    case 2: pressed |= g.dpad.up.wasPressedThisFrame || g.buttonNorth.wasPressedThisFrame; break;
+                    default: pressed |= g.dpad.right.wasPressedThisFrame || g.buttonEast.wasPressedThisFrame; break;
+                }
+            }
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            switch (lane)
+            {
+                case 0: pressed |= UnityEngine.Input.GetKeyDown(KeyCode.D) || UnityEngine.Input.GetKeyDown(KeyCode.LeftArrow); break;
+                case 1: pressed |= UnityEngine.Input.GetKeyDown(KeyCode.F) || UnityEngine.Input.GetKeyDown(KeyCode.DownArrow); break;
+                case 2: pressed |= UnityEngine.Input.GetKeyDown(KeyCode.J) || UnityEngine.Input.GetKeyDown(KeyCode.UpArrow); break;
+                default: pressed |= UnityEngine.Input.GetKeyDown(KeyCode.K) || UnityEngine.Input.GetKeyDown(KeyCode.RightArrow); break;
+            }
+#endif
+            return pressed;
+        }
+
+        /// <summary>Escape only (the rhythm game uses E-free keys, but shouldn't close on gamepad B which is a lane).</summary>
+        public static bool EscapePressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var k = Keyboard.current;
+                return k != null && k.escapeKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                return UnityEngine.Input.GetKeyDown(KeyCode.Escape);
+#else
+                return false;
+#endif
+            }
+        }
+
+        /// <summary>C opens or closes the full stats screen.</summary>
+        public static bool ToggleStatsPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var k = Keyboard.current;
+                return k != null && k.cKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                return UnityEngine.Input.GetKeyDown(KeyCode.C);
+#else
+                return false;
+#endif
+            }
+        }
+
         /// <summary>F2 toggles the touch controls on PC so they can be tested without a phone.</summary>
         public static bool ToggleTouchControlsPressed
         {

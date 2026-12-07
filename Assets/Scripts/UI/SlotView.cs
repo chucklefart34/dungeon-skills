@@ -11,9 +11,12 @@ namespace DungeonSkills.UI
     {
         public RectTransform Root;
         Image _frame, _icon, _select;
-        Text _count, _placeholder;
+        Text _count, _placeholder, _stars;
+        ItemStack _stack;
 
         static readonly Color EmptyFrame = new Color(1f, 1f, 1f, 0.08f);
+
+        public ItemStack Stack => _stack;
 
         public static SlotView Create(Transform parent, Action onClick)
         {
@@ -21,8 +24,7 @@ namespace DungeonSkills.UI
             var go = new GameObject("Slot", typeof(RectTransform));
             v.Root = (RectTransform)go.transform;
             v.Root.SetParent(parent, false);
-            var bg = go.AddComponent<Image>();
-            bg.color = new Color(0.1f, 0.09f, 0.14f, 0.92f);
+            var bg = UiFactory.MakeImage(v.Root, "SlotBg", new Color(0.1f, 0.09f, 0.14f, 0.92f), null, true);
             var button = go.AddComponent<Button>();
             button.targetGraphic = bg;
             button.onClick.AddListener(() => onClick());
@@ -52,6 +54,11 @@ namespace DungeonSkills.UI
             count.offsetMin = new Vector2(6f, 4f);
             count.offsetMax = new Vector2(-8f, -4f);
             v._count = UiFactory.Label(count, "CountText", "", 26, TextAnchor.LowerRight, Color.white);
+            var stars = UiFactory.MakeRect("Stars", v.Root, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(0f, 24f));
+            v._stars = UiFactory.Label(stars, "StarsText", "", 16, TextAnchor.UpperCenter, Color.white);
+            v._stars.supportRichText = true;
+            var hover = go.AddComponent<SlotHover>();
+            hover.Getter = () => v._stack;
             var ph = UiFactory.Stretch("Placeholder", v.Root);
             v._placeholder = UiFactory.Label(ph, "PlaceholderText", "", 18, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.3f));
 
@@ -62,12 +69,14 @@ namespace DungeonSkills.UI
         public void Set(ItemStack stack, bool selected, string placeholder = null)
         {
             bool has = stack != null && stack.Item != null;
+            _stack = has ? stack : null;
             _placeholder.text = has ? "" : placeholder ?? "";
             _icon.enabled = has;
             _icon.sprite = has ? ItemIcons.Get(stack.Item) : null;
             _frame.color = has ? RarityInfo.UiColor(stack.Item.Rarity) : EmptyFrame;
             _count.text = has && stack.Count > 1 ? stack.Count.ToString() : "";
             _select.enabled = selected && has;
+            _stars.text = has && stack.Stars > 0 ? StarRating.Text(stack.Stars) : "";
         }
     }
 

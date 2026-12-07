@@ -47,7 +47,9 @@ namespace DungeonSkills.UI
         readonly Stack<Text> _numberPool = new Stack<Text>();
         readonly List<EnemyBar> _bars = new List<EnemyBar>();
 
-        Text _coinText, _bagText, _areaLabel, _xpText, _bossName, _abilityText;
+        Text _coinText, _bagText, _areaLabel, _xpText, _bossName, _abilityText, _plateName;
+        RectTransform _heart;
+        float _heartKick, _lastHpFraction = 1f;
         Image _abilityDial;
         Text _abilityLabel;
         CanvasGroup _xpGroup;
@@ -62,6 +64,8 @@ namespace DungeonSkills.UI
         class FeedLine
         {
             public Text Text;
+            public CanvasGroup Group;
+            public RectTransform Root;
             public float Age;
             public Color Color;
         }
@@ -123,12 +127,26 @@ namespace DungeonSkills.UI
             var area = UiFactory.MakeRect("AreaLabel", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(1100f, 90f));
             _areaLabel = UiFactory.Label(area, "AreaText", "", 28, TextAnchor.UpperCenter, new Color(0.85f, 0.9f, 1f));
 
-            var title = UiFactory.MakeRect("Title", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -24f), new Vector2(900f, 50f));
-            UiFactory.Label(title, "TitleText", $"DUNGEON SKILLS  <size=22>v{Application.version}</size>", 32, TextAnchor.UpperLeft, Color.white).supportRichText = true;
+            var version = UiFactory.MakeRect("Version", safe, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(16f, 8f), new Vector2(400f, 30f));
+            UiFactory.Label(version, "VersionText", $"Dungeon Skills v{Application.version}", 18, TextAnchor.LowerLeft, new Color(1f, 1f, 1f, 0.35f));
+
+            // Player plate: animal badge + name/level, then the health bar with a heart.
+            var plate = UiFactory.MakeRect("PlayerPlate", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -20f), new Vector2(560f, 104f));
+            UiFactory.MakeImage(plate, "PlateBg", new Color(0.07f, 0.06f, 0.1f, 0.6f));
+            var badge = UiFactory.MakeRect("Badge", plate, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10f, 0f), new Vector2(84f, 84f));
+            UiFactory.MakeImage(badge, "Badge", new Color(0.95f, 0.75f, 0.45f, 1f), UiFactory.Circle);
+            var badgeInner = UiFactory.Stretch("Inner", badge);
+            badgeInner.offsetMin = new Vector2(5f, 5f);
+            badgeInner.offsetMax = new Vector2(-5f, -5f);
+            UiFactory.MakeImage(badgeInner, "BadgeInner", new Color(0.16f, 0.13f, 0.2f, 1f), UiFactory.Circle);
+            UiFactory.Icon(badge, ItemIcons.Ui(UiIcon.Animal), new Vector2(0.5f, 0.5f), Vector2.zero, 54f);
+            var nameRt = UiFactory.MakeRect("Name", plate, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(108f, -8f), new Vector2(440f, 36f));
+            _plateName = UiFactory.Label(nameRt, "NameText", "", 26, TextAnchor.MiddleLeft, Color.white);
+            _plateName.supportRichText = true;
 
             // Health bar.
-            var hp = UiFactory.MakeRect("Health", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -76f), new Vector2(420f, 34f));
-            UiFactory.MakeImage(hp, "HealthBg", new Color(0.08f, 0.06f, 0.1f, 0.8f));
+            var hp = UiFactory.MakeRect("Health", plate, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(136f, -50f), new Vector2(410f, 40f));
+            UiFactory.MakeImage(hp, "HealthBarBg", new Color(0.04f, 0.03f, 0.06f, 0.9f));
             _hpLag = UiFactory.MakeRect("Lag", hp, Vector2.zero, Vector2.one, new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
             _hpLag.offsetMin = new Vector2(4f, 4f); _hpLag.offsetMax = new Vector2(-4f, -4f);
             UiFactory.MakeImage(_hpLag, "Lag", new Color(1f, 0.85f, 0.5f, 0.9f));
@@ -136,13 +154,16 @@ namespace DungeonSkills.UI
             _hpFill.offsetMin = new Vector2(4f, 4f); _hpFill.offsetMax = new Vector2(-4f, -4f);
             UiFactory.MakeImage(_hpFill, "Fill", new Color(0.86f, 0.25f, 0.27f));
             _hpText = UiFactory.Label(hp, "HealthText", "100 / 100", 22, TextAnchor.MiddleCenter, Color.white);
+            var heart = UiFactory.Icon(hp, ItemIcons.Ui(UiIcon.Health), new Vector2(0f, 0.5f), new Vector2(-4f, 0f), 54f);
+            _heart = heart.rectTransform;
 
-            var abil = UiFactory.MakeRect("Ability", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(470f, -76f), new Vector2(600f, 34f));
-            _abilityText = UiFactory.Label(abil, "AbilityText", "", 24, TextAnchor.MiddleLeft, new Color(0.85f, 0.75f, 1f));
-            var hint = UiFactory.MakeRect("Hint", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -122f), new Vector2(1400f, 40f));
+            var abil = UiFactory.MakeRect("Ability", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -130f), new Vector2(700f, 34f));
+            _abilityText = UiFactory.Label(abil, "AbilityText", "", 22, TextAnchor.MiddleLeft, new Color(0.85f, 0.75f, 1f));
+            _abilityText.supportRichText = true;
+            var hint = UiFactory.MakeRect("Hint", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -166f), new Vector2(1300f, 40f));
             _hint = UiFactory.Label(hint, "HintText",
-                "WASD: move   Left click / J: attack   Space / Shift: dodge   Q: ability   E: use   I / Tab: bag   K: skills   Wheel: zoom   F2: touch controls",
-                22, TextAnchor.UpperLeft, new Color(1f, 1f, 1f, 0.7f));
+                "WASD move   Click/J attack   Space dodge   Q ability   E use   I bag   K skills   C stats   Wheel zoom   F2 touch",
+                19, TextAnchor.UpperLeft, new Color(1f, 1f, 1f, 0.5f));
 
             var prompt = UiFactory.MakeRect("Prompt", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(1000f, 60f));
             _prompt = UiFactory.Label(prompt, "PromptText", "", 40, TextAnchor.MiddleCenter, new Color(1f, 0.93f, 0.6f));
@@ -188,19 +209,10 @@ namespace DungeonSkills.UI
             _coinText.supportRichText = true;
             _coinText.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-            var bag = UiFactory.MakeRect("BagButton", safe, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -92f), new Vector2(220f, 70f));
-            var bagImg = UiFactory.MakeImage(bag, "BagButton", new Color(0.2f, 0.17f, 0.26f, 0.88f), null, true);
-            var bagButton = bag.gameObject.AddComponent<Button>();
-            bagButton.targetGraphic = bagImg;
-            bagButton.onClick.AddListener(() => { if (InventoryPanel.Instance != null) InventoryPanel.Instance.Toggle(); });
-            _bagText = UiFactory.Label(bag, "BagText", "BAG 0/12", 30, TextAnchor.MiddleCenter, Color.white);
-
-            var skills = UiFactory.MakeRect("SkillsButton", safe, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -172f), new Vector2(220f, 70f));
-            var skillsImg = UiFactory.MakeImage(skills, "SkillsButton", new Color(0.2f, 0.17f, 0.26f, 0.88f), null, true);
-            var skillsButton = skills.gameObject.AddComponent<Button>();
-            skillsButton.targetGraphic = skillsImg;
-            skillsButton.onClick.AddListener(() => { if (SkillsPanel.Instance != null) SkillsPanel.Instance.Toggle(); });
-            UiFactory.Label(skills, "SkillsText", "SKILLS", 30, TextAnchor.MiddleCenter, Color.white);
+            // Menu buttons: Bag, Skills, Stats (icon tiles under the coin counter).
+            _bagText = MenuTile("Bag", UiIcon.Bag, 0, () => { if (InventoryPanel.Instance != null) InventoryPanel.Instance.Toggle(); });
+            MenuTile("Skills", UiIcon.Skills, 1, () => { if (SkillsPanel.Instance != null) SkillsPanel.Instance.Toggle(); });
+            MenuTile("Stats", UiIcon.Stats, 2, () => { if (StatsPanel.Instance != null) StatsPanel.Instance.Toggle(); });
 
             // Skill XP "action bar" (bottom centre, above the prompt).
             var xp = UiFactory.MakeRect("SkillXp", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 220f), new Vector2(640f, 56f));
@@ -240,26 +252,49 @@ namespace DungeonSkills.UI
             ShopPanel.Create(canvas);
             ForgePanel.Create(canvas);
             SkillsPanel.Create(canvas);
+            StatsPanel.Create(canvas);
             RunSetupPanel.Create(canvas);
             AnimalSelectPanel.Create(canvas);
             ModalDialog.Create(canvas);
 
+            TooltipPopup.Create(canvas);
             var fader = UiFactory.Stretch("Fader", canvas);
             _fader = UiFactory.MakeImage(fader, "Fader", new Color(0f, 0f, 0f, 0f));
             _fader.raycastTarget = false;
+
+            UiPolish.DecorateAll(canvas, true);
+            canvas.gameObject.AddComponent<UiPolish>();
         }
 
         public void SetAreaLabel(string text) => _areaLabel.text = text;
 
+        /// <summary>A square icon button in the top-right menu row. Returns its caption text.</summary>
+        Text MenuTile(string label, UiIcon icon, int index, UnityEngine.Events.UnityAction onClick)
+        {
+            var rt = UiFactory.MakeRect(label + "Tile", _safe, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-24f - index * 112f, -92f), new Vector2(102f, 102f));
+            var img = UiFactory.MakeImage(rt, label + "TileBg", new Color(0.13f, 0.11f, 0.18f, 0.88f), null, true);
+            var b = rt.gameObject.AddComponent<Button>();
+            b.targetGraphic = img;
+            b.onClick.AddListener(onClick);
+            rt.gameObject.AddComponent<ButtonFx>();
+            UiFactory.Icon(rt, ItemIcons.Ui(icon), new Vector2(0.5f, 1f), new Vector2(0f, -40f), 58f);
+            var cap = UiFactory.MakeRect("Caption", rt, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 4f), new Vector2(0f, 30f));
+            var t = UiFactory.Label(cap, "CaptionText", label.ToUpperInvariant(), 20, TextAnchor.MiddleCenter, Color.white);
+            t.supportRichText = true;
+            return t;
+        }
+
         /// <summary>SkyBlock-style "RARE DROP!" announcement.</summary>
         public void RareDrop(ItemStack stack, float magicFind)
         {
+            DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.RareDrop, 0.9f, 1f, 0f);
             string mf = magicFind > 0f ? $"  <color=#6fe3ff>(+{magicFind:0}% Magic Find)</color>" : "";
             string head = stack.Item.Rarity >= Rarity.Legendary ? "<color=#ff6b5e>INSANE DROP!</color>"
                 : stack.Item.Rarity >= Rarity.Epic ? "<color=#c77dff>CRAZY RARE DROP!</color>"
                 : "<color=#ffd36b>RARE DROP!</color>";
-            Toast($"{head}  <color=#{RarityInfo.Hex(stack.Item.Rarity)}>{stack.Name}</color>{mf}", 3.5f);
-            PickupFeed($"RARE DROP! {stack.Name}", RarityInfo.UiColor(stack.Item.Rarity));
+            if (stack.Stars == StarRating.Max && stack.Item.Rarity < Rarity.Rare && !stack.WasRare) head = "<color=#ffcf4a>PERFECT DROP!</color>";
+            Toast($"{head}  <color=#{RarityInfo.Hex(stack.Item.Rarity)}>{stack.Name}</color> {StarRating.Text(stack.Stars)}{mf}", 3.5f);
+            PickupFeed($"RARE DROP! {stack.NameWithStars}", RarityInfo.UiColor(stack.Item.Rarity), ItemIcons.Get(stack.Item));
             var player = PlayerController.Instance;
             if (player != null) Combat.Shard.Burst(player.transform.position + Vector3.up * 1.5f, Visual.PaletteColor.Gold, 10, 4f, 0.7f);
         }
@@ -337,15 +372,35 @@ namespace DungeonSkills.UI
             if (_fadeTarget <= 0f && _fadeAlpha <= 0f) _fader.raycastTarget = false;
         }
 
-        /// <summary>Short "+2 Slime Gel" lines that fade out.</summary>
-        public void PickupFeed(string text, Color color)
+        /// <summary>Short "+2 Slime Gel" lines (with an icon) that slide in and fade out.</summary>
+        public void PickupFeed(string text, Color color) => PickupFeed(text, color, null);
+
+        public void PickupFeed(string text, Color color, Sprite icon)
         {
-            var rt = UiFactory.MakeRect("Line", _feedRoot, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), Vector2.zero, new Vector2(600f, 40f));
-            var t = UiFactory.Label(rt, "LineText", text, 30, TextAnchor.MiddleLeft, color);
-            _feed.Insert(0, new FeedLine { Text = t, Color = color });
+            var rt = UiFactory.MakeRect("Line", _feedRoot, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(-80f, 0f), new Vector2(620f, 44f));
+            var group = rt.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            var bg = UiFactory.Stretch("Bg", rt);
+            UiFactory.MakeImage(bg, "FeedBg", new Color(0.06f, 0.05f, 0.09f, 0.55f));
+            float textLeft = 14f;
+            if (icon != null)
+            {
+                var ic = UiFactory.MakeRect("Icon", rt, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(6f, 0f), new Vector2(38f, 38f));
+                UiFactory.MakeImage(ic, "Icon", Color.white, icon);
+                textLeft = 50f;
+            }
+            var textRt = UiFactory.Stretch("Text", rt);
+            textRt.offsetMin = new Vector2(textLeft, 0f);
+            textRt.offsetMax = new Vector2(-10f, 0f);
+            var t = UiFactory.Label(textRt, "LineText", text, 26, TextAnchor.MiddleLeft, color);
+            t.supportRichText = true;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            // Size the pill to the text.
+            rt.sizeDelta = new Vector2(Mathf.Min(760f, textLeft + t.preferredWidth + 22f), 44f);
+            _feed.Insert(0, new FeedLine { Text = t, Color = color, Group = group, Root = rt });
             if (_feed.Count > 6)
             {
-                Destroy(_feed[_feed.Count - 1].Text.transform.parent.gameObject);
+                Destroy(_feed[_feed.Count - 1].Root.gameObject);
                 _feed.RemoveAt(_feed.Count - 1);
             }
         }
@@ -356,17 +411,15 @@ namespace DungeonSkills.UI
             {
                 var line = _feed[i];
                 line.Age += Time.unscaledDeltaTime;
-                var rt = (RectTransform)line.Text.transform.parent;
-                if (line.Age > 3.5f)
+                var rt = line.Root;
+                if (line.Age > 3.8f)
                 {
                     Destroy(rt.gameObject);
                     _feed.RemoveAt(i);
                     continue;
                 }
-                rt.anchoredPosition = Vector2.Lerp(rt.anchoredPosition, new Vector2(0f, i * 42f), 1f - Mathf.Exp(-15f * Time.unscaledDeltaTime));
-                var c = line.Color;
-                c.a = line.Age > 2.8f ? 1f - (line.Age - 2.8f) / 0.7f : 1f;
-                line.Text.color = c;
+                rt.anchoredPosition = Vector2.Lerp(rt.anchoredPosition, new Vector2(0f, i * 50f), 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime));
+                line.Group.alpha = line.Age < 0.15f ? line.Age / 0.15f : line.Age > 3.1f ? 1f - (line.Age - 3.1f) / 0.7f : 1f;
             }
         }
 
@@ -401,6 +454,13 @@ namespace DungeonSkills.UI
                 _coinText.text = profile.RunCoins > 0 ? $"{profile.Coins} <color=#9fe8ff>+{profile.RunCoins}</color>" : profile.Coins.ToString();
                 _bagText.text = $"BAG {profile.RunBag.UsedSlots}/{profile.RunBag.Size}";
                 _bagText.color = profile.RunBag.UsedSlots >= profile.RunBag.Size ? new Color(1f, 0.5f, 0.45f) : Color.white;
+                var pc = PlayerController.Instance;
+                if (pc != null)
+                {
+                    int total = 0;
+                    foreach (var sk in SkillInfo.All) total += profile.SkillLevel(sk);
+                    _plateName.text = $"<b>{pc.Animal.Name}</b>  <size=20><color=#b9a8ff>Skill level {total}</color></size>";
+                }
             }
             UpdateFeed();
             UpdateFade();
@@ -409,6 +469,8 @@ namespace DungeonSkills.UI
             UpdateAbility();
             if (!GameInput.UIBlocking && GameInput.UIClosedFrame != Time.frameCount && GameInput.ToggleSkillsPressed && SkillsPanel.Instance != null)
                 SkillsPanel.Instance.Open();
+            if (!GameInput.UIBlocking && GameInput.UIClosedFrame != Time.frameCount && GameInput.ToggleStatsPressed && StatsPanel.Instance != null)
+                StatsPanel.Instance.Open();
 
             if (_toastTime > 0f)
             {
@@ -436,6 +498,14 @@ namespace DungeonSkills.UI
             _hpLagValue = f > _hpLagValue ? f : Mathf.MoveTowards(_hpLagValue, f, Time.unscaledDeltaTime * 0.5f);
             _hpLag.anchorMax = new Vector2(_hpLagValue, 1f);
             _hpText.text = $"{Mathf.CeilToInt(player.Health.Current)} / {Mathf.CeilToInt(player.Health.Max)}";
+            // Heart beats faster when you're low.
+            float rate = f < 0.3f ? 9f : f < 0.6f ? 5f : 3f;
+            float beat = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Time.time * rate)), 8f);
+            float s = 1f + beat * (f < 0.3f ? 0.22f : 0.1f) + _heartKick;
+            _heartKick = Mathf.MoveTowards(_heartKick, 0f, Time.unscaledDeltaTime * 2f);
+            _heart.localScale = new Vector3(s, s, 1f);
+            if (f < _lastHpFraction - 0.001f) _heartKick = 0.35f;
+            _lastHpFraction = f;
         }
 
         bool WorldToCanvas(Camera cam, Vector3 world, out Vector2 local)

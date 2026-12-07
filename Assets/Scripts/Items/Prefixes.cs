@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace DungeonSkills.Items
 {
-    public enum PrefixGroup { Weapon, Armor, Accessory }
+    public enum PrefixGroup { Weapon, Armor, Accessory, Tool }
 
     /// <summary>
     /// Terraria-style random prefixes rolled when gear drops (and rerolled by reforging at the
@@ -59,6 +59,13 @@ namespace DungeonSkills.Items
             P("warding", "Warding", PrefixGroup.Accessory, 8, 0, new StatBlock { Defense = 3, Health = 4 }),
             P("menacing", "Menacing", PrefixGroup.Accessory, 5, 1, new StatBlock { Strength = 3, CritChance = 1 }),
             P("arcane", "Arcane", PrefixGroup.Accessory, 2, 2, new StatBlock { Strength = 4, CritDamage = 6, MagicFind = 2 }),
+            // Tools
+            P("rusty", "Rusty", PrefixGroup.Tool, 8, -1, new StatBlock { MiningSpeed = -8 }),
+            P("steady", "Steady", PrefixGroup.Tool, 12, 0, new StatBlock { MiningSpeed = 5 }),
+            P("efficient", "Efficient", PrefixGroup.Tool, 10, 0, new StatBlock { MiningSpeed = 12 }),
+            P("delving", "Delving", PrefixGroup.Tool, 10, 0, new StatBlock { MiningFortune = 6 }),
+            P("prospecting", "Prospecting", PrefixGroup.Tool, 5, 1, new StatBlock { MiningFortune = 10, MiningSpeed = 6 }),
+            P("fortunate", "Fortunate", PrefixGroup.Tool, 2, 2, new StatBlock { MiningFortune = 15, MiningSpeed = 10, MagicFind = 2 }),
         };
 
         public static Prefix Get(string id)
@@ -69,7 +76,8 @@ namespace DungeonSkills.Items
         }
 
         public static PrefixGroup GroupFor(EquipSlot slot) =>
-            slot == EquipSlot.Weapon ? PrefixGroup.Weapon : slot == EquipSlot.Accessory ? PrefixGroup.Accessory : PrefixGroup.Armor;
+            slot == EquipSlot.Weapon ? PrefixGroup.Weapon : slot == EquipSlot.Accessory ? PrefixGroup.Accessory
+            : slot == EquipSlot.Tool ? PrefixGroup.Tool : PrefixGroup.Armor;
 
         /// <summary>Rolls a random prefix for a gear item (null for non-gear).</summary>
         public static string Roll(ItemDefinition item, System.Random rng)

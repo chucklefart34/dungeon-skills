@@ -16,8 +16,8 @@ namespace DungeonSkills.Player
     [RequireComponent(typeof(PlayerController))]
     public class PlayerCombat : MonoBehaviour
     {
-        const float AttackDuration = 0.38f;
-        const float FinisherDuration = 0.5f;
+        public const float AttackDuration = 0.38f;
+        public const float FinisherDuration = 0.5f;
         const float HitMoment = 0.4f;      // fraction of the swing when damage lands
         const float Range = 2.4f;
         const float ArcDegrees = 140f;
@@ -113,6 +113,7 @@ namespace DungeonSkills.Player
             _player.MoveMultiplier = 0.25f;
             if (!_player.Stats.Ranged) _player.AddImpulse(_aim * (_currentIndex == 2 ? 5f : 3f));
             _player.Avatar.PlayAttack(_currentIndex, _attackDuration);
+            if (!_player.Stats.Ranged) Core.Sfx.Play(Core.SfxId.Swing, 0.7f, _currentIndex == 2 ? 0.8f : 1f);
         }
 
         /// <summary>Where the player is aiming: mouse on PC, otherwise the nearest enemy or movement direction.</summary>
@@ -223,6 +224,7 @@ namespace DungeonSkills.Player
             if (anyHit)
             {
                 HitStop.Do(anyCrit || _currentIndex == 2 ? 0.08f : 0.045f);
+                Core.Sfx.Play(anyCrit ? Core.SfxId.Crit : Core.SfxId.Hit, 0.9f, _currentIndex == 2 ? 0.85f : 1f);
                 if (IsoCameraRig.Instance != null) IsoCameraRig.Instance.Shake(_currentIndex == 2 ? 0.35f : 0.18f);
             }
         }
@@ -240,6 +242,7 @@ namespace DungeonSkills.Player
             }
             var stats = _player.Stats;
             int count = _currentIndex == 2 ? 3 : 1;
+            Core.Sfx.Play(Core.SfxId.Egg, 0.7f, _currentIndex == 2 ? 0.85f : 1f);
             for (int i = 0; i < count; i++)
             {
                 float angle = count == 1 ? 0f : (i - 1) * 14f;

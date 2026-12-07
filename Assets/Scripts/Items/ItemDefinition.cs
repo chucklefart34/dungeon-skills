@@ -8,7 +8,7 @@ namespace DungeonSkills.Items
     public enum ItemCategory { Material, Consumable, Equipment, Key }
 
     /// <summary>Which procedural icon / pickup model to use until real art exists.</summary>
-    public enum IconShape { Blob, Gem, Orb, Coin, Chunk, Ingot, Wing, Spore, Blade, Helmet, Chestplate, Boot, Ring, Charm }
+    public enum IconShape { Blob, Gem, Orb, Coin, Chunk, Ingot, Wing, Spore, Blade, Helmet, Chestplate, Boot, Ring, Charm, Pickaxe }
 
     public enum WeaponSpecial { None, Shockwave }
 
@@ -42,6 +42,7 @@ namespace DungeonSkills.Items
 
         public bool IsGear => Slot != EquipSlot.None;
         public bool IsWeapon => Slot == EquipSlot.Weapon;
+        public bool IsTool => Slot == EquipSlot.Tool;
 
         [Header("Placeholder visuals")]
         public IconShape Shape;

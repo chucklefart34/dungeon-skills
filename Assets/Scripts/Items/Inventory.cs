@@ -11,15 +11,21 @@ namespace DungeonSkills.Items
         public int Count;
         /// <summary>Random prefix rolled on gear (Terraria-style). Null for materials.</summary>
         public string Prefix;
+        /// <summary>Gear quality, 1-5 (0 for materials). See <see cref="StarRating"/>.</summary>
+        public int Stars;
         /// <summary>Set when this came from a rare roll (for the RARE DROP! alert). Not saved.</summary>
         [NonSerialized] public bool WasRare;
 
-        public ItemStack(ItemDefinition item, int count, string prefix = null)
+        public ItemStack(ItemDefinition item, int count, string prefix = null, int stars = 0)
         {
             Item = item;
             Count = count;
             Prefix = prefix;
+            Stars = item != null && item.IsGear ? (stars <= 0 ? 3 : Math.Min(StarRating.Max, stars)) : 0;
         }
+
+        /// <summary>Name followed by coloured stars (for feeds and tooltips).</summary>
+        public string NameWithStars => Stars > 0 ? $"{Name} {StarRating.Text(Stars)}" : Name;
 
         public Prefix PrefixData => Items.Prefix.Get(Prefix);
 
@@ -33,13 +39,24 @@ namespace DungeonSkills.Items
             }
         }
 
-        /// <summary>Base stats plus the prefix bonus.</summary>
+        /// <summary>Base stats scaled by stars.</summary>
+        public StatBlock StarStats
+        {
+            get
+            {
+                var s = new StatBlock();
+                s.Add(Item.Stats, StarRating.Multiplier(Stars));
+                return s;
+            }
+        }
+
+        /// <summary>Base stats (scaled by stars) plus the prefix bonus.</summary>
         public StatBlock TotalStats
         {
             get
             {
                 var s = new StatBlock();
-                s.Add(Item.Stats);
+                s.Add(Item.Stats, StarRating.Multiplier(Stars));
                 var p = PrefixData;
                 if (p != null) s.Add(p.ScaledFor(Item.Rarity));
                 return s;
@@ -52,14 +69,14 @@ namespace DungeonSkills.Items
             get
             {
                 var p = PrefixData;
-                float mult = p == null ? 1f : 1f + 0.25f * p.Quality;
+                float mult = (p == null ? 1f : 1f + 0.25f * p.Quality) * (Stars > 0 ? StarRating.Multiplier(Stars) : 1f);
                 return Math.Max(1, (int)Math.Round(Item.SellValue * mult));
             }
         }
 
         public int TotalValue => Item != null ? UnitValue * Count : 0;
 
-        public ItemStack Clone() => new ItemStack(Item, Count, Prefix);
+        public ItemStack Clone() => new ItemStack(Item, Count, Prefix, Stars);
     }
 
     /// <summary>
@@ -123,11 +140,11 @@ namespace DungeonSkills.Items
         public int AddStack(ItemStack stack)
         {
             if (stack == null || stack.Item == null) return 0;
-            if (stack.Item.MaxStack > 1 && string.IsNullOrEmpty(stack.Prefix)) return Add(stack.Item, stack.Count);
+            if (stack.Item.MaxStack > 1 && string.IsNullOrEmpty(stack.Prefix) && stack.Stars == 0) return Add(stack.Item, stack.Count);
             for (int i = 0; i < _slots.Length; i++)
             {
                 if (_slots[i] != null) continue;
-                _slots[i] = new ItemStack(stack.Item, 1, stack.Prefix);
+                _slots[i] = new ItemStack(stack.Item, 1, stack.Prefix, stack.Stars);
                 Changed?.Invoke();
                 return stack.Count - 1;
             }
@@ -262,7 +279,7 @@ namespace DungeonSkills.Items
                 var s = _slots[i];
                 if (s == null) continue;
                 int keep = s.Count / 2;
-                lost.Add(new ItemStack(s.Item, s.Count - keep, s.Prefix));
+                lost.Add(new ItemStack(s.Item, s.Count - keep, s.Prefix, s.Stars));
                 if (keep == 0) _slots[i] = null;
                 else s.Count = keep;
             }

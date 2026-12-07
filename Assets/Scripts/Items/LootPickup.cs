@@ -26,7 +26,7 @@ namespace DungeonSkills.Items
 
         ItemDefinition _item;
         string _prefix;
-        int _count, _coins;
+        int _count, _coins, _stars;
         Vector3 _velocity;
         float _age, _groundY, _retryTime;
         bool _landed, _magnet;
@@ -63,7 +63,9 @@ namespace DungeonSkills.Items
                 {
                     var p = SpawnItem(s.Item, 1, position);
                     p._prefix = Prefix.Roll(s.Item, rng);
-                    if (s.WasRare || s.Item.Rarity >= Rarity.Rare) Announce(new ItemStack(s.Item, 1, p._prefix));
+                    p._stars = StarRating.RollDrop(rng);
+                    if (s.WasRare || s.Item.Rarity >= Rarity.Rare || p._stars == StarRating.Max)
+                        Announce(new ItemStack(s.Item, 1, p._prefix, p._stars));
                 }
                 return;
             }
@@ -183,14 +185,16 @@ namespace DungeonSkills.Items
                 if (profile.InRun) profile.AddRunCoins(_coins);
                 else profile.AddCoins(_coins);
                 if (Hud.Instance != null) Hud.Instance.PickupFeed($"+{_coins} coins", new Color(1f, 0.82f, 0.3f));
+                DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.Coin, 0.6f);
                 Destroy(gameObject);
                 return;
             }
-            var incoming = new ItemStack(_item, _count, _prefix);
+            var incoming = new ItemStack(_item, _count, _prefix, _stars);
             int left = profile.RunBag.AddStack(incoming);
             int got = _count - left;
+            if (got > 0) DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.Pickup, 0.6f, 1f + Mathf.Min(0.3f, (int)_item.Rarity * 0.06f));
             if (got > 0 && Hud.Instance != null)
-                Hud.Instance.PickupFeed($"+{got} {incoming.Name}", RarityInfo.UiColor(_item.Rarity));
+                Hud.Instance.PickupFeed($"+{got} {incoming.NameWithStars}", RarityInfo.UiColor(_item.Rarity), ItemIcons.Get(_item));
             if (left <= 0) Destroy(gameObject);
             else
             {

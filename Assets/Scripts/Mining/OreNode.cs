@@ -98,6 +98,7 @@ namespace DungeonSkills.Mining
                 var profile = PlayerProfile.Current;
                 if (profile != null && profile.SkillLevel(SkillType.Mining) < def.RequiredLevel)
                 {
+                    DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.Error, 0.6f);
                     if (Hud.Instance != null)
                         Hud.Instance.Toast($"You need Mining level {def.RequiredLevel} to mine this.\nBreak copper and crystal deposits to level up.", 2.5f);
                     return;
@@ -117,7 +118,9 @@ namespace DungeonSkills.Mining
             Shard.Burst(transform.position + Vector3.up * 0.7f, Def.Crystal ? Def.Ore : Def.Rock, 4, 3f, 0.6f);
             if (IsoCameraRig.Instance != null) IsoCameraRig.Instance.Shake(0.12f);
             HitStop.Do(0.03f);
+            DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.Mine, 0.7f, Def.Crystal ? 1.3f : 1f);
             if (_hitsLeft > 0) return false;
+            DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.MineBreak, 0.8f);
 
             Broken = true;
             Shard.Burst(transform.position + Vector3.up * 0.6f, Def.Ore, 10, 5f);

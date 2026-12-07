@@ -16,6 +16,7 @@ namespace DungeonSkills.Enemies
 
         public float RespawnDelay = 6f;
         public float LeashRadius = 10f;
+        public bool NoLoot;
         readonly List<Slot> _slots = new List<Slot>();
 
         public void Add(EnemyDefinition def, Vector3 position, float initialDelay = 0.5f)
@@ -32,6 +33,7 @@ namespace DungeonSkills.Enemies
                 if (slot.Timer > 0f) continue;
                 slot.Current = Enemy.Spawn(slot.Def, slot.Position, transform);
                 slot.Current.LeashRadius = LeashRadius;
+                slot.Current.NoLoot = NoLoot;
                 var s = slot;
                 slot.Current.Killed += _ =>
                 {

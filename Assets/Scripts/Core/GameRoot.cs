@@ -57,9 +57,11 @@ namespace DungeonSkills.Core
             foreach (var cam in FindObjectsByType<Camera>()) cam.gameObject.SetActive(false);
             foreach (var light in FindObjectsByType<Light>()) light.gameObject.SetActive(false);
 
+            Sfx.Init();
             var profile = new PlayerProfile();
             PlayerProfile.Current = profile;
             bool hadSave = SaveSystem.Load(profile, out bool interruptedRun);
+            if (!hadSave) profile.GiveStarterGear();
             _autosaver = gameObject.AddComponent<Autosaver>();
             _autosaver.Init(profile);
             WorldEnvironment.Setup();
@@ -87,6 +89,13 @@ namespace DungeonSkills.Core
                     "The game closed while you were in a dungeon, so it counts as leaving early.\n" +
                     $"You kept half of each stack and <color=#ffd36b>{coins} coins</color>.\nLost:\n" + ModalDialog.ItemLines(lost),
                     () => { }, new ModalDialog.Choice("OK", ModalDialog.Primary, () => { }));
+            }
+            if (!string.IsNullOrEmpty(profile.PendingNotice) && ModalDialog.Instance != null)
+            {
+                string notice = profile.PendingNotice;
+                profile.PendingNotice = null;
+                _autosaver.MarkDirty();
+                ModalDialog.Instance.Show("GAME UPDATED", notice, () => { }, new ModalDialog.Choice("Nice!", ModalDialog.Primary, () => { }));
             }
             if (savedAnimal == null)
             {
@@ -122,8 +131,9 @@ namespace DungeonSkills.Core
             if (_run != null || _transitioning || RunSetupPanel.Instance == null) return;
             RunSetupPanel.Instance.Open(def, config =>
             {
-                int cost = config.DifficultyData.EntryCost;
-                if (PlayerProfile.Current.TrySpend(cost)) EnterDungeon(def, config);
+                int cost = RunSetupPanel.EffectiveCost(config);
+                if (cost <= 0 || PlayerProfile.Current.TrySpend(cost)) EnterDungeon(def, config);
+                else Sfx.Play(SfxId.Error);
             });
         }
 
@@ -132,6 +142,7 @@ namespace DungeonSkills.Core
             if (_run != null || _transitioning || Hud.Instance == null) return;
             _transitioning = true;
             Hud.Instance.Toast($"Entering the {def.DisplayName}...", 1.5f);
+            Sfx.Play(SfxId.Portal);
             Hud.Instance.FadeThrough(() =>
             {
                 _hubRoot.gameObject.SetActive(false);
@@ -222,6 +233,7 @@ namespace DungeonSkills.Core
             profile.InRun = false;
             _autosaver.MarkDirty();
 
+            Sfx.Play(outcome == RunOutcome.Extracted ? SfxId.Extract : SfxId.Portal, 0.9f, outcome == RunOutcome.KnockedOut ? 0.7f : 1f, 0f);
             Hud.Instance.FadeThrough(() =>
             {
                 ClearLoot();

@@ -9,7 +9,7 @@ namespace DungeonSkills.UI
 {
     /// <summary>
     /// The merchant: sell anything from your bag, pouch or stash for coins.
-    /// (Gear upgrades are at the Forge.)
+    /// (Gear is crafted at the Forge.)
     /// </summary>
     public class ShopPanel : MonoBehaviour
     {
@@ -44,17 +44,9 @@ namespace DungeonSkills.UI
             var safe = UiFactory.Stretch("Safe", root);
             safe.gameObject.AddComponent<SafeArea>();
 
-            var w = UiFactory.MakeRect("ShopWindow", safe, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880f, 920f));
-            UiFactory.MakeImage(w, "ShopWindow", new Color(0.16f, 0.14f, 0.2f, 0.97f), null, true);
-            var header = UiFactory.MakeRect("Header", w, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 70f));
-            UiFactory.MakeImage(header, "Header", new Color(0.24f, 0.2f, 0.3f, 1f));
-            var titleRt = UiFactory.Stretch("Title", header);
-            titleRt.offsetMin = new Vector2(30f, 0f);
-            UiFactory.Label(titleRt, "TitleText", "MERCHANT", 34, TextAnchor.MiddleLeft, Color.white);
-            var coinRt = UiFactory.Stretch("Coins", header);
-            coinRt.offsetMax = new Vector2(-100f, 0f);
+            var w = UiFactory.Window(safe, "ShopWindow", new Vector2(880f, 930f), "MERCHANT", ItemIcons.Ui(UiIcon.Coin), new Color(0.22f, 0.32f, 0.26f, 1f), Close, out _);
+            var coinRt = UiFactory.MakeRect("Coins", w, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-90f, -12f), new Vector2(320f, 52f));
             _coins = UiFactory.Label(coinRt, "CoinsText", "", 30, TextAnchor.MiddleRight, new Color(1f, 0.86f, 0.4f));
-            Button(w, "X", new Vector2(-12f, -10f), new Vector2(54f, 50f), new Color(0.55f, 0.2f, 0.22f), Close, out _, new Vector2(1f, 1f));
 
             var muted = new Color(1f, 1f, 1f, 0.6f);
             // --- Sell side ---

@@ -70,20 +70,30 @@ namespace DungeonSkills.Player
             _sword.SetActive(_showWeapon);
 
             // Pickaxe, shown while mining.
+            _pickaxe = SceneUtil.MeshObject("Pickaxe", PickaxeMesh(PaletteColor.Metal), HandSocketR, new Vector3(0f, 0.05f, 0f));
+            _pickaxe.SetActive(false);
+        }
+
+        GameObject _sword, _pickaxe, _torsoArmor;
+
+        static Mesh PickaxeMesh(PaletteColor head)
+        {
             var pick = new MeshBuilder();
             pick.Box(new Vector3(0f, 0.2f, 0f), new Vector3(0.07f, 0.8f, 0.07f), PaletteColor.Wood);
             pick.Box(new Vector3(0f, 0.58f, 0f), new Vector3(0.12f, 0.12f, 0.14f), PaletteColor.MetalDark);
             // Two curved-looking spikes pointing left and right (+Y of the prism rotated onto ±X).
             pick.SetTransform(new Vector3(0.05f, 0.58f, 0f), Quaternion.Euler(0f, 0f, -80f));
-            pick.Prism(Vector3.zero, 0.06f, 0f, 0.36f, 4, PaletteColor.Metal, null, 45f);
+            pick.Prism(Vector3.zero, 0.06f, 0f, 0.36f, 4, head, null, 45f);
             pick.SetTransform(new Vector3(-0.05f, 0.58f, 0f), Quaternion.Euler(0f, 0f, 80f));
-            pick.Prism(Vector3.zero, 0.06f, 0f, 0.3f, 4, PaletteColor.Metal, null, 45f);
+            pick.Prism(Vector3.zero, 0.06f, 0f, 0.3f, 4, head, null, 45f);
             pick.ResetTransform();
-            _pickaxe = SceneUtil.MeshObject("Pickaxe", pick.ToMesh("Pickaxe"), HandSocketR, new Vector3(0f, 0.05f, 0f));
-            _pickaxe.SetActive(false);
+            return pick.ToMesh("Pickaxe");
         }
 
-        GameObject _sword, _pickaxe, _torsoArmor;
+        public void SetPickaxe(PaletteColor head)
+        {
+            if (_pickaxe != null) _pickaxe.GetComponent<MeshFilter>().sharedMesh = PickaxeMesh(head);
+        }
 
         static Mesh SwordMesh(PaletteColor blade)
         {

@@ -75,6 +75,7 @@ namespace DungeonSkills.Mining
             Vector3 front = transform.position + transform.forward * 0.7f;
             LootPickup.Drop(_loot, front, Rng, 0f, LootModifiers.Current.ChestExtras, 1f);
             SkillRewards.Grant(SkillType.Treasure, _ornate ? 80f : 22f);
+            DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.Chest, 0.9f, _ornate ? 1.15f : 1f);
             Shard.Burst(front + Vector3.up * 0.6f, PaletteColor.Gold, _ornate ? 12 : 6, 4f, 0.7f);
             if (Hud.Instance != null)
                 Hud.Instance.PickupFeed(_ornate ? "Ornate chest opened!" : "Chest opened!", new Color(1f, 0.85f, 0.4f));

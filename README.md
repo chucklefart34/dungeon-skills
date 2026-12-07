@@ -56,10 +56,12 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 | Move | WASD / arrows | Left stick | Floating joystick (left side) |
 | Attack (3-hit combo) | Left click / J (aims at mouse) | X / RT | ATTACK button (auto-aim) |
 | Dodge roll (invincible) | Space / Shift | B / LB | DODGE button |
-| Skills | K | Select | SKILLS button |
+| Skills | K | Select | SKILLS tile |
+| Full stats | C | | STATS tile |
+| Forge rhythm lanes | D F J K / arrows | D-pad / face buttons | tap the lanes |
 | Animal ability | Q | RB | ability button (with cooldown dial) |
 | Use | E | A | USE button |
-| Bag | I / Tab | Y | BAG button (top right) |
+| Bag | I / Tab | Y | BAG tile (top right) |
 | Zoom | Mouse wheel / +- | | |
 
 ### Combat notes
@@ -91,39 +93,27 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 - **Copper Deposit** (3 hits): copper ore. **Iron Deposit** (4 hits, depth 2+): iron ore. **Gold Vein** (5 hits, depth 3+, rare): gold nuggets. **Crystal Cluster** (3 hits, mostly in crystal rooms): crystal shards, with a chance of prismatic.
 - **Chests:** wooden chests appear in about a third of rooms. The Crystal Heart always has an ornate chest with guaranteed rare loot.
 
-### Merchant & upgrades
+### Merchant
 - **Selling:** tap any item in your bag, pouch or stash, then choose Sell 1 or Sell all.
-- **Upgrades:** permanent tiers bought with coins plus materials. Materials come from the Stash first, then the bag.
 
-| Track | Tier 1 | Tier 2 | Tier 3 |
-|---|---|---|---|
-| Sword (damage 12) | Copper Sword: 17 dmg, 40c + 8 copper ore | Iron Sword: 24 dmg, 120c + 8 iron ore + 3 crystal shards | Prismatic Blade: 34 dmg, 300c + 6 iron + 4 gold + 2 prismatic |
-| Pickaxe (0.55 s/swing) | Copper: 0.45 s, 30c + 6 copper ore | Iron: 0.36 s, 100c + 6 iron + 4 crystal shards | Gilded: 0.28 s, 250c + 3 gold + 1 prismatic |
-| Armour (100 HP) | Slime-Leather Vest: 130 HP, 40c + 10 slime gel | Crystal-Studded Vest: 165 HP, 120c + 2 slime cores + 6 crystal shards | Iron Plate: 210 HP, 260c + 10 iron + 3 slime cores |
-
-### Saving
-- Coins, stash, bag, pouch and upgrade tiers save automatically about a second after any change, and when the app is paused or closed.
-- Save file: `save.json` in Unity's persistent data folder (Windows: `%USERPROFILE%\AppData\LocalLow\chucklefart34\Dungeon Skills`).
-- Closing the game mid-dungeon counts as leaving early on the next launch.
-
-## Animals
-You pick an animal on first launch and can switch any time at the **Animal Den** in the hub (south-west). Skills, gear and items stay with you.
-
-| Animal | Playstyle | Strengths / weaknesses | Ability (Q / RB / touch) |
-|---|---|---|---|
-| Rabbit | Brawler (Combat +25% XP) | +20% move speed, +15% damage, +20% attack speed, shorter dodge cooldown; −10% health | **Pounce:** leap onto the nearest enemy and slam for double damage (6 s) |
-| Turtle | Tank miner (Mining +25% XP) | +60% health, −25% damage taken, +35% mining speed; −18% move speed | **Shell Up:** 2.5 s immune, heal 20%, knock enemies away (12 s) |
-| Pelican | Treasure hunter (Treasure Hunting +25% XP) | 3× loot pickup range, +35% rare drops, +30% coins; −10% damage | **Gulp:** pull in all loot within 15 m and get a speed burst (14 s) |
-| Chicken | Ranged skirmisher (Dungeoneering +25% XP) | Throws eggs (third throw is a spread of three), +10% speed, quick dodge; −20% health, −15% damage | **Egg Bomb:** lob a giant egg for triple damage in a wide area (7 s) |
+### Forge (crafting + rhythm minigame)
+- Pick a recipe in one of four tabs: **Weapons** (Wooden → Copper → Iron → Prismatic → Voidsteel), **Armour** (Slime, Miner's, Golem and Crystal sets), **Charms** and **Tools** (Old → Copper → Iron → Gilded → Voidsteel pickaxe). Coins and materials come from the Stash first, then the bag, and are paid up front.
+- Then you forge it: notes fall down four lanes and you hit them on the anvil line. **Perfect** is ±60 ms (100%) and **Good** is ±120 ms (60%). Presses with no note nearby cost accuracy, so mashing doesn't work.
+- Every chart is generated from a fresh random seed (tempo, rhythm, lanes and chords), so it can't be memorised. Rarer items get more notes (14 → 34), faster scrolling and chords.
+- Accuracy sets the **star rating**: 2★ at 45%, 3★ at 65%, 4★ at 82%, 5★ at 95%. Closing the minigame early gives 1★.
+- **Reforge** tab: reroll the prefix on equipped gear. Stars are kept.
+- Saves from before this update convert each bought upgrade tier into the matching crafted item at 3★.
 
 ## Loot & gear (SkyBlock × Terraria)
 - **Stats:** Damage, Strength, Crit Chance, Crit Damage, Attack Speed, Health, Defense, Speed, Magic Find, Mining Speed and Mining Fortune. Damage = weapon damage × (1 + Strength/100), and crits deal +(50% + Crit Damage). Defense reduces damage by 100/(100 + Defense).
-- **Gear slots:** weapon, helmet, chestplate, boots and 3 charms (accessories). Equipped gear is never lost.
+- **Gear slots:** weapon, helmet, chestplate, boots, 3 charms (accessories) and a pickaxe. Equipped gear is never lost. Base health is 100, fists deal 10 damage, and mining takes 0.6 s / (1 + Mining Speed%) per swing (60% slower without a pickaxe). New characters start with a Wooden Sword and an Old Pickaxe.
+- **Star ratings (1–5★):** gear base stats are multiplied by ×0.75 / ×0.88 / ×1.00 / ×1.15 / ×1.30. Crafted gear earns its stars in the Forge minigame. Dropped gear rolls them randomly: 1★ 40%, 2★ 30%, 3★ 18%, 4★ 9%, 5★ 3%. A 5★ drop triggers a PERFECT DROP alert. Stars show on slots, tooltips and the pickup feed.
 - **Random prefixes (Terraria-style):** every gear drop rolls a prefix. Weapons can be Broken, Dull, Sharp, Keen, Heavy, Quick, Fierce, Deadly, Legendary or Godly. Armour can be Shoddy, Sturdy, Hearty, Swift, Lucky, Fierce, Pure or Ancient. Charms can be Plain, Lucky, Hasty, Warding, Menacing or Arcane. Prefix bonuses scale with rarity, like SkyBlock reforges. **Reforge** at the Forge to reroll (50 / 120 / 260 / 600 / 1500 coins by rarity).
 - **Armour sets:** Slime (Bouncy), Miner's (Deep Delver), Golem (Stoneskin) and Crystal (Prismatic). The full set gives a bonus.
 - **Drops:** each enemy has its own gear drops at about 0.2–1.5% each. Chests have better odds, and the Gemheart Golem drops the best gear. Voidreaver and Void Talisman drop only on Hard and Nightmare.
 - **RARE DROP!** alerts appear for anything under 5% (CRAZY RARE for Epic, INSANE for Legendary) and show your Magic Find bonus. Magic Find boosts every roll under 20%.
-- **Tooltips** show base stats plus the prefix bonus, the set bonus or ability, and a "RARE SWORD" style footer.
+- **Tooltips** show stars, base stats (after stars) plus the prefix bonus, the set bonus or ability, and a "RARE SWORD" style footer. On PC they also pop up when you hover a slot.
+- **Training Grounds** enemies give XP but never drop loot or coins. A Normal run is free when you can't afford the entry cost, so you can't get stuck broke.
 
 ## Phase 2/3 (in progress)
 
@@ -146,8 +136,13 @@ You pick an animal on first launch and can switch any time at the **Animal Den**
 Slime, Cave Bat (fast swooper), Glowcap (3-spore volley), Crystal Beetle (sniper) and Stone Golem (slow and tanky, from depth 2).
 - **Elite: Gemheart Golem.** It can guard the Crystal Heart (10% / 20% / 35% chance by difficulty). It never staggers, alternates a telegraphed red ground slam with a 5-shard volley, and has a boss health bar. It always drops a Gemheart, and has a 15% base chance to drop **Heartsplitter** (legendary: 52 damage, +20% crit, and the third combo hit releases a crystal shockwave).
 
-### Forge vs Merchant
-The **Forge** (west of the hub) now handles gear upgrades. Each track has 4–5 tiers, and the top tiers need Void Essence, Abyssal Cores and the Gemheart. The **Merchant** only buys loot. Weapons such as Heartsplitter are equipped from the bag. Equipped gear is never lost.
+### Stats screen (C)
+Every stat with an icon and where it comes from: base, gear, prefixes, set, skills and animal. It also shows average hit, crit hit, estimated DPS, damage reduction, effective health, swing and mining times, loot range, rare and coin multipliers, every skill's perks, the animal's multipliers, worn gear with stars, and the current run's modifiers.
+
+### Polish
+- Synthesised sound effects (no audio files): swings, hits, crits, hurt, enemy deaths, pickups, coins, rare drops, level ups, mining, chests, abilities, explosions, portals, extraction, UI clicks and open/close, and the forge notes. No music yet.
+- UI: rounded panels with soft shadows, a header icon on every window, procedural icons for stats, skills and menus, buttons that react to hover and press, windows that pop in, an icon pickup feed, a player plate with an animal badge and a heart that beats faster at low health, and icon menu tiles (Bag / Skills / Stats).
+- Feel: the camera looks slightly ahead of where you're moving, and enemies pop in when they spawn.
 
 ### Design decisions
 - **Death rule:** lose the Run Bag, keep equipped gear, plus a 1–2 slot secure pouch that is never lost.

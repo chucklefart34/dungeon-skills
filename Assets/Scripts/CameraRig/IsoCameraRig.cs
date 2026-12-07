@@ -54,9 +54,14 @@ namespace DungeonSkills.CameraRig
         void Awake() => Instance = this;
         void OnDestroy() { if (Instance == this) Instance = null; }
 
+        Vector3? _lastTarget;
+        Vector3 _lead;
+
         public void SnapToTarget()
         {
             if (Target == null) return;
+            _lastTarget = null;
+            _lead = Vector3.zero;
             _focus = Target.position + Vector3.up * 0.8f;
             _velocity = Vector3.zero;
             Apply();
@@ -69,7 +74,20 @@ namespace DungeonSkills.CameraRig
             _distance = Mathf.Lerp(_distance, _targetDistance, 1f - Mathf.Exp(-10f * Time.deltaTime));
 
             if (Target != null)
-                _focus = Vector3.SmoothDamp(_focus, Target.position + Vector3.up * 0.8f, ref _velocity, FollowSmoothTime);
+            {
+                // Look a little ahead of where the player is moving so you see what's coming.
+                Vector3 move = Vector3.zero;
+                if (_lastTarget.HasValue && Time.deltaTime > 0f)
+                {
+                    move = (Target.position - _lastTarget.Value) / Time.deltaTime;
+                    move.y = 0f;
+                    if (move.magnitude > 30f) move = Vector3.zero;   // teleports
+                }
+                _lastTarget = Target.position;
+                Vector3 wantedLead = Vector3.ClampMagnitude(move * 0.22f, 1.6f);
+                _lead = Vector3.Lerp(_lead, wantedLead, 1f - Mathf.Exp(-3f * Time.deltaTime));
+                _focus = Vector3.SmoothDamp(_focus, Target.position + Vector3.up * 0.8f + _lead, ref _velocity, FollowSmoothTime);
+            }
             Apply();
         }
 

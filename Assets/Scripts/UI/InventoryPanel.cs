@@ -58,17 +58,8 @@ namespace DungeonSkills.UI
             _root.SetActive(false);
         }
 
-        static RectTransform Window(Transform parent, string name, Vector2 size, string title, out Text titleText)
-        {
-            var w = UiFactory.MakeRect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, size);
-            UiFactory.MakeImage(w, name, new Color(0.16f, 0.14f, 0.2f, 0.97f), null, true);
-            var header = UiFactory.MakeRect("Header", w, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 70f));
-            UiFactory.MakeImage(header, "Header", new Color(0.24f, 0.2f, 0.3f, 1f));
-            var t = UiFactory.MakeRect("Title", header, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
-            t.offsetMin = new Vector2(30f, 0f);
-            titleText = UiFactory.Label(t, "TitleText", title, 34, TextAnchor.MiddleLeft, Color.white);
-            return w;
-        }
+        RectTransform Window(Transform parent, string name, Vector2 size, string title, UiIcon icon, out Text titleText) =>
+            UiFactory.Window(parent, name, size, title, ItemIcons.Ui(icon), Theme.Header, Close, out titleText);
 
         GameObject MakeButton(Transform parent, string label, Vector2 anchoredPos, Vector2 size, Color color, UnityEngine.Events.UnityAction onClick, out Text text, Vector2? anchor = null)
         {
@@ -90,9 +81,8 @@ namespace DungeonSkills.UI
 
         void BuildBagWindow(Transform parent)
         {
-            var w = Window(parent, "BagWindow", new Vector2(1720f, 900f), "RUN BAG & GEAR", out _);
+            var w = Window(parent, "BagWindow", new Vector2(1720f, 920f), "RUN BAG & GEAR", UiIcon.Bag, out _);
             _bagWindow = w.gameObject;
-            MakeButton(w, "X", new Vector2(-12f, -10f), new Vector2(54f, 50f), new Color(0.55f, 0.2f, 0.22f), Close, out _, new Vector2(1f, 1f));
 
             var muted = new Color(1f, 1f, 1f, 0.6f);
             SmallLabel(w, "RUN BAG  -  lost if you're knocked out inside a dungeon", new Vector2(40f, -86f), new Vector2(900f, 36f), 22, muted);
@@ -100,11 +90,13 @@ namespace DungeonSkills.UI
 
             SmallLabel(w, "SECURE POUCH", new Vector2(40f, -366f), new Vector2(240f, 36f), 22, new Color(1f, 0.85f, 0.45f));
             _pouchGrid = GridView.Create(w, new Vector2(40f, -404f), 2, PlayerProfile.PouchSize, 90f, 8f, OnBagSlot);
-            SmallLabel(w, "EQUIPPED  -  never lost", new Vector2(250f, -366f), new Vector2(700f, 36f), 22, new Color(0.6f, 1f, 0.7f));
-            _equipGrid = GridView.Create(w, new Vector2(250f, -404f), 7, PlayerProfile.EquipmentSlots.Length, 90f, 8f, OnBagSlot);
+            SmallLabel(w, "EQUIPPED  -  never lost", new Vector2(234f, -366f), new Vector2(700f, 36f), 22, new Color(0.6f, 1f, 0.7f));
+            _equipGrid = GridView.Create(w, new Vector2(234f, -404f), 8, PlayerProfile.EquipmentSlots.Length, 86f, 6f, OnBagSlot);
             _equipGrid.Placeholders = PlayerProfile.EquipmentSlotNames;
 
-            SmallLabel(w, "YOUR STATS", new Vector2(40f, -516f), new Vector2(900f, 36f), 22, muted);
+            SmallLabel(w, "YOUR STATS", new Vector2(40f, -516f), new Vector2(400f, 36f), 22, muted);
+            UiFactory.Button(w, "Full stats (C)", new Vector2(0f, 1f), new Vector2(720f, -520f), new Vector2(260f, 52f), Theme.CardLight,
+                () => { Close(); StatsPanel.Instance?.Open(); }, out _, ItemIcons.Ui(UiIcon.Stats), 22);
             _statsText = SmallLabel(w, "", new Vector2(40f, -552f), new Vector2(900f, 220f), 24, Color.white);
             _statsText.supportRichText = true;
             _bagFooter = SmallLabel(w, "", new Vector2(40f, -800f), new Vector2(900f, 60f), 22, muted);
@@ -121,7 +113,7 @@ namespace DungeonSkills.UI
             _detailIcon = UiFactory.MakeImage(iconRt, "Icon", Color.white);
             _detailIcon.preserveAspect = true;
             _detailName = SmallLabel(dc, "", new Vector2(150f, -28f), new Vector2(510f, 50f), 32, Color.white);
-            _detailInfo = SmallLabel(dc, "", new Vector2(150f, -78f), new Vector2(510f, 60f), 22, muted);
+            _detailInfo = SmallLabel(dc, "", new Vector2(150f, -74f), new Vector2(510f, 70f), 22, muted);
             _detailInfo.supportRichText = true;
             _detailDesc = SmallLabel(dc, "", new Vector2(24f, -150f), new Vector2(630f, 420f), 24, Color.white);
             _detailDesc.supportRichText = true;
@@ -134,9 +126,8 @@ namespace DungeonSkills.UI
 
         void BuildStashWindow(Transform parent)
         {
-            var w = Window(parent, "StashWindow", new Vector2(1620f, 860f), "STASH", out _);
+            var w = Window(parent, "StashWindow", new Vector2(1620f, 880f), "STASH", UiIcon.Treasure, out _);
             _stashWindow = w.gameObject;
-            MakeButton(w, "X", new Vector2(-12f, -10f), new Vector2(54f, 50f), new Color(0.55f, 0.2f, 0.22f), Close, out _, new Vector2(1f, 1f));
 
             var muted = new Color(1f, 1f, 1f, 0.6f);
             SmallLabel(w, "RUN BAG", new Vector2(40f, -88f), new Vector2(470f, 40f), 28, Color.white);
@@ -232,9 +223,11 @@ namespace DungeonSkills.UI
             }
             else if (stack.Item.IsGear)
             {
-                string name = stack.Name;
-                if (Profile.Equip(_selGrid.Inventory, _selIndex) && Hud.Instance != null)
-                    Hud.Instance.PickupFeed($"Equipped {name}", RarityInfo.UiColor(stack.Item.Rarity));
+                if (Profile.Equip(_selGrid.Inventory, _selIndex))
+                {
+                    DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.Equip);
+                    if (Hud.Instance != null) Hud.Instance.PickupFeed($"Equipped {stack.NameWithStars}", RarityInfo.UiColor(stack.Item.Rarity), ItemIcons.Get(stack.Item));
+                }
             }
             Select(null, -1);
         }
@@ -247,7 +240,7 @@ namespace DungeonSkills.UI
             if (item.IsGear)
             {
                 var prefix = stack.PrefixData;
-                string lines = StatBlock.Lines(item.Stats, prefix != null ? prefix.ScaledFor(item.Rarity) : null, prefix != null ? prefix.Name : "");
+                string lines = StatBlock.Lines(stack.StarStats, prefix != null ? prefix.ScaledFor(item.Rarity) : null, prefix != null ? prefix.Name : "");
                 if (lines.Length > 0) sb.Append(lines).Append("\n\n");
                 if (!string.IsNullOrEmpty(item.Ability)) sb.Append($"<color=#ffd36b>{item.Ability}</color>\n\n");
             }
@@ -338,7 +331,8 @@ namespace DungeonSkills.UI
                     _detailIcon.sprite = ItemIcons.Get(item);
                     _detailName.text = stack.Name;
                     _detailName.color = RarityInfo.UiColor(item.Rarity);
-                    _detailInfo.text = $"<color=#{RarityInfo.Hex(item.Rarity)}><b>{item.Rarity.ToString().ToUpperInvariant()} {item.TypeName}</b></color>\nSells for {stack.UnitValue} coins" + (stack.Count > 1 ? $" each (x{stack.Count} = {stack.TotalValue})" : "");
+                    string stars = stack.Stars > 0 ? $"{StarRating.Text(stack.Stars)} <color=#a8a0b8>{StarRating.Label(stack.Stars)} (x{StarRating.Multiplier(stack.Stars):0.00} stats)</color>\n" : "";
+                    _detailInfo.text = stars + $"<color=#{RarityInfo.Hex(item.Rarity)}><b>{item.Rarity.ToString().ToUpperInvariant()} {item.TypeName}</b></color>   Sells for {stack.UnitValue} coins" + (stack.Count > 1 ? $" each (x{stack.Count} = {stack.TotalValue})" : "");
                     _detailDesc.text = Tooltip(stack);
                     _moveLabel.text = _selGrid.Inventory == p.Pouch ? "Move to Bag" : "Move to Pouch";
                     _discardLabel.text = _discardArmed ? "Confirm?" : "Discard";

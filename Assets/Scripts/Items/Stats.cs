@@ -111,7 +111,7 @@ namespace DungeonSkills.Items
         }
     }
 
-    public enum EquipSlot { None, Weapon, Helmet, Chest, Boots, Accessory }
+    public enum EquipSlot { None, Weapon, Helmet, Chest, Boots, Accessory, Tool }
 
     /// <summary>An armour set: wearing all three pieces gives a bonus.</summary>
     public class ArmorSet

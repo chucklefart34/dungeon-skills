@@ -256,6 +256,7 @@ namespace DungeonSkills.Dungeon
         {
             if (ExtractionOpen) return;
             ExtractionOpen = true;
+            DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.Portal, 1f, 1.2f, 0f);
             Vector3 c = DungeonBuilder.RoomCenter(Origin, Layout.End.Cell);
             var parent = _roomRoots.TryGetValue(Layout.End.Cell, out var t) ? t : transform;
             var pos = c + new Vector3(0f, 0f, -4.3f);

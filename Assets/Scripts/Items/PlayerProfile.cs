@@ -23,6 +23,9 @@ namespace DungeonSkills.Items
 
         public const int StartingCoins = 50;
 
+        /// <summary>A one-time message to show after loading (e.g. what a save migration changed).</summary>
+        public string PendingNotice;
+
         /// <summary>True while inside a dungeon: coins found go to <see cref="RunCoins"/>.</summary>
         public bool InRun { get; set; }
 
@@ -81,7 +84,7 @@ namespace DungeonSkills.Items
             int before = SkillLevel(s);
             SkillXp[(int)s] = Math.Max(0, SkillXp[(int)s] + xp);
             int after = SkillLevel(s);
-            if (after > before) SkillLevelUp?.Invoke(s, after);
+            if (after > before) { DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.LevelUp, 0.8f, 1f, 0f); SkillLevelUp?.Invoke(s, after); }
             return after - before;
         }
 
@@ -94,16 +97,26 @@ namespace DungeonSkills.Items
         // ------------------------------------------------------------ Equipment
 
         /// <summary>
-        /// Worn gear: 0 weapon, 1 helmet, 2 chestplate, 3 boots, 4-6 accessories.
+        /// Worn gear: 0 weapon, 1 helmet, 2 chestplate, 3 boots, 4-6 accessories, 7 pickaxe.
         /// Equipped gear is never lost when you're knocked out.
         /// </summary>
-        public Inventory Equipment { get; } = new Inventory("Equipment", 7);
+        public Inventory Equipment { get; } = new Inventory("Equipment", 8);
         public static readonly EquipSlot[] EquipmentSlots =
-            { EquipSlot.Weapon, EquipSlot.Helmet, EquipSlot.Chest, EquipSlot.Boots, EquipSlot.Accessory, EquipSlot.Accessory, EquipSlot.Accessory };
-        public static readonly string[] EquipmentSlotNames = { "Weapon", "Helmet", "Chest", "Boots", "Charm", "Charm", "Charm" };
+            { EquipSlot.Weapon, EquipSlot.Helmet, EquipSlot.Chest, EquipSlot.Boots, EquipSlot.Accessory, EquipSlot.Accessory, EquipSlot.Accessory, EquipSlot.Tool };
+        public static readonly string[] EquipmentSlotNames = { "Weapon", "Helmet", "Chest", "Boots", "Charm", "Charm", "Charm", "Pickaxe" };
+        public const int ToolSlot = 7;
+
+        /// <summary>New characters start with a Wooden Sword and an Old Pickaxe.</summary>
+        public void GiveStarterGear()
+        {
+            if (Equipment[0] == null) Equipment.Set(0, new ItemStack(ItemDatabase.Get("wooden_sword"), 1, "sharp", 3));
+            if (Equipment[ToolSlot] == null) Equipment.Set(ToolSlot, new ItemStack(ItemDatabase.Get("old_pickaxe"), 1, "steady", 3));
+            EquipmentChanged?.Invoke();
+        }
         public event Action EquipmentChanged;
 
         public ItemStack EquippedWeapon => Equipment[0];
+        public ItemStack EquippedTool => Equipment[ToolSlot];
 
         /// <summary>Equips the gear in a slot; whatever was worn there goes back into that slot.</summary>
         public bool Equip(Inventory from, int index)
@@ -160,12 +173,6 @@ namespace DungeonSkills.Items
 
         public void NotifyEquipmentChanged() => EquipmentChanged?.Invoke();
 
-        /// <summary>Current tier of each upgrade track (index = <see cref="Upgrades.Tracks"/> order).</summary>
-        public int[] UpgradeTiers { get; } = new int[Upgrades.Tracks.Length];
-        public event Action UpgradesChanged;
-
-        public int Tier(UpgradeTrack track) => UpgradeTiers[track.Index];
-
         /// <summary>Owned amount of an item across Stash, Run Bag and Pouch.</summary>
         public int Owned(ItemDefinition item) => Stash.Count(item) + RunBag.Count(item) + Pouch.Count(item);
 
@@ -180,30 +187,37 @@ namespace DungeonSkills.Items
             return true;
         }
 
-        public bool CanAfford(UpgradeTier tier)
+        public bool CanAfford(Recipe recipe)
         {
-            if (Coins < tier.Coins) return false;
-            foreach (var m in tier.Materials)
-                if (Owned(ItemDatabase.Get(m.ItemId)) < m.Count) return false;
+            if (recipe == null || Coins < recipe.Coins) return false;
+            foreach (var m in recipe.Materials)
+                if (Owned(m.Item) < m.Count) return false;
             return true;
         }
 
-        public bool TryBuyUpgrade(UpgradeTrack track)
+        /// <summary>Where crafted gear goes: the Stash, or the Run Bag if the Stash is full.</summary>
+        public bool HasRoomForGear => Stash.UsedSlots < Stash.Size || RunBag.UsedSlots < RunBag.Size;
+
+        /// <summary>Takes the coins and materials for a recipe. The item itself is given once forging finishes.</summary>
+        public bool PayFor(Recipe recipe)
         {
-            var next = track.Next(Tier(track));
-            if (next == null || !CanAfford(next)) return false;
-            foreach (var m in next.Materials) TakeItems(ItemDatabase.Get(m.ItemId), m.Count);
-            TrySpend(next.Coins);
-            UpgradeTiers[track.Index]++;
-            UpgradesChanged?.Invoke();
+            if (!CanAfford(recipe) || !HasRoomForGear) return false;
+            foreach (var m in recipe.Materials) TakeItems(m.Item, m.Count);
+            TrySpend(recipe.Coins);
             return true;
         }
 
-        public void SetTier(UpgradeTrack track, int tier)
+        /// <summary>Gives a crafted item (Stash first, then the Run Bag).</summary>
+        public void GiveCrafted(ItemStack stack)
         {
-            UpgradeTiers[track.Index] = Math.Max(0, Math.Min(tier, track.Tiers.Length - 1));
-            UpgradesChanged?.Invoke();
+            if (Stash.AddStack(stack) == 0) return;
+            if (RunBag.AddStack(stack) == 0) return;
+            Pouch.AddStack(stack);
         }
+
+        /// <summary>Raised when crafting or migration changes things the player should re-evaluate.</summary>
+        public event Action UpgradesChanged;
+        public void NotifyUpgradesChanged() => UpgradesChanged?.Invoke();
 
         public bool TrySpend(int amount)
         {

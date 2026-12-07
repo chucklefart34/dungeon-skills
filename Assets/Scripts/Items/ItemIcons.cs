@@ -137,6 +137,16 @@ namespace DungeonSkills.Items
                     list.Add(new Poly(Ellipse(V(0.5f, 0.46f), 0.1f, 0.1f, 6, 0f), accent));
                     break;
                 }
+                case IconShape.Pickaxe:
+                {
+                    // Handle (diagonal) and a curved head.
+                    list.Add(new Poly(new[] { V(0.14f, 0.1f), V(0.22f, 0.06f), V(0.66f, 0.62f), V(0.58f, 0.68f) }, main));
+                    list.Add(new Poly(new[] { V(0.14f, 0.1f), V(0.18f, 0.08f), V(0.62f, 0.65f), V(0.58f, 0.68f) }, Light(main, 0.25f)));
+                    list.Add(new Poly(new[] { V(0.2f, 0.62f), V(0.36f, 0.8f), V(0.6f, 0.9f), V(0.82f, 0.88f), V(0.92f, 0.78f), V(0.9f, 0.56f), V(0.8f, 0.36f),
+                        V(0.74f, 0.52f), V(0.68f, 0.7f), V(0.54f, 0.76f), V(0.36f, 0.72f) }, accent));
+                    list.Add(new Poly(new[] { V(0.36f, 0.8f), V(0.6f, 0.9f), V(0.82f, 0.88f), V(0.68f, 0.8f), V(0.52f, 0.8f) }, Light(accent, 0.4f)));
+                    break;
+                }
                 default: // Chunk
                 {
                     list.Add(new Poly(new[] { V(0.2f, 0.3f), V(0.42f, 0.14f), V(0.72f, 0.2f), V(0.86f, 0.46f), V(0.7f, 0.78f), V(0.38f, 0.82f), V(0.14f, 0.58f) }, main));
@@ -211,6 +221,190 @@ namespace DungeonSkills.Items
             tex.SetPixels32(px);
             tex.Apply(false, true);
             return Sprite.Create(tex, new Rect(0, 0, Size, Size), new Vector2(0.5f, 0.5f), 100f);
+        }
+
+        // ------------------------------------------------------------ UI icons
+
+        static readonly Dictionary<UiIcon, Sprite> UiCache = new Dictionary<UiIcon, Sprite>();
+
+        /// <summary>Procedural icon for menus, stats and skills, in the same faceted style as item icons.</summary>
+        public static Sprite Ui(UiIcon icon)
+        {
+            if (UiCache.TryGetValue(icon, out var sp) && sp != null) return sp;
+            sp = Render(UiShapes(icon), "ui_" + icon);
+            UiCache[icon] = sp;
+            return sp;
+        }
+
+        public static UiIcon ForStat(StatType t)
+        {
+            switch (t)
+            {
+                case StatType.Damage: return UiIcon.Damage;
+                case StatType.Strength: return UiIcon.Strength;
+                case StatType.CritChance: return UiIcon.CritChance;
+                case StatType.CritDamage: return UiIcon.CritDamage;
+                case StatType.Health: return UiIcon.Health;
+                case StatType.Defense: return UiIcon.Defense;
+                case StatType.Speed: return UiIcon.Speed;
+                case StatType.AttackSpeed: return UiIcon.AttackSpeed;
+                case StatType.MagicFind: return UiIcon.MagicFind;
+                case StatType.MiningSpeed: return UiIcon.MiningSpeed;
+                default: return UiIcon.MiningFortune;
+            }
+        }
+
+        static Color C(string hex) { ColorUtility.TryParseHtmlString("#" + hex, out var c); return c; }
+
+        static Vector2[] Star(Vector2 c, float outer, float inner, int points = 5, float rot = 90f)
+        {
+            var pts = new Vector2[points * 2];
+            for (int i = 0; i < pts.Length; i++)
+            {
+                float a = (rot + i * 180f / points) * Mathf.Deg2Rad;
+                float r = i % 2 == 0 ? outer : inner;
+                pts[i] = c + new Vector2(Mathf.Cos(a) * r, Mathf.Sin(a) * r);
+            }
+            return pts;
+        }
+
+        static Vector2[] Heart(Vector2 c, float size)
+        {
+            var pts = new List<Vector2>();
+            for (int i = 0; i < 24; i++)
+            {
+                float t = i / 24f * Mathf.PI * 2f;
+                float x = 16f * Mathf.Pow(Mathf.Sin(t), 3f);
+                float y = 13f * Mathf.Cos(t) - 5f * Mathf.Cos(2f * t) - 2f * Mathf.Cos(3f * t) - Mathf.Cos(4f * t);
+                pts.Add(c + new Vector2(x, y) * (size / 17f));
+            }
+            return pts.ToArray();
+        }
+
+        static List<Poly> UiShapes(UiIcon icon)
+        {
+            var list = new List<Poly>();
+            Color red = C("ff6b5e"), blue = C("6fb2ff"), pink = C("ff8fa3"), green = C("7ee07e"), white = C("f2f2f2"),
+                cyan = C("6fe3ff"), orange = C("ffbf5e"), gold = C("ffcf4a"), purple = C("b9a8ff"), grey = C("8a8698"), brown = C("9a6a44");
+            switch (icon)
+            {
+                case UiIcon.Damage:
+                case UiIcon.Combat:
+                    list.AddRange(Shapes(IconShape.Blade, Palette.Get(PaletteColor.Leather), icon == UiIcon.Combat ? C("ff8a6b") : red));
+                    break;
+                case UiIcon.Strength:
+                    // A fist.
+                    list.Add(new Poly(new[] { V(0.22f, 0.3f), V(0.22f, 0.7f), V(0.34f, 0.8f), V(0.76f, 0.8f), V(0.84f, 0.66f), V(0.84f, 0.38f), V(0.7f, 0.2f), V(0.36f, 0.2f) }, red));
+                    list.Add(new Poly(new[] { V(0.34f, 0.8f), V(0.76f, 0.8f), V(0.8f, 0.72f), V(0.3f, 0.72f) }, Light(red)));
+                    list.Add(new Poly(new[] { V(0.44f, 0.72f), V(0.47f, 0.72f), V(0.47f, 0.56f), V(0.44f, 0.56f) }, Dark(red, 0.45f)));
+                    list.Add(new Poly(new[] { V(0.58f, 0.72f), V(0.61f, 0.72f), V(0.61f, 0.56f), V(0.58f, 0.56f) }, Dark(red, 0.45f)));
+                    list.Add(new Poly(new[] { V(0.14f, 0.38f), V(0.36f, 0.38f), V(0.4f, 0.5f), V(0.18f, 0.56f) }, Light(red, 0.15f)));
+                    break;
+                case UiIcon.CritChance:
+                    list.Add(new Poly(Star(V(0.5f, 0.5f), 0.42f, 0.18f, 4, 90f), blue));
+                    list.Add(new Poly(Star(V(0.5f, 0.5f), 0.2f, 0.09f, 4, 45f), Light(blue, 0.6f)));
+                    break;
+                case UiIcon.CritDamage:
+                    list.Add(new Poly(new[] { V(0.56f, 0.94f), V(0.22f, 0.46f), V(0.46f, 0.46f), V(0.36f, 0.06f), V(0.8f, 0.58f), V(0.54f, 0.58f) }, blue));
+                    list.Add(new Poly(new[] { V(0.56f, 0.94f), V(0.22f, 0.46f), V(0.46f, 0.46f) }, Light(blue, 0.4f)));
+                    break;
+                case UiIcon.Health:
+                    list.Add(new Poly(Heart(V(0.5f, 0.52f), 0.4f), pink));
+                    list.Add(new Poly(Ellipse(V(0.34f, 0.64f), 0.08f, 0.06f, 6, 30f), Light(pink, 0.6f)));
+                    break;
+                case UiIcon.Defense:
+                    list.Add(new Poly(new[] { V(0.5f, 0.92f), V(0.84f, 0.8f), V(0.8f, 0.42f), V(0.5f, 0.08f), V(0.2f, 0.42f), V(0.16f, 0.8f) }, green));
+                    list.Add(new Poly(new[] { V(0.5f, 0.92f), V(0.5f, 0.08f), V(0.2f, 0.42f), V(0.16f, 0.8f) }, Light(green, 0.25f)));
+                    list.Add(new Poly(new[] { V(0.5f, 0.74f), V(0.66f, 0.66f), V(0.64f, 0.44f), V(0.5f, 0.26f), V(0.36f, 0.44f), V(0.34f, 0.66f) }, Dark(green, 0.2f)));
+                    break;
+                case UiIcon.Speed:
+                    list.AddRange(Shapes(IconShape.Boot, white, cyan));
+                    list.Add(new Poly(new[] { V(0.02f, 0.62f), V(0.2f, 0.62f), V(0.2f, 0.66f), V(0.02f, 0.66f) }, white));
+                    list.Add(new Poly(new[] { V(0.04f, 0.46f), V(0.24f, 0.46f), V(0.24f, 0.5f), V(0.04f, 0.5f) }, white));
+                    break;
+                case UiIcon.AttackSpeed:
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.5f), 0.4f, 0.4f, 12, 0f), white));
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.5f), 0.31f, 0.31f, 12, 0f), Dark(white, 0.65f)));
+                    list.Add(new Poly(new[] { V(0.47f, 0.5f), V(0.53f, 0.5f), V(0.53f, 0.78f), V(0.47f, 0.78f) }, white));
+                    list.Add(new Poly(new[] { V(0.5f, 0.47f), V(0.72f, 0.42f), V(0.73f, 0.48f), V(0.5f, 0.53f) }, gold));
+                    break;
+                case UiIcon.MagicFind:
+                    // Four-leaf clover.
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.7f), 0.15f, 0.17f, 8, 0f), cyan));
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.32f), 0.15f, 0.17f, 8, 0f), cyan));
+                    list.Add(new Poly(Ellipse(V(0.3f, 0.51f), 0.17f, 0.15f, 8, 0f), Light(cyan, 0.2f)));
+                    list.Add(new Poly(Ellipse(V(0.7f, 0.51f), 0.17f, 0.15f, 8, 0f), Light(cyan, 0.2f)));
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.51f), 0.08f, 0.08f, 6, 0f), Light(cyan, 0.6f)));
+                    break;
+                case UiIcon.MiningSpeed:
+                case UiIcon.Mining:
+                    list.AddRange(Shapes(IconShape.Pickaxe, Palette.Get(PaletteColor.Wood), icon == UiIcon.Mining ? C("9fc2d8") : orange));
+                    break;
+                case UiIcon.MiningFortune:
+                    list.AddRange(Shapes(IconShape.Gem, orange, gold));
+                    break;
+                case UiIcon.Treasure:
+                    list.Add(new Poly(new[] { V(0.12f, 0.16f), V(0.88f, 0.16f), V(0.88f, 0.56f), V(0.12f, 0.56f) }, brown));
+                    list.Add(new Poly(new[] { V(0.12f, 0.56f), V(0.88f, 0.56f), V(0.84f, 0.76f), V(0.7f, 0.84f), V(0.3f, 0.84f), V(0.16f, 0.76f) }, Light(brown, 0.2f)));
+                    list.Add(new Poly(new[] { V(0.12f, 0.5f), V(0.88f, 0.5f), V(0.88f, 0.58f), V(0.12f, 0.58f) }, gold));
+                    list.Add(new Poly(new[] { V(0.43f, 0.4f), V(0.57f, 0.4f), V(0.57f, 0.62f), V(0.43f, 0.62f) }, Light(gold, 0.3f)));
+                    break;
+                case UiIcon.Dungeoneering:
+                    list.Add(new Poly(new[] { V(0.18f, 0.08f), V(0.82f, 0.08f), V(0.82f, 0.6f), V(0.7f, 0.82f), V(0.5f, 0.9f), V(0.3f, 0.82f), V(0.18f, 0.6f) }, grey));
+                    list.Add(new Poly(new[] { V(0.3f, 0.08f), V(0.7f, 0.08f), V(0.7f, 0.56f), V(0.62f, 0.7f), V(0.5f, 0.75f), V(0.38f, 0.7f), V(0.3f, 0.56f) }, purple));
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.42f), 0.1f, 0.16f, 8, 0f), Light(purple, 0.5f)));
+                    break;
+                case UiIcon.Bag:
+                    list.Add(new Poly(new[] { V(0.2f, 0.1f), V(0.8f, 0.1f), V(0.86f, 0.5f), V(0.72f, 0.72f), V(0.28f, 0.72f), V(0.14f, 0.5f) }, brown));
+                    list.Add(new Poly(new[] { V(0.2f, 0.1f), V(0.5f, 0.1f), V(0.5f, 0.72f), V(0.28f, 0.72f), V(0.14f, 0.5f) }, Light(brown, 0.2f)));
+                    list.Add(new Poly(new[] { V(0.32f, 0.72f), V(0.68f, 0.72f), V(0.62f, 0.84f), V(0.38f, 0.84f) }, Dark(brown, 0.25f)));
+                    list.Add(new Poly(new[] { V(0.3f, 0.78f), V(0.7f, 0.78f), V(0.7f, 0.84f), V(0.3f, 0.84f) }, gold));
+                    break;
+                case UiIcon.Skills:
+                    list.Add(new Poly(Star(V(0.5f, 0.48f), 0.42f, 0.2f), purple));
+                    list.Add(new Poly(Star(V(0.5f, 0.48f), 0.22f, 0.1f), Light(purple, 0.5f)));
+                    break;
+                case UiIcon.Stats:
+                    list.Add(new Poly(new[] { V(0.12f, 0.12f), V(0.3f, 0.12f), V(0.3f, 0.44f), V(0.12f, 0.44f) }, green));
+                    list.Add(new Poly(new[] { V(0.4f, 0.12f), V(0.58f, 0.12f), V(0.58f, 0.66f), V(0.4f, 0.66f) }, blue));
+                    list.Add(new Poly(new[] { V(0.68f, 0.12f), V(0.86f, 0.12f), V(0.86f, 0.88f), V(0.68f, 0.88f) }, red));
+                    break;
+                case UiIcon.Craft:
+                    // Hammer.
+                    list.Add(new Poly(new[] { V(0.18f, 0.1f), V(0.26f, 0.06f), V(0.66f, 0.6f), V(0.58f, 0.66f) }, Palette.Get(PaletteColor.Wood)));
+                    list.Add(new Poly(new[] { V(0.38f, 0.7f), V(0.66f, 0.92f), V(0.9f, 0.62f), V(0.62f, 0.4f) }, Palette.Get(PaletteColor.Metal)));
+                    list.Add(new Poly(new[] { V(0.38f, 0.7f), V(0.66f, 0.92f), V(0.72f, 0.84f), V(0.44f, 0.62f) }, Light(Palette.Get(PaletteColor.Metal), 0.4f)));
+                    break;
+                case UiIcon.Star:
+                    list.Add(new Poly(Star(V(0.5f, 0.48f), 0.44f, 0.2f), gold));
+                    list.Add(new Poly(new[] { V(0.5f, 0.92f), V(0.5f, 0.48f), V(0.08f, 0.62f) }, Light(gold, 0.35f)));
+                    break;
+                case UiIcon.Lock:
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.6f), 0.22f, 0.24f, 12, 0f), grey));
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.6f), 0.13f, 0.15f, 12, 0f), new Color(0f, 0f, 0f, 0f)));
+                    list.Add(new Poly(new[] { V(0.2f, 0.1f), V(0.8f, 0.1f), V(0.8f, 0.56f), V(0.2f, 0.56f) }, gold));
+                    list.Add(new Poly(new[] { V(0.46f, 0.22f), V(0.54f, 0.22f), V(0.54f, 0.4f), V(0.46f, 0.4f) }, Dark(gold, 0.5f)));
+                    break;
+                case UiIcon.Coin:
+                    list.AddRange(Shapes(IconShape.Coin, Palette.Get(PaletteColor.Gold), Color.white));
+                    break;
+                case UiIcon.Close:
+                    list.Add(new Poly(new[] { V(0.2f, 0.28f), V(0.28f, 0.2f), V(0.8f, 0.72f), V(0.72f, 0.8f) }, white));
+                    list.Add(new Poly(new[] { V(0.72f, 0.2f), V(0.8f, 0.28f), V(0.28f, 0.8f), V(0.2f, 0.72f) }, white));
+                    break;
+                case UiIcon.Animal:
+                    // Paw print.
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.34f), 0.22f, 0.18f, 10, 0f), C("ffd1a1")));
+                    list.Add(new Poly(Ellipse(V(0.24f, 0.6f), 0.09f, 0.11f, 8, 0f), C("ffd1a1")));
+                    list.Add(new Poly(Ellipse(V(0.4f, 0.76f), 0.09f, 0.11f, 8, 0f), C("ffd1a1")));
+                    list.Add(new Poly(Ellipse(V(0.6f, 0.76f), 0.09f, 0.11f, 8, 0f), C("ffd1a1")));
+                    list.Add(new Poly(Ellipse(V(0.76f, 0.6f), 0.09f, 0.11f, 8, 0f), C("ffd1a1")));
+                    break;
+                default:
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.5f), 0.35f, 0.35f, 10, 0f), white));
+                    break;
+            }
+            return list;
         }
 
         /// <summary>The gold coin icon used for the coin counter.</summary>
