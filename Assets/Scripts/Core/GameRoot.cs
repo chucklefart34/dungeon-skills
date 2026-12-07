@@ -32,8 +32,8 @@ namespace DungeonSkills.Core
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
 
             // Disable any camera/light left in the scene (e.g. Unity's default SampleScene).
-            foreach (var cam in FindObjectsByType<Camera>(FindObjectsSortMode.None)) cam.gameObject.SetActive(false);
-            foreach (var light in FindObjectsByType<Light>(FindObjectsSortMode.None)) light.gameObject.SetActive(false);
+            foreach (var cam in FindObjectsByType<Camera>()) cam.gameObject.SetActive(false);
+            foreach (var light in FindObjectsByType<Light>()) light.gameObject.SetActive(false);
 
             WorldEnvironment.Setup();
             HubBuilder.Build();
