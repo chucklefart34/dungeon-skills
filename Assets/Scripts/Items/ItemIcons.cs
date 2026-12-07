@@ -74,6 +74,29 @@ namespace DungeonSkills.Items
                     list.Add(new Poly(new[] { V(0.24f, 0.62f), V(0.76f, 0.62f), V(0.68f, 0.72f), V(0.32f, 0.72f) }, Light(main)));
                     break;
                 }
+                case IconShape.Wing:
+                {
+                    list.Add(new Poly(new[] { V(0.5f, 0.45f), V(0.12f, 0.78f), V(0.18f, 0.5f), V(0.08f, 0.32f), V(0.3f, 0.36f) }, main));
+                    list.Add(new Poly(new[] { V(0.5f, 0.45f), V(0.88f, 0.78f), V(0.82f, 0.5f), V(0.92f, 0.32f), V(0.7f, 0.36f) }, Light(main, 0.15f)));
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.45f), 0.08f, 0.12f, 6, 0f), accent));
+                    break;
+                }
+                case IconShape.Spore:
+                {
+                    list.Add(new Poly(new[] { V(0.42f, 0.12f), V(0.58f, 0.12f), V(0.56f, 0.5f), V(0.44f, 0.5f) }, Palette.Get(PaletteColor.Cream)));
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.56f), 0.34f, 0.22f, 9, 0f), main));
+                    list.Add(new Poly(Ellipse(V(0.38f, 0.62f), 0.06f, 0.05f, 5, 0f), accent));
+                    list.Add(new Poly(Ellipse(V(0.6f, 0.66f), 0.05f, 0.04f, 5, 0f), accent));
+                    break;
+                }
+                case IconShape.Blade:
+                {
+                    list.Add(new Poly(new[] { V(0.24f, 0.2f), V(0.3f, 0.14f), V(0.86f, 0.7f), V(0.9f, 0.9f), V(0.7f, 0.86f) }, accent));
+                    list.Add(new Poly(new[] { V(0.27f, 0.17f), V(0.88f, 0.8f), V(0.9f, 0.9f), V(0.7f, 0.86f) }, Light(accent, 0.4f)));
+                    list.Add(new Poly(new[] { V(0.14f, 0.3f), V(0.3f, 0.14f), V(0.36f, 0.2f), V(0.2f, 0.36f) }, main));
+                    list.Add(new Poly(new[] { V(0.08f, 0.1f), V(0.14f, 0.06f), V(0.26f, 0.2f), V(0.2f, 0.24f) }, Palette.Get(PaletteColor.Leather)));
+                    break;
+                }
                 default: // Chunk
                 {
                     list.Add(new Poly(new[] { V(0.2f, 0.3f), V(0.42f, 0.14f), V(0.72f, 0.2f), V(0.86f, 0.46f), V(0.7f, 0.78f), V(0.38f, 0.82f), V(0.14f, 0.58f) }, main));

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using DungeonSkills.CameraRig;
 using DungeonSkills.Combat;
 using DungeonSkills.Input;
@@ -195,6 +196,22 @@ namespace DungeonSkills.Player
                     anyHit = true;
                     anyCrit |= crit;
                 }
+            }
+
+            if (_currentIndex == 2 && stats.Special == Items.WeaponSpecial.Shockwave)
+            {
+                // Heartsplitter: the finisher releases a crystal shockwave around you.
+                Shard.Burst(transform.position + Vector3.up * 0.3f, PaletteColor.Crystal, 22, 9f, 1.2f);
+                foreach (var h in Health.All.ToArray())
+                {
+                    if (h == null || h.Team == Team.Player || h.IsDead) continue;
+                    Vector3 d = h.transform.position - transform.position;
+                    d.y = 0f;
+                    if (d.magnitude > 4.5f) continue;
+                    if (h.TakeDamage(new DamageInfo { Amount = Mathf.Round(stats.Damage * 0.8f), SourcePosition = transform.position, Knockback = 11f, Source = gameObject }))
+                        anyHit = true;
+                }
+                if (IsoCameraRig.Instance != null) IsoCameraRig.Instance.Shake(0.5f);
             }
 
             if (anyHit)

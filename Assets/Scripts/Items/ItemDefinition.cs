@@ -8,7 +8,9 @@ namespace DungeonSkills.Items
     public enum ItemCategory { Material, Consumable, Equipment, Key }
 
     /// <summary>Which procedural icon / pickup model to use until real art exists.</summary>
-    public enum IconShape { Blob, Gem, Orb, Coin, Chunk, Ingot }
+    public enum IconShape { Blob, Gem, Orb, Coin, Chunk, Ingot, Wing, Spore, Blade }
+
+    public enum WeaponSpecial { None, Shockwave }
 
     /// <summary>
     /// Static data for one kind of item. Every item should have a clear purpose
@@ -25,6 +27,14 @@ namespace DungeonSkills.Items
         public ItemCategory Category;
         public int MaxStack = 64;
         public int SellValue = 1;
+
+        [Header("Weapon (Category = Equipment)")]
+        public float WeaponDamage;
+        public float WeaponCrit;
+        public WeaponSpecial Special;
+        public PaletteColor BladeColor = PaletteColor.Metal;
+        public float BladeScale = 1f;
+        public bool IsWeapon => Category == ItemCategory.Equipment && WeaponDamage > 0f;
 
         [Header("Placeholder visuals")]
         public IconShape Shape;

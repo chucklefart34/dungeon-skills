@@ -114,9 +114,13 @@ namespace DungeonSkills.Player
         }
 
         /// <summary>Updates the visible gear: blade colour, and a chest plate for armour tiers above 0.</summary>
-        public void SetGear(PaletteColor blade, PaletteColor armor, bool showArmor)
+        public void SetGear(PaletteColor blade, PaletteColor armor, bool showArmor, float bladeScale = 1f)
         {
-            if (_sword != null) _sword.GetComponent<MeshFilter>().sharedMesh = SwordMesh(blade);
+            if (_sword != null)
+            {
+                _sword.GetComponent<MeshFilter>().sharedMesh = SwordMesh(blade);
+                _sword.transform.localScale = new Vector3(bladeScale, bladeScale, bladeScale);
+            }
             if (_torsoArmor != null)
             {
                 _torsoArmor.SetActive(showArmor);

@@ -106,6 +106,8 @@ namespace DungeonSkills.World
             spawner.Add(EnemyLibrary.Slime, ArenaCenter + new Vector3(1.5f, 0.1f, 0f), 1.5f);
             spawner.Add(EnemyLibrary.CrystalBeetle, ArenaCenter + new Vector3(4f, 0.1f, 3.5f), 2f);
             spawner.Add(EnemyLibrary.CrystalBeetle, ArenaCenter + new Vector3(4f, 0.1f, -4f), 2.5f);
+            spawner.Add(EnemyLibrary.CaveBat, ArenaCenter + new Vector3(0f, 0.1f, 4.5f), 3f);
+            spawner.Add(EnemyLibrary.Glowcap, ArenaCenter + new Vector3(5f, 0.1f, 0f), 3.5f);
 
             StaticBatchingUtility.Combine(statics.gameObject);
             return root;

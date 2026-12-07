@@ -16,6 +16,7 @@ Assets/Scripts/
   Enemies/     EnemyDefinition data, shared AI, models, spawner, training dummy
   Dungeon/     Dungeon definitions, seeded layout generator, modular room builder, run tracking
   Mining/      Ore deposits, pickaxe mining, treasure chests
+  Progression/ Skills (XP curve, perks, unlocks), run XP context
   Items/       Item definitions, inventories (Run Bag / Pouch / Stash), loot tables, pickups, icons
   Player/      Movement, procedural avatar, interaction
   CameraRig/   Isometric follow camera
@@ -51,7 +52,8 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 |---|---|---|---|
 | Move | WASD / arrows | Left stick | Floating joystick (left side) |
 | Attack (3-hit combo) | Left click / J (aims at mouse) | X / RT | ATTACK button (auto-aim) |
-| Dodge roll (invincible) | Space / Shift / K | B / LB | DODGE button |
+| Dodge roll (invincible) | Space / Shift | B / LB | DODGE button |
+| Skills | K | Select | SKILLS button |
 | Use | E | A | USE button |
 | Bag | I / Tab | Y | BAG button (top right) |
 | Zoom | Mouse wheel / +- | | |
@@ -99,6 +101,30 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 - Coins, stash, bag, pouch and upgrade tiers save automatically about a second after any change, and when the app is paused or closed.
 - Save file: `save.json` in Unity's persistent data folder (Windows: `%USERPROFILE%\AppData\LocalLow\chucklefart34\Dungeon Skills`).
 - Closing the game mid-dungeon counts as leaving early on the next launch.
+
+## Phase 2/3 (in progress)
+
+### Skills
+| Skill | Train by | Per level | Unlocks |
+|---|---|---|---|
+| Combat | Defeating enemies | +3% damage, +0.5% crit | |
+| Mining | Breaking deposits | 2% faster mining, +6% chance of extra ore | Iron at 2, Gold at 5 |
+| Treasure Hunting | Opening chests | +6% coins, +4% rare-drop chance (in dungeons) | |
+| Dungeoneering | Clearing rooms and extracting | +2% XP in all skills, +3% extraction coins | Hard at 3, Nightmare at 6 |
+
+### Run setup (before each dungeon)
+- **Focus:** Balanced, Combat (more enemies, few deposits), Mining (4–5 deposits per room, iron and gold show up earlier, fewer enemies) or Treasure (chests in most rooms plus a guarded 3-chest vault). The focused skill gets +50% XP.
+- **Difficulty:**
+  - **Normal:** 15 coins.
+  - **Hard:** 40 coins. Enemies have ×1.6 HP and deal ×1.4 damage, plus one extra per room. +30% drops, ×1.8 coins, ×1.6 XP, and Void Essence drops.
+  - **Nightmare:** 90 coins. Enemies have ×2.4 HP and deal ×1.9 damage, plus two extra per room. +70% drops, ×3 coins, ×2.4 XP, and Abyssal Core drops.
+
+### Enemies
+Slime, Cave Bat (fast swooper), Glowcap (3-spore volley), Crystal Beetle (sniper) and Stone Golem (slow and tanky, from depth 2).
+- **Elite: Gemheart Golem.** It can guard the Crystal Heart (10% / 20% / 35% chance by difficulty). It never staggers, alternates a telegraphed red ground slam with a 5-shard volley, and has a boss health bar. It always drops a Gemheart, and has a 15% base chance to drop **Heartsplitter** (legendary: 52 damage, +20% crit, and the third combo hit releases a crystal shockwave).
+
+### Forge vs Merchant
+The **Forge** (west of the hub) now handles gear upgrades. Each track has 4–5 tiers, and the top tiers need Void Essence, Abyssal Cores and the Gemheart. The **Merchant** only buys loot. Weapons such as Heartsplitter are equipped from the bag. Equipped gear is never lost.
 
 ### Design decisions
 - **Death rule:** lose the Run Bag, keep equipped gear, plus a 1–2 slot secure pouch that is never lost.

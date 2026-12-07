@@ -85,7 +85,10 @@ namespace DungeonSkills.Player
             return pc;
         }
 
-        /// <summary>Recalculates stats and visible gear from the profile's upgrade tiers.</summary>
+        /// <summary>
+        /// Recalculates stats and visible gear from forge upgrades, the equipped weapon and
+        /// skill levels. Called whenever any of those change.
+        /// </summary>
         public void ApplyUpgrades(PlayerProfile profile)
         {
             if (profile == null) return;
@@ -93,12 +96,20 @@ namespace DungeonSkills.Player
             var pick = Upgrades.Pickaxe.Current(profile.Tier(Upgrades.Pickaxe));
             int armorTier = profile.Tier(Upgrades.Armor);
             var armor = Upgrades.Armor.Current(armorTier);
+            var weapon = profile.EquippedWeapon;
+            int combat = profile.SkillLevel(Progression.SkillType.Combat);
+            int mining = profile.SkillLevel(Progression.SkillType.Mining);
 
-            Stats.Damage = sword.Value;
+            float baseDamage = weapon != null ? weapon.WeaponDamage : sword.Value;
+            Stats.Damage = baseDamage * Progression.SkillInfo.CombatDamageMult(combat);
+            Stats.CritChance = 0.12f + (weapon != null ? weapon.WeaponCrit : 0f) + Progression.SkillInfo.CombatCritBonus(combat);
+            Stats.Special = weapon != null ? weapon.Special : WeaponSpecial.None;
+            float fraction = Health.Max > 0f ? Health.Current / Health.Max : 1f;
             Stats.MaxHealth = armor.Value;
             Health.SetMax(Stats.MaxHealth, true);
-            if (Mining != null) Mining.SwingTime = pick.Value;
-            Avatar.SetGear(sword.Color, armor.Color, armorTier > 0);
+            if (!IsDead) Health.SetFraction(fraction);
+            if (Mining != null) Mining.SwingTime = pick.Value * Progression.SkillInfo.MiningSpeedMult(mining);
+            Avatar.SetGear(weapon != null ? weapon.BladeColor : sword.Color, armor.Color, armorTier > 0, weapon != null ? weapon.BladeScale : 1f);
         }
 
         void Awake()

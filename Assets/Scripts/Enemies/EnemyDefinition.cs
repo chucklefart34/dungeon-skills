@@ -9,7 +9,9 @@ namespace DungeonSkills.Enemies
         /// <summary>Closes in, telegraphs, then lunges.</summary>
         MeleeLunge,
         /// <summary>Keeps its distance and fires telegraphed projectiles.</summary>
-        RangedShooter
+        RangedShooter,
+        /// <summary>Elite: alternates a ground-slam (telegraphed circle) with a projectile volley. Never staggers.</summary>
+        Boss
     }
 
     /// <summary>
@@ -47,7 +49,14 @@ namespace DungeonSkills.Enemies
         public float BarHeight = 1.4f;
         public PaletteColor BurstColor = PaletteColor.Slime;
 
+        public string ProjectileId = "crystal";
+        public int VolleyCount = 1;
+        public float VolleySpread;
+        public float SlamRadius = 3.2f;
+
         [Header("Rewards")]
+        public float Xp = 5f;
+        public bool IsBoss;
         public LootTable Loot = new LootTable();
     }
 }

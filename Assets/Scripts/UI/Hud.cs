@@ -3,6 +3,8 @@ using DungeonSkills.CameraRig;
 using DungeonSkills.Combat;
 using DungeonSkills.Input;
 using DungeonSkills.Items;
+using DungeonSkills.Enemies;
+using DungeonSkills.Progression;
 using DungeonSkills.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -45,7 +47,10 @@ namespace DungeonSkills.UI
         readonly Stack<Text> _numberPool = new Stack<Text>();
         readonly List<EnemyBar> _bars = new List<EnemyBar>();
 
-        Text _coinText, _bagText, _areaLabel;
+        Text _coinText, _bagText, _areaLabel, _xpText, _bossName;
+        CanvasGroup _xpGroup;
+        RectTransform _xpFill, _bossRoot, _bossFill;
+        float _xpTime;
         Image _fader;
         RectTransform _safe;
         float _fadeAlpha, _fadeTarget;
@@ -95,7 +100,11 @@ namespace DungeonSkills.UI
         void Awake() => Instance = this;
 
         void OnEnable() => Health.AnyDamaged += OnAnyDamaged;
-        void OnDisable() => Health.AnyDamaged -= OnAnyDamaged;
+        void OnDisable()
+        {
+            Health.AnyDamaged -= OnAnyDamaged;
+            SkillRewards.XpGained -= OnXpGained;
+        }
         void OnDestroy() { if (Instance == this) Instance = null; }
 
         void Build(Transform canvas)
@@ -128,7 +137,7 @@ namespace DungeonSkills.UI
 
             var hint = UiFactory.MakeRect("Hint", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -122f), new Vector2(1400f, 40f));
             _hint = UiFactory.Label(hint, "HintText",
-                "WASD: move   Left click / J: attack   Space / Shift: dodge   E: use   I / Tab: bag   Wheel: zoom   F2: touch controls",
+                "WASD: move   Left click / J: attack   Space / Shift: dodge   E: use   I / Tab: bag   K: skills   Wheel: zoom   F2: touch controls",
                 22, TextAnchor.UpperLeft, new Color(1f, 1f, 1f, 0.7f));
 
             var prompt = UiFactory.MakeRect("Prompt", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(1000f, 60f));
@@ -171,6 +180,41 @@ namespace DungeonSkills.UI
             bagButton.onClick.AddListener(() => { if (InventoryPanel.Instance != null) InventoryPanel.Instance.Toggle(); });
             _bagText = UiFactory.Label(bag, "BagText", "BAG 0/12", 30, TextAnchor.MiddleCenter, Color.white);
 
+            var skills = UiFactory.MakeRect("SkillsButton", safe, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -172f), new Vector2(220f, 70f));
+            var skillsImg = UiFactory.MakeImage(skills, "SkillsButton", new Color(0.2f, 0.17f, 0.26f, 0.88f), null, true);
+            var skillsButton = skills.gameObject.AddComponent<Button>();
+            skillsButton.targetGraphic = skillsImg;
+            skillsButton.onClick.AddListener(() => { if (SkillsPanel.Instance != null) SkillsPanel.Instance.Toggle(); });
+            UiFactory.Label(skills, "SkillsText", "SKILLS", 30, TextAnchor.MiddleCenter, Color.white);
+
+            // Skill XP "action bar" (bottom centre, above the prompt).
+            var xp = UiFactory.MakeRect("SkillXp", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 220f), new Vector2(640f, 56f));
+            _xpGroup = xp.gameObject.AddComponent<CanvasGroup>();
+            _xpGroup.alpha = 0f;
+            _xpGroup.blocksRaycasts = false;
+            var xpTextRt = UiFactory.MakeRect("XpText", xp, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 34f));
+            _xpText = UiFactory.Label(xpTextRt, "XpText", "", 26, TextAnchor.MiddleCenter, Color.white);
+            var xpBar = UiFactory.MakeRect("XpBar", xp, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 14f));
+            UiFactory.MakeImage(xpBar, "XpBarBg", new Color(0.05f, 0.05f, 0.08f, 0.85f));
+            _xpFill = UiFactory.MakeRect("Fill", xpBar, Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
+            _xpFill.offsetMin = new Vector2(2f, 2f);
+            _xpFill.offsetMax = new Vector2(-2f, -2f);
+            UiFactory.MakeImage(_xpFill, "Fill", Color.white);
+
+            // Boss bar (top centre, under the area label).
+            _bossRoot = UiFactory.MakeRect("BossBar", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -118f), new Vector2(900f, 64f));
+            var bossNameRt = UiFactory.MakeRect("Name", _bossRoot, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, 32f));
+            _bossName = UiFactory.Label(bossNameRt, "Name", "", 28, TextAnchor.MiddleCenter, new Color(1f, 0.55f, 0.45f));
+            var bossBar = UiFactory.MakeRect("Bar", _bossRoot, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, 24f));
+            UiFactory.MakeImage(bossBar, "BarBg", new Color(0.06f, 0.03f, 0.05f, 0.9f));
+            _bossFill = UiFactory.MakeRect("Fill", bossBar, Vector2.zero, new Vector2(1f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
+            _bossFill.offsetMin = new Vector2(3f, 3f);
+            _bossFill.offsetMax = new Vector2(-3f, -3f);
+            UiFactory.MakeImage(_bossFill, "Fill", new Color(0.85f, 0.2f, 0.25f));
+            _bossRoot.gameObject.SetActive(false);
+
+            SkillRewards.XpGained += OnXpGained;
+
             // Pickup feed (left side, above the joystick area).
             _feedRoot = UiFactory.MakeRect("PickupFeed", safe, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(36f, -40f), new Vector2(600f, 300f));
 
@@ -179,6 +223,9 @@ namespace DungeonSkills.UI
             // Menus go last so they draw on top of everything.
             InventoryPanel.Create(canvas);
             ShopPanel.Create(canvas);
+            ForgePanel.Create(canvas);
+            SkillsPanel.Create(canvas);
+            RunSetupPanel.Create(canvas);
             ModalDialog.Create(canvas);
 
             var fader = UiFactory.Stretch("Fader", canvas);
@@ -187,6 +234,42 @@ namespace DungeonSkills.UI
         }
 
         public void SetAreaLabel(string text) => _areaLabel.text = text;
+
+        void OnXpGained(SkillType skill, int xp, int levels)
+        {
+            var p = PlayerProfile.Current;
+            int level = SkillInfo.LevelFromXp(p.SkillXp[(int)skill], out int into, out int needed);
+            _xpText.text = needed > 0
+                ? $"+{xp} {SkillInfo.Name(skill)} XP    Lv {level}  ({into}/{needed})"
+                : $"+{xp} {SkillInfo.Name(skill)} XP    Lv {level} (MAX)";
+            _xpText.color = SkillInfo.UiColor(skill);
+            _xpFill.anchorMax = new Vector2(needed > 0 ? into / (float)needed : 1f, 1f);
+            _xpFill.GetComponent<Image>().color = SkillInfo.UiColor(skill);
+            _xpTime = 3f;
+            if (levels > 0)
+            {
+                Toast($"{SkillInfo.Name(skill).ToUpperInvariant()} LEVEL {level}!\n{SkillInfo.Perks(skill, level)}", 3.5f);
+                var player = PlayerController.Instance;
+                if (player != null) Combat.Shard.Burst(player.transform.position + Vector3.up, Visual.PaletteColor.Gold, 14, 5f);
+            }
+        }
+
+        void UpdateXpBar()
+        {
+            if (_xpTime <= 0f) return;
+            _xpTime -= Time.unscaledDeltaTime;
+            _xpGroup.alpha = Mathf.Clamp01(_xpTime / 0.5f);
+        }
+
+        void UpdateBossBar()
+        {
+            var boss = Enemy.ActiveBoss;
+            bool show = boss != null && boss.Health != null && !boss.Health.IsDead;
+            if (_bossRoot.gameObject.activeSelf != show) _bossRoot.gameObject.SetActive(show);
+            if (!show) return;
+            _bossName.text = $"ELITE  {boss.Def.DisplayName.ToUpperInvariant()}";
+            _bossFill.anchorMax = new Vector2(boss.Health.Fraction, 1f);
+        }
 
         public RectTransform SafeRoot => _safe;
 
@@ -280,6 +363,10 @@ namespace DungeonSkills.UI
             }
             UpdateFeed();
             UpdateFade();
+            UpdateXpBar();
+            UpdateBossBar();
+            if (!GameInput.UIBlocking && GameInput.UIClosedFrame != Time.frameCount && GameInput.ToggleSkillsPressed && SkillsPanel.Instance != null)
+                SkillsPanel.Instance.Open();
 
             if (_toastTime > 0f)
             {

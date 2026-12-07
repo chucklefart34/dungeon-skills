@@ -1,4 +1,5 @@
 using System;
+using DungeonSkills.Progression;
 
 namespace DungeonSkills.Items
 {
@@ -59,6 +60,67 @@ namespace DungeonSkills.Items
             if (amount == 0) return;
             Coins = Math.Max(0, Coins + amount);
             CoinsChanged?.Invoke();
+        }
+
+        // ------------------------------------------------------------ Skills
+
+        public int[] SkillXp { get; } = new int[SkillInfo.All.Length];
+        /// <summary>Fired when any skill levels up (skill, new level).</summary>
+        public event Action<SkillType, int> SkillLevelUp;
+
+        public int SkillLevel(SkillType s) => SkillInfo.LevelFromXp(SkillXp[(int)s], out _, out _);
+
+        /// <summary>Adds XP. Returns how many levels were gained.</summary>
+        public int AddSkillXp(SkillType s, int xp)
+        {
+            int before = SkillLevel(s);
+            SkillXp[(int)s] = Math.Max(0, SkillXp[(int)s] + xp);
+            int after = SkillLevel(s);
+            if (after > before) SkillLevelUp?.Invoke(s, after);
+            return after - before;
+        }
+
+        public void LoadSkillXp(int[] xp)
+        {
+            if (xp == null) return;
+            for (int i = 0; i < xp.Length && i < SkillXp.Length; i++) SkillXp[i] = Math.Max(0, xp[i]);
+        }
+
+        // ------------------------------------------------------------ Equipment
+
+        /// <summary>Equipped weapon item, or null to use your forged sword. Equipped gear is never lost.</summary>
+        public ItemDefinition EquippedWeapon { get; private set; }
+        public event Action EquipmentChanged;
+
+        /// <summary>Equips the weapon in a slot; the previously equipped weapon goes into that slot.</summary>
+        public bool Equip(Inventory from, int slot)
+        {
+            var stack = from[slot];
+            if (stack == null || !stack.Item.IsWeapon) return false;
+            var previous = EquippedWeapon;
+            from.RemoveFromSlot(slot, 1);
+            if (previous != null) from.Set(slot, new ItemStack(previous, 1));
+            EquippedWeapon = stack.Item;
+            EquipmentChanged?.Invoke();
+            return true;
+        }
+
+        /// <summary>Puts the equipped weapon back into the bag (or stash if the bag is full).</summary>
+        public bool Unequip()
+        {
+            if (EquippedWeapon == null) return false;
+            var target = RunBag.SpaceFor(EquippedWeapon) > 0 ? RunBag : Stash.SpaceFor(EquippedWeapon) > 0 ? Stash : null;
+            if (target == null) return false;
+            target.Add(EquippedWeapon, 1);
+            EquippedWeapon = null;
+            EquipmentChanged?.Invoke();
+            return true;
+        }
+
+        public void LoadEquipped(ItemDefinition weapon)
+        {
+            EquippedWeapon = weapon != null && weapon.IsWeapon ? weapon : null;
+            EquipmentChanged?.Invoke();
         }
 
         /// <summary>Current tier of each upgrade track (index = <see cref="Upgrades.Tracks"/> order).</summary>

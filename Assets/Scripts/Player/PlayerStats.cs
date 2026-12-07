@@ -16,6 +16,8 @@ namespace DungeonSkills.Player
         public float Defense = 0f;
         /// <summary>Health regenerated per second after a few seconds without taking damage.</summary>
         public float OutOfCombatRegen = 8f;
+        /// <summary>Special effect of the equipped weapon.</summary>
+        public Items.WeaponSpecial Special = Items.WeaponSpecial.None;
 
         public float ReduceIncoming(float raw) => raw * 100f / (100f + Defense);
     }

@@ -15,7 +15,6 @@ namespace DungeonSkills.Dungeon
         public string Id;
         public string DisplayName;
         public int MinRooms = 7, MaxRooms = 9;
-        public int EntryCost = 15;
 
         // Room kit colours.
         public PaletteColor Floor = PaletteColor.StoneDark;
@@ -34,6 +33,8 @@ namespace DungeonSkills.Dungeon
         // Enemies.
         public EnemyDefinition[] Enemies;
         public float[] EnemyWeights;
+        /// <summary>Room depth at which each enemy starts appearing.</summary>
+        public int[] EnemyMinDepth;
     }
 
     public static class DungeonLibrary
@@ -60,8 +61,9 @@ namespace DungeonSkills.Dungeon
                 FogEnd = 70f,
                 Background = new Color(0.04f, 0.04f, 0.07f)
             },
-            Enemies = new[] { EnemyLibrary.Slime, EnemyLibrary.CrystalBeetle },
-            EnemyWeights = new[] { 0.6f, 0.4f }
+            Enemies = new[] { EnemyLibrary.Slime, EnemyLibrary.CaveBat, EnemyLibrary.Glowcap, EnemyLibrary.CrystalBeetle, EnemyLibrary.StoneGolem },
+            EnemyWeights = new[] { 0.3f, 0.25f, 0.15f, 0.2f, 0.12f },
+            EnemyMinDepth = new[] { 0, 0, 1, 1, 2 }
         });
     }
 }

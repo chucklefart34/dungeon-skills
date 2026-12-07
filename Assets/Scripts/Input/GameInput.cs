@@ -11,7 +11,7 @@ namespace DungeonSkills.Input
     /// intents. Gameplay code only ever asks GameInput, never a device directly, so PC and
     /// mobile share the same gameplay code. Works with either Unity input backend.
     ///
-    /// PC:      WASD/arrows move, Left click / J attack, Space / Shift / K dodge, E use
+    /// PC:      WASD/arrows move, Left click / J attack, Space / Shift dodge, E use, I bag, K skills
     /// Gamepad: left stick move, X attack, B dodge, A use
     /// Touch:   joystick + Attack / Dodge / Use buttons
     /// </summary>
@@ -59,7 +59,7 @@ namespace DungeonSkills.Input
                 if (UnityEngine.Input.GetKey(KeyCode.W) || UnityEngine.Input.GetKey(KeyCode.UpArrow)) v.y += 1f;
                 if (UnityEngine.Input.GetKey(KeyCode.S) || UnityEngine.Input.GetKey(KeyCode.DownArrow)) v.y -= 1f;
                 if (UnityEngine.Input.GetKey(KeyCode.D) || UnityEngine.Input.GetKey(KeyCode.RightArrow)) v.x += 1f;
-                if (UnityEngine.Input.GetKey(KeyCode.A) || UnityEngine.Input.GetKey(KeyCode.LeftArrow)) v.x -= 1f;
+                if (UnityEngine.Input.GetKey(KeyCode.A) || UnityEngine.Input.GetKey(KeyCode.KeftArrow)) v.x -= 1f;
 #endif
                 v += VirtualStick;
                 if (UIBlocking) return Vector2.zero;
@@ -111,11 +111,11 @@ namespace DungeonSkills.Input
             _uiDodge = false;
 #if ENABLE_INPUT_SYSTEM
             var k = Keyboard.current;
-            if (k != null && (k.spaceKey.wasPressedThisFrame || k.leftShiftKey.wasPressedThisFrame || k.kKey.wasPressedThisFrame)) pressed = true;
+            if (k != null && (k.spaceKey.wasPressedThisFrame || k.leftShiftKey.wasPressedThisFrame )) pressed = true;
             var g = Gamepad.current;
             if (g != null && (g.buttonEast.wasPressedThisFrame || g.leftShoulder.wasPressedThisFrame)) pressed = true;
 #elif ENABLE_LEGACY_INPUT_MANAGER
-            if (UnityEngine.Input.GetKeyDown(KeyCode.Space) || UnityEngine.Input.GetKeyDown(KeyCode.LeftShift) || UnityEngine.Input.GetKeyDown(KeyCode.K)) pressed = true;
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Space) || UnityEngine.Input.GetKeyDown(KeyCode.KeftShift)) pressed = true;
 #endif
             if (UIBlocking) return false;
             return pressed;
@@ -180,6 +180,23 @@ namespace DungeonSkills.Input
                        (g != null && g.buttonNorth.wasPressedThisFrame);
 #elif ENABLE_LEGACY_INPUT_MANAGER
                 return UnityEngine.Input.GetKeyDown(KeyCode.I) || UnityEngine.Input.GetKeyDown(KeyCode.Tab);
+#else
+                return false;
+#endif
+            }
+        }
+
+        /// <summary>K / gamepad Select opens or closes the skills screen.</summary>
+        public static bool ToggleSkillsPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var k = Keyboard.current;
+                var g = Gamepad.current;
+                return (k != null && k.kKey.wasPressedThisFrame) || (g != null && g.selectButton.wasPressedThisFrame);
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                return UnityEngine.Input.GetKeyDown(KeyCode.K);
 #else
                 return false;
 #endif

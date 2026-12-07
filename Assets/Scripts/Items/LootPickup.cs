@@ -29,12 +29,25 @@ namespace DungeonSkills.Items
         Transform _model;
 
         /// <summary>Spills a loot table's results around a point.</summary>
-        public static void Drop(LootTable table, Vector3 position, System.Random rng)
+        public static void Drop(LootTable table, Vector3 position, System.Random rng) => Drop(table, position, rng, 0f, null, 1f);
+
+        /// <param name="fortune">Extra-item chance per stack (Mining).</param>
+        /// <param name="extras">Additional table rolled too (difficulty-exclusive drops).</param>
+        /// <param name="coinMult">Extra coin multiplier on top of the run's (Treasure Hunting).</param>
+        public static void Drop(LootTable table, Vector3 position, System.Random rng, float fortune, LootTable extras, float coinMult)
         {
-            if (table == null) return;
-            var stacks = table.Roll(rng, out int coins);
-            foreach (var s in stacks) SpawnItem(s.Item, s.Count, position);
-            if (coins > 0) SpawnCoins(coins, position);
+            var mods = LootModifiers.Current;
+            if (table != null)
+            {
+                var stacks = table.Roll(rng, out int coins, mods, fortune);
+                foreach (var s in stacks) SpawnItem(s.Item, s.Count, position);
+                coins = Mathf.RoundToInt(coins * coinMult);
+                if (coins > 0) SpawnCoins(coins, position);
+            }
+            if (extras != null)
+            {
+                foreach (var s in extras.Roll(rng, out _, mods, 0f)) SpawnItem(s.Item, s.Count, position);
+            }
         }
 
         public static LootPickup SpawnItem(ItemDefinition item, int count, Vector3 position)
@@ -167,6 +180,24 @@ namespace DungeonSkills.Items
                 case IconShape.Orb:
                     b.Blob(Vector3.zero, Vector3.one * 0.2f, item.Color, 51, 0.1f);
                     b.Blob(new Vector3(0f, 0.04f, 0.1f), Vector3.one * 0.1f, item.Accent, 52, 0.1f);
+                    break;
+                case IconShape.Wing:
+                    b.SetTransform(new Vector3(-0.15f, 0f, 0f), Quaternion.Euler(0f, 0f, 20f));
+                    b.Box(Vector3.zero, new Vector3(0.3f, 0.03f, 0.22f), item.Color);
+                    b.SetTransform(new Vector3(0.15f, 0f, 0f), Quaternion.Euler(0f, 0f, -20f));
+                    b.Box(Vector3.zero, new Vector3(0.3f, 0.03f, 0.22f), item.Color);
+                    b.ResetTransform();
+                    break;
+                case IconShape.Spore:
+                    b.Box(new Vector3(0f, -0.08f, 0f), new Vector3(0.08f, 0.16f, 0.08f), PaletteColor.Cream);
+                    b.Prism(new Vector3(0f, 0f, 0f), 0.2f, 0.05f, 0.14f, 7, item.Color, item.Accent);
+                    break;
+                case IconShape.Blade:
+                    b.SetTransform(Vector3.zero, Quaternion.Euler(0f, 0f, 90f));
+                    b.Box(new Vector3(0f, 0.2f, 0f), new Vector3(0.14f, 0.8f, 0.04f), item.Accent);
+                    b.Box(new Vector3(0f, -0.22f, 0f), new Vector3(0.36f, 0.07f, 0.07f), item.Color);
+                    b.Box(new Vector3(0f, -0.36f, 0f), new Vector3(0.07f, 0.22f, 0.07f), PaletteColor.Leather);
+                    b.ResetTransform();
                     break;
                 case IconShape.Ingot:
                     b.Box(Vector3.zero, new Vector3(0.4f, 0.14f, 0.2f), item.Color, item.Accent);

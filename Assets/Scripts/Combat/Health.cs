@@ -69,5 +69,12 @@ namespace DungeonSkills.Combat
         }
 
         public void Revive() => Current = Max;
+
+        /// <summary>Sets health to a fraction of max without counting as damage (e.g. after max health changes).</summary>
+        public void SetFraction(float fraction)
+        {
+            if (IsDead) return;
+            Current = Mathf.Clamp(Max * fraction, 1f, Max);
+        }
     }
 }

@@ -68,6 +68,9 @@ namespace DungeonSkills.Core
             Player = PlayerController.Create(HubBuilder.SpawnPoint);
             IsoCameraRig.Create(Player.transform);
             Player.ApplyUpgrades(profile);
+            profile.UpgradesChanged += () => Player.ApplyUpgrades(profile);
+            profile.EquipmentChanged += () => Player.ApplyUpgrades(profile);
+            profile.SkillLevelUp += (skill, level) => Player.ApplyUpgrades(profile);
             Hud.Create();
 
             if (interruptedRun)
@@ -88,41 +91,18 @@ namespace DungeonSkills.Core
             }
         }
 
-        /// <summary>Shows the entry screen (cost and rules) for a dungeon.</summary>
+        /// <summary>Opens the run setup screen (focus, difficulty, cost, rules) for a dungeon.</summary>
         public void RequestEnterDungeon(DungeonDefinition def)
         {
-            if (_run != null || _transitioning || ModalDialog.Instance == null) return;
-            var profile = PlayerProfile.Current;
-            int cost = def.EntryCost;
-            bool canAfford = profile.Coins >= cost;
-            string bagWarning = profile.RunBag.IsEmpty
-                ? ""
-                : $"\n<color=#ff9b8a>Your Run Bag already holds {profile.RunBag.UsedSlots} stacks. They'll be at risk too. Store them in the Stash first?</color>";
-            string body =
-                $"Entry cost: <color=#ffd36b>{cost} coins</color>   (you have {profile.Coins})\n\n" +
-                "- Defeat everything in the <b>Crystal Heart</b> (deepest room) to open the <b>extraction portal</b> and keep all your loot.\n" +
-                "- Leave early through the start portal and you keep only <b>half</b> of each stack and half your coins.\n" +
-                "- Get knocked out and you lose your whole <b>Run Bag</b> and the coins you found. Your <b>Secure Pouch</b> is always safe." +
-                bagWarning;
-
-            if (canAfford)
+            if (_run != null || _transitioning || RunSetupPanel.Instance == null) return;
+            RunSetupPanel.Instance.Open(def, config =>
             {
-                ModalDialog.Instance.Show(def.DisplayName.ToUpperInvariant(), body, () => { },
-                    new ModalDialog.Choice($"Enter ({cost} coins)", ModalDialog.Primary, () =>
-                    {
-                        if (PlayerProfile.Current.TrySpend(cost)) EnterDungeon(def);
-                    }),
-                    new ModalDialog.Choice("Not yet", ModalDialog.Secondary, () => { }));
-            }
-            else
-            {
-                ModalDialog.Instance.Show(def.DisplayName.ToUpperInvariant(),
-                    body + $"\n\n<color=#ff9b8a>You need {cost - profile.Coins} more coins. Defeat enemies in the Training Grounds to earn some.</color>",
-                    () => { }, new ModalDialog.Choice("OK", ModalDialog.Secondary, () => { }));
-            }
+                int cost = config.DifficultyData.EntryCost;
+                if (PlayerProfile.Current.TrySpend(cost)) EnterDungeon(def, config);
+            });
         }
 
-        void EnterDungeon(DungeonDefinition def)
+        void EnterDungeon(DungeonDefinition def, RunConfig config)
         {
             if (_run != null || _transitioning || Hud.Instance == null) return;
             _transitioning = true;
@@ -133,7 +113,7 @@ namespace DungeonSkills.Core
                 _trainingRoot.gameObject.SetActive(false);
                 ClearLoot();
 
-                _run = DungeonRun.Begin(def, Random.Range(1, int.MaxValue), DungeonOrigin);
+                _run = DungeonRun.Begin(def, config, Random.Range(1, int.MaxValue), DungeonOrigin);
                 PlayerProfile.Current.InRun = true;
                 _autosaver.MarkDirty();
                 WorldEnvironment.Apply(def.Environment);
@@ -165,13 +145,24 @@ namespace DungeonSkills.Core
             _transitioning = true;
 
             var profile = PlayerProfile.Current;
+
+            // Dungeoneering XP for the run (granted before the run ends so difficulty bonuses apply).
+            float outcomeMult = outcome == RunOutcome.Extracted ? 1f : outcome == RunOutcome.LeftEarly ? 0.5f : 0.25f;
+            float dungXp = (30f + 12f * _run.RoomsCleared + (_run.BossDefeated ? 80f : 0f)) * outcomeMult;
+            int dungLevelBefore = profile.SkillLevel(Progression.SkillType.Dungeoneering);
+            int xpBefore = profile.SkillXp[(int)Progression.SkillType.Dungeoneering];
+            Progression.SkillRewards.Grant(Progression.SkillType.Dungeoneering, dungXp);
+            int xpGained = profile.SkillXp[(int)Progression.SkillType.Dungeoneering] - xpBefore;
+            string xpLine = $"\n\n<color=#b9a8ff>+{xpGained} Dungeoneering XP</color>";
+            float extractBonus = Progression.SkillInfo.DungeoneeringExtractBonus(dungLevelBefore);
+
             string title, body;
             switch (outcome)
             {
                 case RunOutcome.Extracted:
                 {
                     var kept = profile.RunBag.Snapshot();
-                    int coins = profile.BankRunCoins(1f);
+                    int coins = profile.BankRunCoins(extractBonus);
                     title = "EXTRACTED!";
                     body = "You made it out with everything:\n" + ModalDialog.ItemLines(kept) +
                            $"\n  <color=#ffd36b>+{coins} coins</color>\n\nStore your loot in the <b>Stash</b> so it's safe on your next run.";
@@ -184,6 +175,7 @@ namespace DungeonSkills.Core
                     int found = profile.RunCoins;
                     int coins = profile.BankRunCoins(0.5f);
                     title = "LEFT EARLY";
+                    xpLine += "";
                     body = "Kept:\n" + ModalDialog.ItemLines(kept) + $"\n  <color=#ffd36b>+{coins} coins</color>" +
                            "\nLost:\n" + ModalDialog.ItemLines(lost) + $"\n  <color=#ff9b8a>{found - coins} coins</color>";
                     break;
@@ -201,6 +193,7 @@ namespace DungeonSkills.Core
                     break;
                 }
             }
+            body += xpLine;
             profile.InRun = false;
             _autosaver.MarkDirty();
 

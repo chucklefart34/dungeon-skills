@@ -22,7 +22,8 @@ namespace DungeonSkills.UI
         GridView _bagGrid, _pouchGrid, _sBagGrid, _sPouchGrid, _stashGrid;
         Image _detailIcon;
         Text _detailName, _detailInfo, _detailDesc, _moveLabel, _discardLabel, _bagFooter, _stashInfo, _stashFooter;
-        GameObject _detailRoot, _moveButton, _discardButton, _emptyDetail;
+        GameObject _detailRoot, _moveButton, _discardButton, _emptyDetail, _equipButton;
+        Text _equipLabel;
         Mode _mode;
         GridView _selGrid;
         int _selIndex = -1;
@@ -99,7 +100,7 @@ namespace DungeonSkills.UI
             SmallLabel(w, "SECURE POUCH  -  never lost", new Vector2(40f, -410f), new Vector2(700f, 40f), 26, new Color(1f, 0.85f, 0.45f));
             _pouchGrid = GridView.Create(w, new Vector2(40f, -456f), 2, PlayerProfile.PouchSize, 120f, 12f, OnBagSlot);
 
-            _bagFooter = SmallLabel(w, "", new Vector2(40f, -640f), new Vector2(820f, 50f), 26, Color.white);
+            _bagFooter = SmallLabel(w, "", new Vector2(40f, -620f), new Vector2(820f, 90f), 24, Color.white);
 
             // Details panel on the right.
             var d = UiFactory.MakeRect("Details", w, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(880f, -100f), new Vector2(580f, 580f));
@@ -116,6 +117,7 @@ namespace DungeonSkills.UI
             _detailInfo = SmallLabel(dc, "", new Vector2(164f, -80f), new Vector2(400f, 70f), 22, muted);
             _detailDesc = SmallLabel(dc, "", new Vector2(24f, -170f), new Vector2(530f, 220f), 26, Color.white);
             _moveButton = MakeButton(dc, "Move to Pouch", new Vector2(24f, -480f), new Vector2(300f, 76f), new Color(0.3f, 0.45f, 0.75f), OnMovePressed, out _moveLabel);
+            _equipButton = MakeButton(d, "Equip", new Vector2(24f, -390f), new Vector2(532f, 76f), new Color(0.55f, 0.42f, 0.18f), OnEquipPressed, out _equipLabel);
             _discardButton = MakeButton(dc, "Discard", new Vector2(340f, -480f), new Vector2(216f, 76f), new Color(0.6f, 0.25f, 0.25f), OnDiscardPressed, out _discardLabel);
 
             _emptyDetail = SmallLabel(d, "Select an item to see details.", new Vector2(24f, -24f), new Vector2(530f, 60f), 26, muted).transform.parent.gameObject;
@@ -210,6 +212,21 @@ namespace DungeonSkills.UI
 
         ItemStack SelectedStack => _selGrid != null && _selIndex >= 0 ? _selGrid.Inventory?[_selIndex] : null;
 
+        void OnEquipPressed()
+        {
+            var stack = SelectedStack;
+            if (stack != null && stack.Item.IsWeapon)
+            {
+                Profile.Equip(_selGrid.Inventory, _selIndex);
+                if (Hud.Instance != null) Hud.Instance.PickupFeed($"Equipped {stack.Item.DisplayName}", RarityInfo.UiColor(stack.Item.Rarity));
+            }
+            else if (stack == null && Profile.EquippedWeapon != null)
+            {
+                if (!Profile.Unequip() && Hud.Instance != null) Hud.Instance.Toast("No room to unequip your weapon.", 1.8f);
+            }
+            Select(null, -1);
+        }
+
         void OnMovePressed()
         {
             var stack = SelectedStack;
@@ -265,10 +282,15 @@ namespace DungeonSkills.UI
             if (p == null) return;
             if (_mode == Mode.Bag)
             {
-                _bagFooter.text = $"{p.RunBag.UsedSlots}/{p.RunBag.Size} slots used     Bag value: {p.RunBag.TotalValue} coins     Coins: {p.Coins}";
+                _bagFooter.text = $"{p.RunBag.UsedSlots}/{p.RunBag.Size} slots used     Bag value: {p.RunBag.TotalValue} coins     Coins: {p.Coins}\n" +
+                    $"Weapon: {(p.EquippedWeapon != null ? p.EquippedWeapon.DisplayName + " (equipped gear is never lost)" : "forged sword")}";
                 var stack = SelectedStack;
                 _detailRoot.SetActive(stack != null);
                 _emptyDetail.SetActive(stack == null);
+                bool weaponSelected = stack != null && stack.Item.IsWeapon;
+                bool canUnequip = stack == null && p.EquippedWeapon != null;
+                _equipButton.SetActive(weaponSelected || canUnequip);
+                _equipLabel.text = weaponSelected ? $"Equip {stack.Item.DisplayName}" : canUnequip ? $"Unequip {p.EquippedWeapon.DisplayName}" : "";
                 if (stack != null)
                 {
                     var item = stack.Item;

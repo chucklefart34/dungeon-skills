@@ -36,9 +36,9 @@ namespace DungeonSkills.Items
     }
 
     /// <summary>
-    /// Phase 1 progression: the merchant upgrades your sword, pickaxe and armour using coins
-    /// plus dungeon materials. (Full crafting stations replace this in Phase 2; the material
-    /// costs here already give every ore and monster drop a use.)
+    /// Forge upgrades for your sword, pickaxe and armour, paid with coins plus dungeon
+    /// materials. Every ore and monster drop is used somewhere on these tracks; the top tiers
+    /// need Hard / Nightmare and elite drops.
     /// </summary>
     public static class Upgrades
     {
@@ -54,6 +54,8 @@ namespace DungeonSkills.Items
                     Materials = new[] { new UpgradeTier.Material("iron_ore", 8), new UpgradeTier.Material("crystal_shard", 3) } },
                 new UpgradeTier { Name = "Prismatic Blade", Value = 34f, Coins = 300, Color = PaletteColor.Crystal,
                     Materials = new[] { new UpgradeTier.Material("iron_ore", 6), new UpgradeTier.Material("gold_nugget", 4), new UpgradeTier.Material("prismatic_shard", 2) } },
+                new UpgradeTier { Name = "Voidsteel Sword", Value = 46f, Coins = 650, Color = PaletteColor.Portal,
+                    Materials = new[] { new UpgradeTier.Material("void_essence", 3), new UpgradeTier.Material("gemheart", 1), new UpgradeTier.Material("iron_ore", 10) } },
             }
         };
 
@@ -68,7 +70,9 @@ namespace DungeonSkills.Items
                 new UpgradeTier { Name = "Iron Pickaxe", Value = 0.36f, Coins = 100, Color = PaletteColor.Metal,
                     Materials = new[] { new UpgradeTier.Material("iron_ore", 6), new UpgradeTier.Material("crystal_shard", 4) } },
                 new UpgradeTier { Name = "Gilded Pickaxe", Value = 0.28f, Coins = 250, Color = PaletteColor.Gold,
-                    Materials = new[] { new UpgradeTier.Material("gold_nugget", 3), new UpgradeTier.Material("prismatic_shard", 1) } },
+                    Materials = new[] { new UpgradeTier.Material("gold_nugget", 3), new UpgradeTier.Material("prismatic_shard", 1), new UpgradeTier.Material("golem_fragment", 3) } },
+                new UpgradeTier { Name = "Voidsteel Pickaxe", Value = 0.21f, Coins = 550, Color = PaletteColor.Portal,
+                    Materials = new[] { new UpgradeTier.Material("void_essence", 2), new UpgradeTier.Material("gold_nugget", 5) } },
             }
         };
 
@@ -79,11 +83,13 @@ namespace DungeonSkills.Items
             {
                 new UpgradeTier { Name = "Traveller's Clothes", Value = 100f, Color = PaletteColor.ClothBlue },
                 new UpgradeTier { Name = "Slime-Leather Vest", Value = 130f, Coins = 40, Color = PaletteColor.SlimeDark,
-                    Materials = new[] { new UpgradeTier.Material("slime_gel", 10) } },
+                    Materials = new[] { new UpgradeTier.Material("slime_gel", 10), new UpgradeTier.Material("bat_wing", 4) } },
                 new UpgradeTier { Name = "Crystal-Studded Vest", Value = 165f, Coins = 120, Color = PaletteColor.CrystalDeep,
-                    Materials = new[] { new UpgradeTier.Material("slime_core", 2), new UpgradeTier.Material("crystal_shard", 6) } },
+                    Materials = new[] { new UpgradeTier.Material("slime_core", 2), new UpgradeTier.Material("crystal_shard", 6), new UpgradeTier.Material("glowcap_spore", 5) } },
                 new UpgradeTier { Name = "Iron Plate", Value = 210f, Coins = 260, Color = PaletteColor.MetalDark,
-                    Materials = new[] { new UpgradeTier.Material("iron_ore", 10), new UpgradeTier.Material("slime_core", 3) } },
+                    Materials = new[] { new UpgradeTier.Material("iron_ore", 10), new UpgradeTier.Material("golem_fragment", 4) } },
+                new UpgradeTier { Name = "Abyssal Plate", Value = 290f, Coins = 900, Color = PaletteColor.ShellDark,
+                    Materials = new[] { new UpgradeTier.Material("abyssal_core", 1), new UpgradeTier.Material("golem_fragment", 6), new UpgradeTier.Material("void_essence", 2) } },
             }
         };
 

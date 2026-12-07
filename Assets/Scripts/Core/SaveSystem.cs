@@ -13,7 +13,7 @@ namespace DungeonSkills.Core
     /// </summary>
     public static class SaveSystem
     {
-        public const int Version = 1;
+        public const int Version = 2;
 
         [Serializable]
         class SlotData
@@ -31,6 +31,8 @@ namespace DungeonSkills.Core
             public int RunCoins;
             public bool InRun;
             public int[] Tiers;
+            public int[] SkillXp;
+            public string EquippedWeapon;
             public List<SlotData> Stash = new List<SlotData>();
             public List<SlotData> Bag = new List<SlotData>();
             public List<SlotData> Pouch = new List<SlotData>();
@@ -49,7 +51,9 @@ namespace DungeonSkills.Core
                     Coins = p.Coins,
                     RunCoins = p.RunCoins,
                     InRun = p.InRun,
-                    Tiers = (int[])p.UpgradeTiers.Clone()
+                    Tiers = (int[])p.UpgradeTiers.Clone(),
+                    SkillXp = (int[])p.SkillXp.Clone(),
+                    EquippedWeapon = p.EquippedWeapon != null ? p.EquippedWeapon.Id : ""
                 };
                 Write(p.Stash, data.Stash);
                 Write(p.RunBag, data.Bag);
@@ -84,6 +88,8 @@ namespace DungeonSkills.Core
                 if (data.Tiers != null)
                     for (int i = 0; i < data.Tiers.Length && i < Upgrades.Tracks.Length; i++)
                         p.SetTier(Upgrades.Tracks[i], data.Tiers[i]);
+                p.LoadSkillXp(data.SkillXp);
+                if (!string.IsNullOrEmpty(data.EquippedWeapon)) p.LoadEquipped(ItemDatabase.Get(data.EquippedWeapon));
                 interruptedRun = data.InRun;
                 return true;
             }

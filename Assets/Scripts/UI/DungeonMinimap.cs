@@ -38,7 +38,7 @@ namespace DungeonSkills.UI
             }
             var size = new Vector2((maxX - minX + 1) * CellPx + 24f, (maxY - minY + 1) * CellPx + 24f);
 
-            var rt = UiFactory.MakeRect("Minimap", parent, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -176f), size);
+            var rt = UiFactory.MakeRect("Minimap", parent, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -256f), size);
             UiFactory.MakeImage(rt, "MinimapBg", new Color(0.05f, 0.05f, 0.09f, 0.7f));
             var map = rt.gameObject.AddComponent<DungeonMinimap>();
             map._run = run;

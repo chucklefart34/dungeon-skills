@@ -56,8 +56,8 @@ namespace DungeonSkills.World
 
             var forge = SceneUtil.MeshObject("Forge", PropFactory.Forge(), statics, new Vector3(-6f, 0f, -6f), 35f, 1.3f);
             AddCollider(forge, new Vector3(0f, 0.5f, 0f), new Vector3(1.1f, 1f, 0.6f));
-            AddInteractable(forge, "Forge", "Use",
-                "The forge is cold for now. Crafting arrives in Phase 2.\nUntil then, the Merchant can upgrade your gear.");
+            var forgeUse = AddInteractable(forge, "Forge", "Use", null);
+            forgeUse.OnInteract = () => { if (UI.ForgePanel.Instance != null) UI.ForgePanel.Instance.Open(); };
 
             foreach (var p in new[] { new Vector3(-2.6f, 0f, 7f), new Vector3(2.6f, 0f, 7f), new Vector3(-3.5f, 0f, -2f), new Vector3(3.5f, 0f, -2f) })
             {
@@ -69,7 +69,7 @@ namespace DungeonSkills.World
             var sign = SceneUtil.MeshObject("Signpost", PropFactory.Signpost(), statics, new Vector3(1.6f, 0f, -6.5f), 200f);
             AddCollider(sign, new Vector3(0f, 0.7f, 0f), new Vector3(0.3f, 1.4f, 0.3f));
             AddInteractable(sign, "Signpost", "Read",
-                "WELCOME TO THE HUB\nNorth: Dungeon Portal   West: Stash & Forge\nEast: Merchant, then the bridge to the Training Grounds", 2.2f);
+                "WELCOME TO THE HUB\nNorth: Dungeon Portal   West: Stash & Forge (upgrades)\nEast: Merchant, then the bridge to the Training Grounds", 2.2f);
 
             // --- Stone path from spawn to the portal ---
             for (int i = 0; i < 9; i++)

@@ -3,6 +3,8 @@ using DungeonSkills.CameraRig;
 using DungeonSkills.Combat;
 using DungeonSkills.Items;
 using DungeonSkills.Player;
+using DungeonSkills.Progression;
+using DungeonSkills.UI;
 using DungeonSkills.Visual;
 using UnityEngine;
 
@@ -15,6 +17,9 @@ namespace DungeonSkills.Mining
         public string DisplayName;
         public int Hits = 3;
         public int MinDepth;
+        /// <summary>Mining level needed to break this node.</summary>
+        public int RequiredLevel;
+        public float Xp = 8f;
         public PaletteColor Rock = PaletteColor.Stone;
         public PaletteColor Ore = PaletteColor.Copper;
         public bool Crystal;   // glowing crystal node instead of rock + ore chunks
@@ -22,25 +27,25 @@ namespace DungeonSkills.Mining
 
         public static readonly OreNodeDefinition Copper = new OreNodeDefinition
         {
-            Id = "copper", DisplayName = "Copper Deposit", Hits = 3, Ore = PaletteColor.Copper,
+            Id = "copper", DisplayName = "Copper Deposit", Hits = 3, Ore = PaletteColor.Copper, Xp = 8f,
             Loot = new LootTable().Item("copper_ore", 1f, 2, 3).Item("gold_nugget", 0.04f)
         };
 
         public static readonly OreNodeDefinition Iron = new OreNodeDefinition
         {
-            Id = "iron", DisplayName = "Iron Deposit", Hits = 4, MinDepth = 2, Rock = PaletteColor.StoneDark, Ore = PaletteColor.IronOre,
+            Id = "iron", DisplayName = "Iron Deposit", Hits = 4, MinDepth = 2, RequiredLevel = SkillInfo.IronLevel, Xp = 16f, Rock = PaletteColor.StoneDark, Ore = PaletteColor.IronOre,
             Loot = new LootTable().Item("iron_ore", 1f, 2, 3).Item("copper_ore", 0.4f, 1, 2).Item("gold_nugget", 0.06f)
         };
 
         public static readonly OreNodeDefinition Gold = new OreNodeDefinition
         {
-            Id = "gold", DisplayName = "Gold Vein", Hits = 5, MinDepth = 3, Rock = PaletteColor.StoneDark, Ore = PaletteColor.Gold,
+            Id = "gold", DisplayName = "Gold Vein", Hits = 5, MinDepth = 3, RequiredLevel = SkillInfo.GoldLevel, Xp = 35f, Rock = PaletteColor.StoneDark, Ore = PaletteColor.Gold,
             Loot = new LootTable().Item("gold_nugget", 1f, 1, 2).Item("iron_ore", 0.5f, 1, 2)
         };
 
         public static readonly OreNodeDefinition CrystalCluster = new OreNodeDefinition
         {
-            Id = "crystal", DisplayName = "Crystal Cluster", Hits = 3, Crystal = true, Ore = PaletteColor.Crystal,
+            Id = "crystal", DisplayName = "Crystal Cluster", Hits = 3, Crystal = true, Xp = 10f, Ore = PaletteColor.Crystal,
             Loot = new LootTable().Item("crystal_shard", 1f, 2, 3).Item("prismatic_shard", 0.08f)
         };
     }
@@ -84,12 +89,19 @@ namespace DungeonSkills.Mining
             col.center = new Vector3(0f, 0.6f, 0f);
 
             var use = go.AddComponent<Interactable>();
-            use.DisplayName = def.DisplayName;
+            use.DisplayName = def.RequiredLevel > 0 ? $"{def.DisplayName} (Mining {def.RequiredLevel})" : def.DisplayName;
             use.Verb = "Mine";
             use.Radius = 2.3f;
             use.OnInteract = () =>
             {
                 var player = PlayerController.Instance;
+                var profile = PlayerProfile.Current;
+                if (profile != null && profile.SkillLevel(SkillType.Mining) < def.RequiredLevel)
+                {
+                    if (Hud.Instance != null)
+                        Hud.Instance.Toast($"You need Mining level {def.RequiredLevel} to mine this.\nBreak copper and crystal deposits to level up.", 2.5f);
+                    return;
+                }
                 if (player != null && player.Mining != null) player.Mining.Begin(node);
             };
             return node;
@@ -110,7 +122,10 @@ namespace DungeonSkills.Mining
             Broken = true;
             Shard.Burst(transform.position + Vector3.up * 0.6f, Def.Ore, 10, 5f);
             Shard.Burst(transform.position + Vector3.up * 0.4f, Def.Rock, 8, 4f);
-            LootPickup.Drop(Def.Loot, transform.position, Rng);
+            var profile = PlayerProfile.Current;
+            float fortune = profile != null ? SkillInfo.MiningFortune(profile.SkillLevel(SkillType.Mining)) : 0f;
+            LootPickup.Drop(Def.Loot, transform.position, Rng, fortune, null, 1f);
+            SkillRewards.Grant(SkillType.Mining, Def.Xp);
             Destroy(gameObject);
             return true;
         }

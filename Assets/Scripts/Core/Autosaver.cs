@@ -18,6 +18,8 @@ namespace DungeonSkills.Core
             profile.Pouch.Changed += MarkDirty;
             profile.CoinsChanged += MarkDirty;
             profile.UpgradesChanged += MarkDirty;
+            profile.EquipmentChanged += MarkDirty;
+            Progression.SkillRewards.XpGained += (skill, xp, levels) => MarkDirty();
         }
 
         public void MarkDirty()

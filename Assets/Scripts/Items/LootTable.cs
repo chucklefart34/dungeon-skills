@@ -31,19 +31,58 @@ namespace DungeonSkills.Items
             return this;
         }
 
-        public List<ItemStack> Roll(Random rng, out int coins)
+        public List<ItemStack> Roll(Random rng, out int coins) => Roll(rng, out coins, null, 0f);
+
+        /// <param name="mods">Run-wide modifiers (difficulty, magic find). Null = none.</param>
+        /// <param name="fortune">Chance of +1 to each stack (Mining fortune). Above 1 guarantees +1 and rolls again.</param>
+        public List<ItemStack> Roll(Random rng, out int coins, LootModifiers mods, float fortune)
         {
             var result = new List<ItemStack>();
+            float chanceMult = mods != null ? mods.ChanceMult : 1f;
+            float rareMult = mods != null ? mods.RareChanceMult : 1f;
             foreach (var e in Entries)
             {
-                if (rng.NextDouble() > e.Chance) continue;
+                float chance = e.Chance;
+                if (chance < 1f)
+                {
+                    chance *= chanceMult;
+                    if (e.Chance < 0.2f) chance *= rareMult;
+                    chance = Math.Min(chance, 1f);
+                }
+                if (rng.NextDouble() > chance) continue;
                 var item = ItemDatabase.Get(e.ItemId);
                 if (item == null) continue;
                 int count = rng.Next(e.Min, Math.Max(e.Min, e.Max) + 1);
+                float f = fortune;
+                while (f > 0f && item.MaxStack > 1)
+                {
+                    if (rng.NextDouble() < f) count++;
+                    f -= 1f;
+                }
                 if (count > 0) result.Add(new ItemStack(item, count));
             }
             coins = CoinsMax > 0 ? rng.Next(CoinsMin, CoinsMax + 1) : 0;
+            if (mods != null) coins = (int)Math.Round(coins * mods.CoinMult);
             return result;
         }
+    }
+
+    /// <summary>
+    /// Loot rules for the current area (set by a dungeon run from its difficulty and the
+    /// player's skills). Outside dungeons it's <see cref="None"/>.
+    /// </summary>
+    public class LootModifiers
+    {
+        public static readonly LootModifiers None = new LootModifiers();
+        public static LootModifiers Current = None;
+
+        public float ChanceMult = 1f;
+        /// <summary>Extra multiplier for rare entries (base chance under 20%).</summary>
+        public float RareChanceMult = 1f;
+        public float CoinMult = 1f;
+        /// <summary>Exclusive drops added to every enemy kill.</summary>
+        public LootTable EnemyExtras;
+        /// <summary>Exclusive drops added to every chest.</summary>
+        public LootTable ChestExtras;
     }
 }

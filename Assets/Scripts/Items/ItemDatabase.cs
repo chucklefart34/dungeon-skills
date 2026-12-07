@@ -54,9 +54,31 @@ namespace DungeonSkills.Items
                 "Found deeper in the mines. Smelts into iron for sturdier gear.");
             Add("gold_nugget", "Gold Nugget", Rarity.Rare, IconShape.Chunk, PaletteColor.Gold, PaletteColor.FlowerYellow, 30,
                 "Pure gold. Merchants pay well, and enchanters have a use for it too.");
+            Add("bat_wing", "Bat Wing", Rarity.Common, IconShape.Wing, PaletteColor.ShellDark, PaletteColor.Shell, 2,
+                "Thin and leathery. Stitched into light armour.");
+            Add("glowcap_spore", "Glowcap Spore", Rarity.Common, IconShape.Spore, PaletteColor.Slime, PaletteColor.Crystal, 3,
+                "Faintly glowing dust from a cave mushroom. An alchemy ingredient.");
+            Add("golem_fragment", "Golem Fragment", Rarity.Uncommon, IconShape.Chunk, PaletteColor.StoneLight, PaletteColor.Crystal, 10,
+                "A chunk of living stone, still humming. Reinforces armour.");
+            Add("void_essence", "Void Essence", Rarity.Epic, IconShape.Orb, PaletteColor.ShellDark, PaletteColor.Portal, 120,
+                "Only found on Hard difficulty or above. Powers the strongest forge upgrades.");
+            Add("abyssal_core", "Abyssal Core", Rarity.Legendary, IconShape.Orb, PaletteColor.Black, PaletteColor.Hurt, 400,
+                "Only found on Nightmare. Pulses like a heartbeat.");
+            Add("gemheart", "Gemheart", Rarity.Epic, IconShape.Gem, PaletteColor.Hurt, PaletteColor.Gold, 150,
+                "The core of a Gemheart Golem. Required for the finest forge work.");
+
+            var blade = Add("heartsplitter", "Heartsplitter", Rarity.Legendary, IconShape.Blade, PaletteColor.Gold, PaletteColor.Crystal, 600,
+                "A rare drop from the Gemheart Golem. 52 damage, +20% crit chance. Every third swing releases a crystal shockwave.");
+            blade.Category = ItemCategory.Equipment;
+            blade.MaxStack = 1;
+            blade.WeaponDamage = 52f;
+            blade.WeaponCrit = 0.2f;
+            blade.Special = WeaponSpecial.Shockwave;
+            blade.BladeColor = PaletteColor.Crystal;
+            blade.BladeScale = 1.35f;
         }
 
-        static void Add(string id, string name, Rarity rarity, IconShape shape, PaletteColor color, PaletteColor accent, int value, string description)
+        static ItemDefinition Add(string id, string name, Rarity rarity, IconShape shape, PaletteColor color, PaletteColor accent, int value, string description)
         {
             var d = ScriptableObject.CreateInstance<ItemDefinition>();
             d.Id = id;
@@ -71,6 +93,7 @@ namespace DungeonSkills.Items
             d.Description = description;
             d.MaxStack = 64;
             _items[id] = d;
+            return d;
         }
     }
 }

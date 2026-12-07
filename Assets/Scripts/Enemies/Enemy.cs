@@ -3,6 +3,9 @@ using System.Collections.Generic;
 using DungeonSkills.Combat;
 using DungeonSkills.Items;
 using DungeonSkills.Player;
+using DungeonSkills.Progression;
+using DungeonSkills.UI;
+using DungeonSkills.Visual;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -31,6 +34,15 @@ namespace DungeonSkills.Enemies
 
         public event Action<Enemy> Killed;
 
+        /// <summary>The boss the player is currently fighting (for the HUD boss bar).</summary>
+        public static Enemy ActiveBoss { get; private set; }
+        public bool IsEngaged => _state != State.Idle && _state != State.Return && _state != State.Dead;
+
+        float _damageMult = 1f;
+        float _glowBase = 1f;
+        bool _bossSlam;
+        Transform _telegraph;
+
         CharacterController _cc;
         FlashController _flash;
         EnemyLibrary.Model _model;
@@ -39,7 +51,11 @@ namespace DungeonSkills.Enemies
         Vector3 _velocity, _knockback, _attackDir, _wanderTarget;
         bool _attackLanded;
 
-        public static Enemy Spawn(EnemyDefinition def, Vector3 position, Transform parent)
+        public static Enemy Spawn(EnemyDefinition def, Vector3 position, Transform parent) => Spawn(def, position, parent, 1f, 1f);
+
+        /// <param name="healthMult">Difficulty scaling for health.</param>
+        /// <param name="damageMult">Difficulty scaling for damage.</param>
+        public static Enemy Spawn(EnemyDefinition def, Vector3 position, Transform parent, float healthMult, float damageMult)
         {
             var go = new GameObject(def.DisplayName);
             go.transform.SetParent(parent, false);
@@ -61,7 +77,15 @@ namespace DungeonSkills.Enemies
             e.Health = go.AddComponent<Health>();
             e.Health.Team = Team.Enemy;
             e.Health.BarHeight = def.BarHeight;
-            e.Health.SetMax(def.MaxHealth);
+            e.Health.SetMax(def.MaxHealth * healthMult);
+            e._damageMult = damageMult;
+            if (e._model.GlowPart != null) e._glowBase = e._model.GlowPart.localScale.x;
+            if (def.IsBoss)
+            {
+                var ring = SceneUtil.MeshObject("Telegraph", EnemyLibrary.TelegraphRing(), go.transform, new Vector3(0f, 0.05f, 0f), 0f, 1f, LowPolyMaterials.Glow, false);
+                e._telegraph = ring.transform;
+                ring.SetActive(false);
+            }
             e.Health.Damaged += e.OnDamaged;
             e.Health.Died += e.OnDied;
 
@@ -73,7 +97,11 @@ namespace DungeonSkills.Enemies
 
         void Awake() => _cc = GetComponent<CharacterController>();
         void OnEnable() => All.Add(this);
-        void OnDisable() => All.Remove(this);
+        void OnDisable()
+        {
+            All.Remove(this);
+            if (ActiveBoss == this) ActiveBoss = null;
+        }
 
         void SetState(State s)
         {
@@ -97,6 +125,8 @@ namespace DungeonSkills.Enemies
                 if (k <= 0f) Destroy(gameObject);
                 return;
             }
+
+            if (Def.IsBoss) ActiveBoss = IsEngaged ? this : (ActiveBoss == this ? null : ActiveBoss);
 
             var player = PlayerController.Instance;
             Vector3 toPlayer = Vector3.zero;
@@ -126,15 +156,25 @@ namespace DungeonSkills.Enemies
                     if (_cooldown <= 0f && dist <= Def.AttackRange)
                     {
                         _attackDir = toPlayer.normalized;
+                        if (Def.IsBoss) _bossSlam = dist < Def.SlamRadius + 1.2f;
                         SetState(State.Windup);
                     }
                     break;
 
                 case State.Windup:
+                {
                     if (dist > 0.1f) _attackDir = Vector3.Slerp(_attackDir, toPlayer.normalized, dt * 6f);
                     Face(_attackDir, dt * 3f);
-                    if (_stateTime >= Def.WindupTime) BeginAttack(player);
+                    float windup = Def.IsBoss && !_bossSlam ? Def.WindupTime * 0.75f : Def.WindupTime;
+                    if (_telegraph != null && _bossSlam)
+                    {
+                        _telegraph.gameObject.SetActive(true);
+                        float k = Mathf.Clamp01(_stateTime / windup);
+                        _telegraph.localScale = Vector3.one * (Def.SlamRadius * Mathf.Lerp(0.3f, 1f, k) / transform.localScale.x);
+                    }
+                    if (_stateTime >= windup) BeginAttack(player);
                     break;
+                }
 
                 case State.Attack:
                     if (Def.Behavior == EnemyBehavior.MeleeLunge)
@@ -146,7 +186,7 @@ namespace DungeonSkills.Enemies
                             _attackLanded = true;
                             player.Health.TakeDamage(new DamageInfo
                             {
-                                Amount = Def.Damage, SourcePosition = transform.position, Knockback = 6f, Source = gameObject
+                                Amount = Def.Damage * _damageMult, SourcePosition = transform.position, Knockback = 6f, Source = gameObject
                             });
                         }
                         if (_stateTime >= Def.LungeTime) EndAttack();
@@ -155,7 +195,7 @@ namespace DungeonSkills.Enemies
                     break;
 
                 case State.Recover:
-                    if (_stateTime >= (Def.Behavior == EnemyBehavior.MeleeLunge ? 0.6f : 0.35f))
+                    if (_stateTime >= (Def.Behavior == EnemyBehavior.MeleeLunge ? 0.6f : Def.IsBoss ? 0.8f : 0.35f))
                         SetState(playerValid ? State.Chase : State.Return);
                     break;
 
@@ -228,17 +268,40 @@ namespace DungeonSkills.Enemies
         void BeginAttack(PlayerController player)
         {
             _attackLanded = false;
-            if (Def.Behavior == EnemyBehavior.RangedShooter)
+            if (_telegraph != null) _telegraph.gameObject.SetActive(false);
+
+            if (Def.IsBoss && _bossSlam)
             {
-                Vector3 origin = transform.position + Vector3.up * 0.8f + _attackDir * 0.7f;
+                // Ground slam: hits everything inside the telegraphed circle.
+                Shard.Burst(transform.position + Vector3.up * 0.3f, PaletteColor.StoneDark, 20, 8f, 1.3f);
+                Shard.Burst(transform.position + Vector3.up * 0.3f, PaletteColor.Hurt, 8, 6f);
+                if (CameraRig.IsoCameraRig.Instance != null) CameraRig.IsoCameraRig.Instance.Shake(0.6f);
+                if (player != null)
+                {
+                    Vector3 d = player.transform.position - transform.position;
+                    d.y = 0f;
+                    if (d.magnitude <= Def.SlamRadius + 0.3f)
+                        player.Health.TakeDamage(new DamageInfo { Amount = Def.Damage * _damageMult, SourcePosition = transform.position, Knockback = 12f, Source = gameObject });
+                }
+            }
+            else if (Def.Behavior == EnemyBehavior.RangedShooter || Def.IsBoss)
+            {
+                Vector3 origin = transform.position + Vector3.up * (Def.IsBoss ? 1.8f : 0.8f) + _attackDir * (Def.Radius + 0.3f);
                 Vector3 aim = _attackDir;
                 if (player != null)
                 {
                     aim = player.transform.position - transform.position;
                     aim.y = 0f;
                 }
-                Projectile.Spawn(EnemyLibrary.ShardProjectileMesh(), origin, aim, Def.ProjectileSpeed, Def.Damage, Team.Enemy, gameObject);
-                _knockback -= aim.normalized * 2.5f;
+                int count = Mathf.Max(1, Def.VolleyCount);
+                float damage = Def.Damage * _damageMult * (Def.IsBoss ? 0.55f : 1f);
+                for (int i = 0; i < count; i++)
+                {
+                    float angle = count == 1 ? 0f : Mathf.Lerp(-Def.VolleySpread * 0.5f, Def.VolleySpread * 0.5f, i / (float)(count - 1));
+                    Vector3 dir = Quaternion.Euler(0f, angle, 0f) * aim;
+                    Projectile.Spawn(EnemyLibrary.ProjectileMesh(Def.ProjectileId), origin, dir, Def.ProjectileSpeed, damage, Team.Enemy, gameObject);
+                }
+                if (!Def.IsBoss) _knockback -= aim.normalized * 2.5f;
             }
             SetState(State.Attack);
         }
@@ -281,16 +344,26 @@ namespace DungeonSkills.Enemies
                 body.localScale = new Vector3(sx, sy, sx);
                 body.localPosition = new Vector3(0f, y, 0f);
             }
+            else if (Def.ModelId == "bat")
+            {
+                float flap = Mathf.Sin(_anim * (_state == State.Attack ? 30f : 18f)) * 45f;
+                if (_model.WingL != null) _model.WingL.localRotation = Quaternion.Euler(0f, 0f, -flap);
+                if (_model.WingR != null) _model.WingR.localRotation = Quaternion.Euler(0f, 0f, flap);
+                float hover = Mathf.Sin(_anim * 4f) * 0.15f;
+                float dip = _state == State.Windup ? 0.25f * Mathf.Clamp01(_stateTime / Def.WindupTime) : _state == State.Attack ? -0.5f : 0f;
+                body.localPosition = new Vector3(0f, hover - dip, 0f);
+            }
             else
             {
-                float skitter = moving ? Mathf.Sin(_anim * 22f) * 0.03f : 0f;
-                body.localPosition = new Vector3(0f, Mathf.Abs(skitter), 0f);
-                body.localRotation = Quaternion.Euler(0f, 0f, skitter * 60f);
+                bool heavy = Def.ModelId == "golem" || Def.ModelId == "boss";
+                float step = moving ? Mathf.Sin(_anim * (heavy ? 6f : 22f)) * (heavy ? 0.06f : 0.03f) : 0f;
+                body.localPosition = new Vector3(0f, Mathf.Abs(step), 0f);
+                body.localRotation = Quaternion.Euler(heavy && _state == State.Windup ? -12f * Mathf.Clamp01(_stateTime / Def.WindupTime) : 0f, 0f, step * (heavy ? 25f : 60f));
                 if (_model.GlowPart != null)
                 {
                     float s = 1f;
-                    if (_state == State.Windup) s = 1f + Mathf.Clamp01(_stateTime / Def.WindupTime) * 0.6f + Mathf.Sin(_anim * 40f) * 0.08f;
-                    _model.GlowPart.localScale = Vector3.one * s;
+                    if (_state == State.Windup) s = 1f + Mathf.Clamp01(_stateTime / Def.WindupTime) * 0.5f + Mathf.Sin(_anim * 40f) * 0.06f;
+                    _model.GlowPart.localScale = Vector3.one * (s * _glowBase);
                 }
             }
         }
@@ -302,6 +375,11 @@ namespace DungeonSkills.Enemies
             away.y = 0f;
             if (away.sqrMagnitude > 0.0001f)
                 _knockback += away.normalized * info.Knockback * (1f - Def.KnockbackResist);
+            if (Def.IsBoss)
+            {
+                if (_state == State.Idle) SetState(State.Chase);
+                return;   // elites never stagger
+            }
             if (_state != State.Attack && _state != State.Dead && !Health.IsDead)
             {
                 if (_state == State.Windup) _cooldown = Mathf.Max(_cooldown, 0.6f);
@@ -313,8 +391,12 @@ namespace DungeonSkills.Enemies
         {
             SetState(State.Dead);
             _cc.enabled = false;
-            Shard.Burst(transform.position + Vector3.up * 0.5f, Def.BurstColor, 10, 5f);
-            LootPickup.Drop(Def.Loot, transform.position, LootRng);
+            if (_telegraph != null) _telegraph.gameObject.SetActive(false);
+            Shard.Burst(transform.position + Vector3.up * 0.5f, Def.BurstColor, Def.IsBoss ? 30 : 10, Def.IsBoss ? 9f : 5f, Def.IsBoss ? 1.6f : 1f);
+            LootPickup.Drop(Def.Loot, transform.position, LootRng, 0f, LootModifiers.Current.EnemyExtras, 1f);
+            SkillRewards.Grant(SkillType.Combat, Def.Xp);
+            if (Def.IsBoss && Hud.Instance != null)
+                Hud.Instance.Toast($"{Def.DisplayName} defeated!", 3f);
             Killed?.Invoke(this);
         }
     }
