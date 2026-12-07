@@ -5,43 +5,6 @@ using UnityEngine.Rendering;
 
 namespace DungeonSkills.World
 {
-    /// <summary>Lighting, ambient colour and fog shared by every area.</summary>
-    public static class WorldEnvironment
-    {
-        public static Light Setup()
-        {
-            var sunGo = new GameObject("Sun");
-            sunGo.transform.rotation = Quaternion.Euler(52f, -35f, 0f);
-            var sun = sunGo.AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.95f, 0.86f);
-            sun.intensity = 1.25f;
-            sun.shadows = Application.isMobilePlatform ? LightShadows.Hard : LightShadows.Soft;
-            sun.shadowStrength = 0.55f;
-            RenderSettings.sun = sun;
-
-            Color sky = new Color(0.62f, 0.74f, 0.92f);
-            Color equator = new Color(0.55f, 0.58f, 0.6f);
-            Color ground = new Color(0.36f, 0.33f, 0.3f);
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = sky;
-            RenderSettings.ambientEquatorColor = equator;
-            RenderSettings.ambientGroundColor = ground;
-            var sh = new SphericalHarmonicsL2();
-            sh.AddAmbientLight(equator * 0.85f);
-            sh.AddDirectionalLight(Vector3.up, sky * 0.35f, 1f);
-            sh.AddDirectionalLight(Vector3.down, ground * 0.2f, 1f);
-            RenderSettings.ambientProbe = sh;
-
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = Palette.Get(PaletteColor.WaterDeep);
-            RenderSettings.fogStartDistance = 45f;
-            RenderSettings.fogEndDistance = 110f;
-            return sun;
-        }
-    }
-
     /// <summary>
     /// Builds the hub: a small island town square with the dungeon portal, stash, merchant
     /// and forge. Built entirely from reusable low-poly props.
@@ -77,8 +40,8 @@ namespace DungeonSkills.World
             glowLight.color = Palette.Get(PaletteColor.Portal);
             glowLight.range = 7f;
             glowLight.intensity = 2.2f;
-            AddInteractable(pane, "Dungeon Portal", "Enter",
-                "The Crystal Mines open in the next update.\nGear up, adventurer!", 3.2f, new Vector3(0f, 0f, 1.2f));
+            var portalUse = AddInteractable(pane, "Crystal Mines", "Enter", null, 3.2f, new Vector3(0f, 0f, 1.2f));
+            portalUse.OnInteract = () => { if (Core.GameRoot.Instance != null) Core.GameRoot.Instance.EnterDungeon(Dungeon.DungeonLibrary.CrystalMines); };
 
             var stash = SceneUtil.MeshObject("Stash", PropFactory.Chest(), statics, new Vector3(-6.5f, 0f, 2.5f), 120f, 1.15f);
             AddCollider(stash, new Vector3(0f, 0.45f, 0f), new Vector3(1.2f, 0.9f, 0.8f));

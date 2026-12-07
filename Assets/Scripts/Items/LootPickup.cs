@@ -17,6 +17,7 @@ namespace DungeonSkills.Items
         const float CollectRange = 0.7f;
         const float Lifetime = 180f;
 
+        public static readonly List<LootPickup> All = new List<LootPickup>();
         static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>();
         static float _lastFullWarning = -10f;
 
@@ -64,6 +65,9 @@ namespace DungeonSkills.Items
             p._groundY = position.y + 0.25f;
             return p;
         }
+
+        void OnEnable() => All.Add(this);
+        void OnDisable() => All.Remove(this);
 
         void Update()
         {

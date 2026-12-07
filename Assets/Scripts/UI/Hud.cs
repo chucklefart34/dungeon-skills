@@ -45,7 +45,11 @@ namespace DungeonSkills.UI
         readonly Stack<Text> _numberPool = new Stack<Text>();
         readonly List<EnemyBar> _bars = new List<EnemyBar>();
 
-        Text _coinText, _bagText;
+        Text _coinText, _bagText, _areaLabel;
+        Image _fader;
+        RectTransform _safe;
+        float _fadeAlpha, _fadeTarget;
+        System.Action _onFadedOut;
         RectTransform _feedRoot;
 
         class FeedLine
@@ -103,6 +107,10 @@ namespace DungeonSkills.UI
 
             var safe = UiFactory.Stretch("SafeArea", canvas);
             safe.gameObject.AddComponent<SafeArea>();
+            _safe = safe;
+
+            var area = UiFactory.MakeRect("AreaLabel", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(1000f, 44f));
+            _areaLabel = UiFactory.Label(area, "AreaText", "", 28, TextAnchor.UpperCenter, new Color(0.85f, 0.9f, 1f));
 
             var title = UiFactory.MakeRect("Title", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -24f), new Vector2(900f, 50f));
             UiFactory.Label(title, "TitleText", $"DUNGEON SKILLS  <size=22>v{Application.version}</size>", 32, TextAnchor.UpperLeft, Color.white).supportRichText = true;
@@ -168,6 +176,37 @@ namespace DungeonSkills.UI
 
             // Menus go last so they draw on top of everything.
             InventoryPanel.Create(canvas);
+
+            var fader = UiFactory.Stretch("Fader", canvas);
+            _fader = UiFactory.MakeImage(fader, "Fader", new Color(0f, 0f, 0f, 0f));
+            _fader.raycastTarget = false;
+        }
+
+        public void SetAreaLabel(string text) => _areaLabel.text = text;
+
+        public RectTransform SafeRoot => _safe;
+
+        /// <summary>Fades to black, runs <paramref name="atBlack"/>, then fades back in.</summary>
+        public void FadeThrough(System.Action atBlack)
+        {
+            _onFadedOut = atBlack;
+            _fadeTarget = 1f;
+            _fader.raycastTarget = true;
+        }
+
+        void UpdateFade()
+        {
+            float dt = Time.unscaledDeltaTime;
+            _fadeAlpha = Mathf.MoveTowards(_fadeAlpha, _fadeTarget, dt * 3f);
+            _fader.color = new Color(0f, 0f, 0f, _fadeAlpha);
+            if (_fadeTarget >= 1f && _fadeAlpha >= 1f)
+            {
+                var action = _onFadedOut;
+                _onFadedOut = null;
+                _fadeTarget = 0f;
+                action?.Invoke();
+            }
+            if (_fadeTarget <= 0f && _fadeAlpha <= 0f) _fader.raycastTarget = false;
         }
 
         /// <summary>Short "+2 Slime Gel" lines that fade out.</summary>
@@ -236,6 +275,7 @@ namespace DungeonSkills.UI
                 _bagText.color = profile.RunBag.UsedSlots >= profile.RunBag.Size ? new Color(1f, 0.5f, 0.45f) : Color.white;
             }
             UpdateFeed();
+            UpdateFade();
 
             if (_toastTime > 0f)
             {

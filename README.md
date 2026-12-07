@@ -14,6 +14,7 @@ Assets/Scripts/
   World/       Lighting/environment, hub + training grounds builders, boundaries
   Combat/      Health/damage, projectiles, hit flash, hit-stop, shard bursts
   Enemies/     EnemyDefinition data, shared AI, models, spawner, training dummy
+  Dungeon/     Dungeon definitions, seeded layout generator, modular room builder, run tracking
   Items/       Item definitions, inventories (Run Bag / Pouch / Stash), loot tables, pickups, icons
   Player/      Movement, procedural avatar, interaction
   CameraRig/   Isometric follow camera
@@ -37,8 +38,8 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 | 2 | Player movement, isometric camera, touch + keyboard input | Done |
 | 3 | Hub greybox (portal, stash, merchant, forge) | Done (props work, interactions show placeholder messages) |
 | 4 | Combat: attack, dodge, health, 2 enemy types | Done |
-| 5 | Inventory: Run Bag + Stash | Done (in testing) |
-| 6 | First dungeon: modular room kit + seeded layout | Not started |
+| 5 | Inventory: Run Bag + Stash | Done |
+| 6 | First dungeon: modular room kit + seeded layout | Done (in testing) |
 | 7 | Mining nodes, chests, loot drops with rarity | Not started |
 | 8 | Entry cost, extraction point, death rule | Not started |
 | 9 | Sell loot, buy upgrade (close the loop) | Not started |
@@ -67,6 +68,13 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 - Loot flies to you automatically when you walk near it. Rare and better items have a coloured light beam.
 - Items so far: Slime Gel, Slime Core (uncommon), Crystal Shard, Prismatic Shard (rare). They'll be crafting materials in Phase 2.
 
+### Dungeons
+- **Crystal Mines:** enter through the hub portal. Each run generates 7–9 rooms from a random seed, including branches, a couple of loops, and the deepest room as the Crystal Heart.
+- **Room kit:** every room has the same 14 m footprint on an 18 m grid, joined by short corridors. Combat rooms, crystal rooms and the end room have different props and enemy counts. Enemy count scales with depth.
+- **Camera-friendly walls:** north and east walls are full height, while south and west walls are cut to knee height, so walls never hide the player.
+- **Minimap** (top right) shows explored rooms and the doors leading to unexplored ones.
+- **Leaving:** use the exit portal in the start room. If you're knocked out, you're carried back to the hub. You keep your loot either way for now. Entry costs, extraction and the death penalty come in milestone 8.
+
 ### Design decisions
 - **Death rule:** lose the Run Bag, keep equipped gear, plus a 1–2 slot secure pouch that is never lost.
 - **Camera:** fixed 45° yaw, 42° pitch, 30° FOV perspective, scroll zoom on PC.
@@ -75,5 +83,4 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 ### Known issues / TODO
 - Nothing is saved yet. Coins and stash reset when you quit (save/load is milestone 10).
 - Pinch-to-zoom on mobile is not implemented yet.
-- Walls that fade when they block the camera are needed for dungeons (milestone 6).
 - Script `.meta` files aren't committed yet. Unity generates them on first open, so commit them after that.

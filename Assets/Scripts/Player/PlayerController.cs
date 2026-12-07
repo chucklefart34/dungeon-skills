@@ -42,6 +42,12 @@ namespace DungeonSkills.Player
         public Vector3 RespawnPoint { get; set; }
         public Vector2 LastMoveInput { get; private set; }
 
+        /// <summary>
+        /// Called when the player gets back up after being knocked out. If set, it decides
+        /// where the player goes (e.g. leaving a dungeon); otherwise they return to <see cref="RespawnPoint"/>.
+        /// </summary>
+        public System.Action OnRespawn;
+
         CharacterController _controller;
         FlashController _flash;
         Vector3 _planarVelocity, _impulse, _dodgeDir;
@@ -182,7 +188,8 @@ namespace DungeonSkills.Player
             Avatar.SetDowned(false);
             Health.Revive();
             _hurtTime = 1.5f;
-            Teleport(RespawnPoint);
+            if (OnRespawn != null) OnRespawn();
+            else Teleport(RespawnPoint);
         }
 
         public void Teleport(Vector3 position)
