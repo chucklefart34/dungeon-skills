@@ -59,7 +59,7 @@ namespace DungeonSkills.Input
                 if (UnityEngine.Input.GetKey(KeyCode.W) || UnityEngine.Input.GetKey(KeyCode.UpArrow)) v.y += 1f;
                 if (UnityEngine.Input.GetKey(KeyCode.S) || UnityEngine.Input.GetKey(KeyCode.DownArrow)) v.y -= 1f;
                 if (UnityEngine.Input.GetKey(KeyCode.D) || UnityEngine.Input.GetKey(KeyCode.RightArrow)) v.x += 1f;
-                if (UnityEngine.Input.GetKey(KeyCode.A) || UnityEngine.Input.GetKey(KeyCode.KeftArrow)) v.x -= 1f;
+                if (UnityEngine.Input.GetKey(KeyCode.A) || UnityEngine.Input.GetKey(KeyCode.LeftArrow)) v.x -= 1f;
 #endif
                 v += VirtualStick;
                 if (UIBlocking) return Vector2.zero;
@@ -115,7 +115,7 @@ namespace DungeonSkills.Input
             var g = Gamepad.current;
             if (g != null && (g.buttonEast.wasPressedThisFrame || g.leftShoulder.wasPressedThisFrame)) pressed = true;
 #elif ENABLE_LEGACY_INPUT_MANAGER
-            if (UnityEngine.Input.GetKeyDown(KeyCode.Space) || UnityEngine.Input.GetKeyDown(KeyCode.KeftShift)) pressed = true;
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Space) || UnityEngine.Input.GetKeyDown(KeyCode.LeftShift)) pressed = true;
 #endif
             if (UIBlocking) return false;
             return pressed;
