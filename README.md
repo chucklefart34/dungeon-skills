@@ -30,8 +30,8 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 ### Phase 1: Playable foundation
 | # | Milestone | Status |
 |---|-----------|--------|
-| 1 | Project setup, CI builds (Windows + iOS) | Done (awaiting first green build) |
-| 2 | Player movement, isometric camera, touch + keyboard input | Done (awaiting first green build) |
+| 1 | Project setup, CI builds (Windows + iOS) | Done |
+| 2 | Player movement, isometric camera, touch + keyboard input | Done |
 | 3 | Hub greybox (portal, stash, merchant, forge) | Done (props work, interactions show placeholder messages) |
 | 4 | Combat: attack, dodge, health, 2 enemy types | Not started |
 | 5 | Inventory: Run Bag + Stash | Not started |
