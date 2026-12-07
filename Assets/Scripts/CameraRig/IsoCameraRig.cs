@@ -1,0 +1,79 @@
+using DungeonSkills.Input;
+using DungeonSkills.Visual;
+using UnityEngine;
+
+namespace DungeonSkills.CameraRig
+{
+    /// <summary>
+    /// Fixed-angle isometric-style follow camera. A narrow field of view gives the flat
+    /// "isometric" look while keeping real perspective depth. Movement input is made
+    /// relative to <see cref="Yaw"/> so "up" on the stick is always "up" on screen.
+    /// </summary>
+    public class IsoCameraRig : MonoBehaviour
+    {
+        public static IsoCameraRig Instance { get; private set; }
+
+        public Transform Target;
+        public float Yaw = 45f;
+        public float Pitch = 42f;
+        public float FieldOfView = 30f;
+        public float MinDistance = 16f;
+        public float MaxDistance = 36f;
+        public float FollowSmoothTime = 0.12f;
+
+        float _distance = 25f;
+        float _targetDistance = 25f;
+        Vector3 _focus;
+        Vector3 _velocity;
+        Camera _camera;
+
+        public Camera Camera => _camera;
+
+        public static IsoCameraRig Create(Transform target)
+        {
+            var go = new GameObject("Main Camera");
+            go.tag = "MainCamera";
+            var cam = go.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Palette.Get(PaletteColor.WaterDeep);
+            cam.nearClipPlane = 1f;
+            cam.farClipPlane = 160f;
+            go.AddComponent<AudioListener>();
+            var rig = go.AddComponent<IsoCameraRig>();
+            rig._camera = cam;
+            rig.Target = target;
+            cam.fieldOfView = rig.FieldOfView;
+            rig.SnapToTarget();
+            return rig;
+        }
+
+        void Awake() => Instance = this;
+        void OnDestroy() { if (Instance == this) Instance = null; }
+
+        public void SnapToTarget()
+        {
+            if (Target == null) return;
+            _focus = Target.position + Vector3.up * 0.8f;
+            _velocity = Vector3.zero;
+            Apply();
+        }
+
+        void LateUpdate()
+        {
+            float step = GameInput.ZoomStep;
+            if (step != 0f) _targetDistance = Mathf.Clamp(_targetDistance - step * 2.5f, MinDistance, MaxDistance);
+            _distance = Mathf.Lerp(_distance, _targetDistance, 1f - Mathf.Exp(-10f * Time.deltaTime));
+
+            if (Target != null)
+                _focus = Vector3.SmoothDamp(_focus, Target.position + Vector3.up * 0.8f, ref _velocity, FollowSmoothTime);
+            Apply();
+        }
+
+        void Apply()
+        {
+            var rot = Quaternion.Euler(Pitch, Yaw, 0f);
+            transform.SetPositionAndRotation(_focus - rot * Vector3.forward * _distance, rot);
+            if (_camera != null) _camera.fieldOfView = FieldOfView;
+        }
+    }
+}

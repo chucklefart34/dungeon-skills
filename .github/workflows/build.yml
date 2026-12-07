@@ -1,0 +1,101 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build iOS + Windows
+    runs-on: macos-latest
+    timeout-minutes: 150
+    env:
+      BUILD_NUMBER: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-macos-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ github.sha }}
+          restore-keys: |
+            Library-macos-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}-
+            Library-macos-
+
+      - name: Install Unity
+        uses: buildalon/unity-setup@v2
+        with:
+          version-file: ProjectSettings/ProjectVersion.txt
+          build-targets: iOS, StandaloneWindows64
+
+      - name: Activate Unity license
+        uses: buildalon/activate-unity-license@v3
+        with:
+          license: personal
+          username: ${{ secrets.UNITY_EMAIL }}
+          password: ${{ secrets.UNITY_PASSWORD }}
+          return-license: always
+
+      - name: Build Windows
+        uses: buildalon/unity-action@v3
+        with:
+          build-target: StandaloneWindows64
+          log-name: windows-build
+          args: -quit -batchmode -nographics -executeMethod DungeonSkills.EditorTools.BuildScript.BuildWindows
+
+      - name: Build iOS (Xcode project)
+        uses: buildalon/unity-action@v3
+        with:
+          build-target: iOS
+          log-name: ios-build
+          args: -quit -batchmode -nographics -executeMethod DungeonSkills.EditorTools.BuildScript.BuildIOS
+
+      - name: Compile unsigned IPA
+        run: |
+          set -eo pipefail
+          cd Builds/iOS
+          xcodebuild -project Unity-iPhone.xcodeproj -target Unity-iPhone -configuration Release -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            build | tail -n 60
+          APP=$(find . -type d -name "*.app" -path "*Release-iphoneos*" | head -n 1)
+          echo "App bundle: $APP"
+          test -n "$APP"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload" "$GITHUB_WORKSPACE/out"
+          cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/out/DungeonSkills-iOS.ipa" Payload)
+
+      - name: Zip Windows build
+        run: |
+          mkdir -p out
+          cd Builds/Windows
+          zip -qry ../../out/DungeonSkills-Windows.zip . -x "*DoNotShip*"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          MSG=$(git log -1 --pretty=%s)
+          gh release create "build-${BUILD_NUMBER}" out/* \
+            --title "Build ${BUILD_NUMBER}" \
+            --notes "Commit ${GITHUB_SHA::7}: ${MSG}" \
+            --latest
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-logs
+          path: |
+            **/*.log
+            !Library/**
+          if-no-files-found: ignore
+          retention-days: 7
