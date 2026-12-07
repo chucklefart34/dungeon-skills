@@ -136,6 +136,18 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 Slime, Cave Bat (fast swooper), Glowcap (3-spore volley), Crystal Beetle (sniper) and Stone Golem (slow and tanky, from depth 2).
 - **Elite: Gemheart Golem.** It can guard the Crystal Heart (10% / 20% / 35% chance by difficulty). It never staggers, alternates a telegraphed red ground slam with a 5-shard volley, and has a boss health bar. It always drops a Gemheart, and has a 15% base chance to drop **Heartsplitter** (legendary: 52 damage, +20% crit, and the third combo hit releases a crystal shockwave).
 
+### Heat (risk vs reward)
+An extra dial on the run setup screen, on top of difficulty. Each Heat level adds one **random curse** and boosts rewards: loot ×(1 + 0.12/level), rare chance ×(1 + 0.15/level), coins ×(1 + 0.15/level), XP ×(1 + 0.1/level). It also adds 8 coins per level to the entry cost. Max Heat is 3 plus your Dungeoneering level (cap 10). You see the curses before you enter, and can reroll them for 10 coins per Heat level. Raising Heat keeps the curses you already have and adds one.
+- **Curses:** Swarming (+1 enemy per room), Brutal (+20% enemy damage), Thick-skinned (+25% enemy health), Fragile (-15% max health), Weakened (-10% damage), Frenzied (enemies 25% faster), Sluggish (-12% move speed), Clumsy (+60% dodge cooldown), Withering (no regen), Elite Surge (+30% elite chance), Volatile (enemies explode after dying), Darkness (thick fog) and Bloodthirst (enemies heal when they hit you). The first five can stack up to 3 times.
+- **Heat drops:** Heat 1+ adds Cinder Shards plus Cinder armour, Ember Fang and Ember Heart. Heat 5+ adds Infernal Embers and Cinderblade. Heat 8+ adds Hellstone, Hellfire Edge and Hellfire Sigil. Infernal gear is crafted from these.
+- Your best extracted Heat is saved.
+
+### Item list (105 items)
+- **Weapons (28):** crafted and dropped, including daggers, greatswords, rapiers, axes, spears, gauntlets and scythes. New weapon abilities: **Lifesteal** (heal 6% of melee damage), **Burn** (fire damage over time) and **Execute** (+75% damage to enemies under 30% health), alongside Heartsplitter's Shockwave.
+- **Armour sets (11):** Slime, Miner's, Golem, Crystal, Bat Leather, Glowcap, Carapace, Gilded, Cinder, Voidwalker and Infernal. Each has a full-set bonus.
+- **Charms (20)**, **pickaxes (7)** and **materials (17)**, including Beetle Carapace and the Heat materials.
+- Every enemy has extra gear drops. Chests and Hard/Nightmare runs have new loot too (Voidwalker armour, Abyssal Reaper, Abyssal Eye).
+
 ### Stats screen (C)
 Every stat with an icon and where it comes from: base, gear, prefixes, set, skills and animal. It also shows average hit, crit hit, estimated DPS, damage reduction, effective health, swing and mining times, loot range, rare and coin multipliers, every skill's perks, the animal's multipliers, worn gear with stars, and the current run's modifiers.
 

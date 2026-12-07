@@ -122,8 +122,17 @@ namespace DungeonSkills.Player
             Items.LootModifiers.PlayerMagicFind = gear.MagicFind;
             profile.FavoredSkill = animal.FavoredSkill;
 
+            // Heat curses (only inside a dungeon run).
+            var heat = Dungeon.HeatState.Current;
+            if (heat != null)
+            {
+                Stats.Damage *= heat.PlayerDamageMult;
+                Stats.MoveSpeed *= heat.PlayerSpeedMult;
+            }
+            Stats.OutOfCombatRegen = heat != null && heat.NoRegen ? 0f : 8f;
+
             float fraction = Health.Max > 0f ? Health.Current / Health.Max : 1f;
-            Stats.MaxHealth = Mathf.Round((BaseHealth + gear.Health) * animal.MaxHealth);
+            Stats.MaxHealth = Mathf.Round((BaseHealth + gear.Health) * animal.MaxHealth * (heat != null ? heat.PlayerHealthMult : 1f));
             Health.SetMax(Stats.MaxHealth, true);
             if (!IsDead) Health.SetFraction(fraction);
             if (Mining != null)
@@ -245,7 +254,7 @@ namespace DungeonSkills.Player
         {
             _dodgeDir = wishDir.sqrMagnitude > 0.01f ? wishDir.normalized : transform.forward;
             _dodgeTime = DodgeDuration;
-            _dodgeCooldown = DodgeCooldown * Animal.DodgeCooldown;
+            _dodgeCooldown = DodgeCooldown * Animal.DodgeCooldown * (Dungeon.HeatState.Current != null ? Dungeon.HeatState.Current.DodgeCooldownMult : 1f);
             transform.rotation = Quaternion.LookRotation(_dodgeDir);
             Avatar.PlayDodge(DodgeDuration);
             Core.Sfx.Play(Core.SfxId.Dodge);

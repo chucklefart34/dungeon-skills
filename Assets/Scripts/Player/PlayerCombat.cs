@@ -190,6 +190,8 @@ namespace DungeonSkills.Player
 
                 bool crit = Random.value < stats.CritChance;
                 float dmg = stats.Damage * multiplier * (crit ? stats.CritMultiplier : 1f) * Random.Range(0.9f, 1.1f);
+                // Execute: +75% damage to enemies under 30% health.
+                if (stats.Special == Items.WeaponSpecial.Execute && h.Fraction < 0.3f) dmg *= 1.75f;
                 bool landed = h.TakeDamage(new DamageInfo
                 {
                     Amount = Mathf.Round(dmg),
@@ -202,6 +204,7 @@ namespace DungeonSkills.Player
                 {
                     anyHit = true;
                     anyCrit |= crit;
+                    ApplyOnHitSpecial(h, dmg);
                 }
             }
 
@@ -226,6 +229,21 @@ namespace DungeonSkills.Player
                 HitStop.Do(anyCrit || _currentIndex == 2 ? 0.08f : 0.045f);
                 Core.Sfx.Play(anyCrit ? Core.SfxId.Crit : Core.SfxId.Hit, 0.9f, _currentIndex == 2 ? 0.85f : 1f);
                 if (IsoCameraRig.Instance != null) IsoCameraRig.Instance.Shake(_currentIndex == 2 ? 0.35f : 0.18f);
+            }
+        }
+
+        /// <summary>Weapon on-hit effects (Lifesteal, Burn).</summary>
+        void ApplyOnHitSpecial(Health target, float dealt)
+        {
+            var stats = _player.Stats;
+            switch (stats.Special)
+            {
+                case Items.WeaponSpecial.Lifesteal:
+                    _player.Health.Heal(dealt * 0.06f);
+                    break;
+                case Items.WeaponSpecial.Burn:
+                    if (target != null && !target.IsDead) Burning.Apply(target, stats.Damage * 0.12f, 3);
+                    break;
             }
         }
 

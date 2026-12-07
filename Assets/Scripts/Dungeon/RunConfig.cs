@@ -13,6 +13,8 @@ namespace DungeonSkills.Dungeon
     {
         public RunFocus Focus = RunFocus.Balanced;
         public Difficulty Difficulty = Difficulty.Normal;
+        /// <summary>Heat level and its rolled curses (null = Heat 0).</summary>
+        public HeatState Heat;
 
         public FocusInfo FocusData => FocusInfo.Get(Focus);
         public DifficultyInfo DifficultyData => DifficultyInfo.Get(Difficulty);
@@ -61,15 +63,18 @@ namespace DungeonSkills.Dungeon
                 Difficulty = Difficulty.Hard, Name = "Hard", EntryCost = 40, RequiredDungeoneering = SkillInfo.HardLevel,
                 HealthMult = 1.6f, DamageMult = 1.4f, ExtraEnemies = 1, LootChanceMult = 1.3f, CoinMult = 1.8f, XpMult = 1.6f, BossChance = 0.2f,
                 EnemyExtras = new LootTable().Item("void_essence", 0.02f).Item("voidreaver", 0.002f).Item("void_talisman", 0.002f),
-                ChestExtras = new LootTable().Item("void_essence", 0.15f).Item("voidreaver", 0.02f).Item("void_talisman", 0.02f),
+                ChestExtras = new LootTable().Item("void_essence", 0.15f).Item("voidreaver", 0.02f).Item("void_talisman", 0.02f)
+                    .Item("void_helmet", 0.015f).Item("void_boots", 0.015f),
                 Rewards = "Tougher enemies. +30% drops, x1.8 coins, x1.6 XP. Void Essence. 20% elite chance."
             },
             new DifficultyInfo
             {
                 Difficulty = Difficulty.Nightmare, Name = "Nightmare", EntryCost = 90, RequiredDungeoneering = SkillInfo.NightmareLevel,
                 HealthMult = 2.4f, DamageMult = 1.9f, ExtraEnemies = 2, LootChanceMult = 1.7f, CoinMult = 3f, XpMult = 2.4f, BossChance = 0.35f,
-                EnemyExtras = new LootTable().Item("void_essence", 0.04f).Item("abyssal_core", 0.006f).Item("voidreaver", 0.004f).Item("void_talisman", 0.004f),
-                ChestExtras = new LootTable().Item("void_essence", 0.3f).Item("abyssal_core", 0.05f).Item("voidreaver", 0.04f).Item("void_talisman", 0.04f),
+                EnemyExtras = new LootTable().Item("void_essence", 0.04f).Item("abyssal_core", 0.006f).Item("voidreaver", 0.004f).Item("void_talisman", 0.004f)
+                    .Item("abyssal_reaper", 0.001f).Item("abyssal_eye", 0.001f).Item("void_helmet", 0.002f).Item("void_chest", 0.0015f).Item("void_boots", 0.002f),
+                ChestExtras = new LootTable().Item("void_essence", 0.3f).Item("abyssal_core", 0.05f).Item("voidreaver", 0.04f).Item("void_talisman", 0.04f)
+                    .Item("abyssal_reaper", 0.01f).Item("abyssal_eye", 0.01f).Item("void_chest", 0.02f),
                 Rewards = "Brutal enemies. +70% drops, x3 coins, x2.4 XP. Abyssal Cores. 35% elite chance."
             },
         };

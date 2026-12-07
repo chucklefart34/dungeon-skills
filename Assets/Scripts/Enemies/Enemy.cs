@@ -30,6 +30,8 @@ namespace DungeonSkills.Enemies
         public EnemyDefinition Def { get; private set; }
         /// <summary>Training Grounds enemies give XP but never drop loot.</summary>
         public bool NoLoot;
+        /// <summary>Global enemy speed multiplier (Heat curse: Frenzied).</summary>
+        public static float SpeedMult = 1f;
         float _spawnAge;
         public Health Health { get; private set; }
         public Vector3 Home { get; set; }
@@ -232,7 +234,7 @@ namespace DungeonSkills.Enemies
                     break;
             }
 
-            _velocity = Vector3.MoveTowards(_velocity, desired, (_state == State.Attack ? 80f : 20f) * dt);
+            _velocity = Vector3.MoveTowards(_velocity, desired * SpeedMult, (_state == State.Attack ? 80f : 20f) * dt);
             if (_state != State.Windup && _velocity.sqrMagnitude > 0.05f) Face(_velocity, dt * 8f);
 
             if (_cc.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
@@ -322,7 +324,7 @@ namespace DungeonSkills.Enemies
 
         void EndAttack()
         {
-            _cooldown = Def.AttackCooldown * Random.Range(0.85f, 1.2f);
+            _cooldown = Def.AttackCooldown * Random.Range(0.85f, 1.2f) / SpeedMult;
             SetState(State.Recover);
         }
 
@@ -389,6 +391,7 @@ namespace DungeonSkills.Enemies
             away.y = 0f;
             if (away.sqrMagnitude > 0.0001f)
                 _knockback += away.normalized * info.Knockback * (1f - Def.KnockbackResist);
+            if (info.Knockback <= 0f) return;   // damage over time doesn't stagger
             if (Def.IsBoss)
             {
                 if (_state == State.Idle) SetState(State.Chase);
@@ -408,6 +411,9 @@ namespace DungeonSkills.Enemies
             if (_telegraph != null) _telegraph.gameObject.SetActive(false);
             Shard.Burst(transform.position + Vector3.up * 0.5f, Def.BurstColor, Def.IsBoss ? 30 : 10, Def.IsBoss ? 9f : 5f, Def.IsBoss ? 1.6f : 1f);
             Core.Sfx.Play(Core.SfxId.EnemyDie, Def.IsBoss ? 1f : 0.7f, Def.IsBoss ? 0.6f : 1f);
+            var heat = Dungeon.HeatState.Current;
+            if (heat != null && heat.Volatile && !Def.IsBoss)
+                DelayedBlast.Spawn(transform.position, 2.4f, Def.Damage * _damageMult * 1.2f, 0.8f);
             if (!NoLoot) LootPickup.Drop(Def.Loot, transform.position, LootRng, 0f, LootModifiers.Current.EnemyExtras, 1f);
             SkillRewards.Grant(SkillType.Combat, Def.Xp);
             if (Def.IsBoss && Hud.Instance != null)

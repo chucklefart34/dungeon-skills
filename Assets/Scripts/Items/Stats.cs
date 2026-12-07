@@ -125,6 +125,13 @@ namespace DungeonSkills.Items
             new ArmorSet { Id = "miner", Name = "Miner's Outfit", BonusText = "Deep Delver: +25 Mining Fortune, +20% Mining Speed", Bonus = new StatBlock { MiningFortune = 25, MiningSpeed = 20 } },
             new ArmorSet { Id = "golem", Name = "Golem Armour", BonusText = "Stoneskin: +45 Defense", Bonus = new StatBlock { Defense = 45 } },
             new ArmorSet { Id = "crystal", Name = "Crystal Armour", BonusText = "Prismatic: +6% Crit Chance, +30% Crit Damage", Bonus = new StatBlock { CritChance = 6, CritDamage = 30 } },
+            new ArmorSet { Id = "bat", Name = "Bat Leather", BonusText = "Nimble: +15 Speed, +5% Crit Chance", Bonus = new StatBlock { Speed = 15, CritChance = 5 } },
+            new ArmorSet { Id = "spore", Name = "Glowcap Garb", BonusText = "Fungal Luck: +8 Magic Find, +25 Health", Bonus = new StatBlock { MagicFind = 8, Health = 25 } },
+            new ArmorSet { Id = "beetle", Name = "Carapace Armour", BonusText = "Hardened Shell: +30 Defense, +15 Strength", Bonus = new StatBlock { Defense = 30, Strength = 15 } },
+            new ArmorSet { Id = "gilded", Name = "Gilded Regalia", BonusText = "Midas: +12 Magic Find, +15% Crit Damage", Bonus = new StatBlock { MagicFind = 12, CritDamage = 15 } },
+            new ArmorSet { Id = "ember", Name = "Cinder Armour", BonusText = "Smoldering: +25 Strength, +20% Crit Damage", Bonus = new StatBlock { Strength = 25, CritDamage = 20 } },
+            new ArmorSet { Id = "void", Name = "Voidwalker Armour", BonusText = "Void Step: +20 Strength, +40% Crit Damage, +10 Speed", Bonus = new StatBlock { Strength = 20, CritDamage = 40, Speed = 10 } },
+            new ArmorSet { Id = "infernal", Name = "Infernal Plate", BonusText = "Hellborn: +50 Strength, +60 Health, +10% Crit Chance", Bonus = new StatBlock { Strength = 50, Health = 60, CritChance = 10 } },
         };
 
         public static ArmorSet Get(string id)

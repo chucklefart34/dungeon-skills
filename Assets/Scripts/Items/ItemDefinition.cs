@@ -10,7 +10,7 @@ namespace DungeonSkills.Items
     /// <summary>Which procedural icon / pickup model to use until real art exists.</summary>
     public enum IconShape { Blob, Gem, Orb, Coin, Chunk, Ingot, Wing, Spore, Blade, Helmet, Chestplate, Boot, Ring, Charm, Pickaxe }
 
-    public enum WeaponSpecial { None, Shockwave }
+    public enum WeaponSpecial { None, Shockwave, Lifesteal, Burn, Execute }
 
     /// <summary>
     /// Static data for one kind of item. Every item should have a clear purpose

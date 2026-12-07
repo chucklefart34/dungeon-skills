@@ -20,6 +20,8 @@ namespace DungeonSkills.Mining
             .Item("crystal_shard", 0.4f, 1, 3).Item("prismatic_shard", 0.1f).Item("gold_nugget", 0.15f)
             .Item("lucky_clover", 0.06f).Item("miners_lamp", 0.05f).Item("miner_chest", 0.05f).Item("miner_helmet", 0.04f).Item("miner_boots", 0.04f)
             .Item("slime_saber", 0.05f).Item("bat_fang", 0.04f).Item("slime_charm", 0.05f).Item("bat_charm", 0.03f)
+            .Item("copper_dagger", 0.04f).Item("copper_band", 0.05f).Item("spore_pouch", 0.04f).Item("geode_charm", 0.03f)
+            .Item("bat_helmet", 0.03f).Item("spore_boots", 0.03f).Item("gloop_hammer", 0.02f)
             .Coins(10, 25);
 
         public static readonly LootTable OrnateLoot = new LootTable()
@@ -27,6 +29,9 @@ namespace DungeonSkills.Mining
             .Item("slime_core", 0.5f, 1, 2).Item("crystal_shard", 0.6f, 2, 4)
             .Item("crystal_edge", 0.12f).Item("golem_maul", 0.1f).Item("crystal_lens", 0.12f).Item("golem_ring", 0.12f).Item("gold_ring", 0.1f)
             .Item("golem_helmet", 0.08f).Item("golem_boots", 0.08f).Item("crystal_helmet", 0.05f).Item("crystal_boots", 0.05f)
+            .Item("crystal_rapier", 0.06f).Item("gilded_cutlass", 0.06f).Item("vampiric_fang", 0.04f).Item("crystal_pickaxe", 0.04f)
+            .Item("gilded_helmet", 0.05f).Item("gilded_chest", 0.03f).Item("gilded_boots", 0.05f).Item("beetle_chest", 0.04f)
+            .Item("prismatic_prism", 0.05f).Item("vampire_tooth", 0.05f)
             .Coins(40, 80);
 
         Transform _lid;

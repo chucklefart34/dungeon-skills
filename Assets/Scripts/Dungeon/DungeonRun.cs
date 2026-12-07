@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DungeonSkills.Combat;
 using DungeonSkills.Enemies;
 using DungeonSkills.Items;
 using DungeonSkills.Progression;
@@ -71,19 +72,35 @@ namespace DungeonSkills.Dungeon
             var animal = PlayerController.Instance != null ? PlayerController.Instance.Animal : null;
             float rare = animal != null ? animal.RareFind : 1f;
             float coin = animal != null ? animal.CoinFind : 1f;
+            var heat = Config.Heat ?? new HeatState();
+            HeatState.Current = heat;
+            Enemy.SpeedMult = heat.EnemySpeedMult;
             LootModifiers.Current = new LootModifiers
             {
-                ChanceMult = diff.LootChanceMult,
-                RareChanceMult = SkillInfo.TreasureMagicFind(treasure) * rare,
-                CoinMult = diff.CoinMult * SkillInfo.TreasureCoinMult(treasure) * coin,
-                EnemyExtras = diff.EnemyExtras,
-                ChestExtras = diff.ChestExtras
+                ChanceMult = diff.LootChanceMult * heat.LootMult,
+                RareChanceMult = SkillInfo.TreasureMagicFind(treasure) * rare * heat.RareMult,
+                CoinMult = diff.CoinMult * SkillInfo.TreasureCoinMult(treasure) * coin * heat.CoinMult,
+                EnemyExtras = LootTable.Merge(diff.EnemyExtras, heat.EnemyExtras),
+                ChestExtras = LootTable.Merge(diff.ChestExtras, heat.ChestExtras)
             };
-            RunContext.Current = new RunContext { Focus = Config.FocusData.Skill, DifficultyXpMult = diff.XpMult };
+            RunContext.Current = new RunContext { Focus = Config.FocusData.Skill, DifficultyXpMult = diff.XpMult * heat.XpMult };
+            Health.AnyDamaged += OnAnyDamaged;
+        }
+
+        /// <summary>Bloodthirst curse: enemies heal when they hurt you.</summary>
+        void OnAnyDamaged(Health target, DamageInfo info)
+        {
+            var heat = HeatState.Current;
+            if (heat == null || !heat.Bloodthirst || target.Team != Team.Player || info.Source == null) return;
+            var e = info.Source.GetComponent<Enemy>();
+            if (e != null && e.Health != null && !e.Health.IsDead) e.Health.Heal(e.Health.Max * 0.25f);
         }
 
         void OnDestroy()
         {
+            Health.AnyDamaged -= OnAnyDamaged;
+            HeatState.Current = null;
+            Enemy.SpeedMult = 1f;
             LootModifiers.Current = LootModifiers.None;
             RunContext.Current = null;
             if (Current == this) Current = null;
@@ -143,7 +160,7 @@ namespace DungeonSkills.Dungeon
                     if (focus == RunFocus.Combat) count += room.Type == RoomType.Combat ? 2 : 1;
                     else if (focus == RunFocus.Mining && room.Type != RoomType.End) count = room.Type == RoomType.Crystal ? 0 : Mathf.Max(1, count - 1);
                     if (room == VaultRoom) count += 2;
-                    if (count > 0) count += diff.ExtraEnemies;
+                    if (count > 0) count += diff.ExtraEnemies + (Config.Heat != null ? Config.Heat.ExtraEnemies : 0);
                 }
 
                 Vector3 c = DungeonBuilder.RoomCenter(Origin, room.Cell);
@@ -163,7 +180,7 @@ namespace DungeonSkills.Dungeon
                 }
 
                 // The rare elite.
-                if (room.Type == RoomType.End && rng.NextDouble() < diff.BossChance)
+                if (room.Type == RoomType.End && rng.NextDouble() < diff.BossChance + (Config.Heat != null ? Config.Heat.EliteChanceBonus : 0f))
                 {
                     HasBoss = true;
                     SpawnEnemy(EnemyLibrary.GemheartGolem, room, c + new Vector3(0f, 0.1f, -3.6f), parent);
@@ -175,7 +192,8 @@ namespace DungeonSkills.Dungeon
         void SpawnEnemy(EnemyDefinition def, RoomNode room, Vector3 pos, Transform parent)
         {
             var diff = Config.DifficultyData;
-            var enemy = Enemy.Spawn(def, pos, parent, diff.HealthMult, diff.DamageMult);
+            var heat = Config.Heat;
+            var enemy = Enemy.Spawn(def, pos, parent, diff.HealthMult * (heat != null ? heat.EnemyHealthMult : 1f), diff.DamageMult * (heat != null ? heat.EnemyDamageMult : 1f));
             enemy.LeashRadius = def.IsBoss ? 8f : 6.5f;
             _alive[room] = (_alive.TryGetValue(room, out var n) ? n : 0) + 1;
             EnemiesRemaining++;
@@ -344,7 +362,7 @@ namespace DungeonSkills.Dungeon
             }
 
             if (Hud.Instance != null)
-                Hud.Instance.SetAreaLabel($"{Def.DisplayName.ToUpperInvariant()}  ({Config.DifficultyData.Name}, {Config.FocusData.Name})   Rooms {RoomsDiscovered}/{Layout.Rooms.Count}   Enemies {EnemiesRemaining}\n" +
+                Hud.Instance.SetAreaLabel($"{Def.DisplayName.ToUpperInvariant()}  ({Config.DifficultyData.Name}, {Config.FocusData.Name}{(Config.Heat != null && Config.Heat.Level > 0 ? $", <color=#ff8a5c>Heat {Config.Heat.Level}</color>" : "")})   Rooms {RoomsDiscovered}/{Layout.Rooms.Count}   Enemies {EnemiesRemaining}\n" +
                     (ExtractionOpen ? "<color=#ffd36b>Extraction portal OPEN in the Crystal Heart</color>" : "<color=#b8c4dd>Clear the Crystal Heart to open extraction</color>"));
         }
     }

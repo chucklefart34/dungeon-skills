@@ -26,6 +26,9 @@ namespace DungeonSkills.Items
         /// <summary>A one-time message to show after loading (e.g. what a save migration changed).</summary>
         public string PendingNotice;
 
+        /// <summary>Highest Heat level extracted from.</summary>
+        public int BestHeat;
+
         /// <summary>True while inside a dungeon: coins found go to <see cref="RunCoins"/>.</summary>
         public bool InRun { get; set; }
 

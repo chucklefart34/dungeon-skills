@@ -24,6 +24,17 @@ namespace DungeonSkills.Items
             return this;
         }
 
+        /// <summary>A new table with the entries of both (either may be null). Coins are not merged.</summary>
+        public static LootTable Merge(LootTable a, LootTable b)
+        {
+            if (a == null) return b;
+            if (b == null) return a;
+            var t = new LootTable();
+            t.Entries.AddRange(a.Entries);
+            t.Entries.AddRange(b.Entries);
+            return t;
+        }
+
         public LootTable Coins(int min, int max)
         {
             CoinsMin = min;

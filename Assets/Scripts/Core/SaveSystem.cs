@@ -36,6 +36,7 @@ namespace DungeonSkills.Core
             public int[] SkillXp;
             public string EquippedWeapon;
             public string Animal;
+            public int BestHeat;
             public List<SlotData> Stash = new List<SlotData>();
             public List<SlotData> Bag = new List<SlotData>();
             public List<SlotData> Pouch = new List<SlotData>();
@@ -58,7 +59,8 @@ namespace DungeonSkills.Core
                     Tiers = null,
                     SkillXp = (int[])p.SkillXp.Clone(),
                     EquippedWeapon = "",
-                    Animal = p.Animal
+                    Animal = p.Animal,
+                    BestHeat = p.BestHeat
                 };
                 Write(p.Stash, data.Stash);
                 Write(p.RunBag, data.Bag);
@@ -94,6 +96,7 @@ namespace DungeonSkills.Core
                 Read(p.Equipment, data.Equipment);
                 p.LoadSkillXp(data.SkillXp);
                 p.Animal = data.Animal ?? "";
+                p.BestHeat = data.BestHeat;
                 // Saves from before the gear update stored a single equipped weapon id.
                 if (!string.IsNullOrEmpty(data.EquippedWeapon) && p.Equipment[0] == null)
                 {

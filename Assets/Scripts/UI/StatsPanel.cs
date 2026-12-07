@@ -302,6 +302,8 @@ namespace DungeonSkills.UI
                 sb.Append($"Enemy health {Mult(d.HealthMult)}   Enemy damage {Mult(d.DamageMult)}\n");
                 sb.Append($"Loot chance {Mult(mods.ChanceMult)}   Rare chance {Mult(mods.RareChanceMult)}   Coins {Mult(mods.CoinMult)}   XP {Mult(d.XpMult)}\n");
                 sb.Append($"Rooms cleared: {run.RoomsCleared}    Run coins: {p.RunCoins}\n");
+                var heat = run.Config.Heat;
+                if (heat != null && heat.Level > 0) sb.Append($"\n<color=#ff8a5c><b>HEAT {heat.Level}</b></color>\n{heat.CurseList()}\n");
             }
             return sb.ToString();
         }

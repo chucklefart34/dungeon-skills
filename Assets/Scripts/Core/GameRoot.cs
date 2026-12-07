@@ -153,10 +153,18 @@ namespace DungeonSkills.Core
                 PlayerProfile.Current.InRun = true;
                 _autosaver.MarkDirty();
                 WorldEnvironment.Apply(def.Environment);
+                if (config.Heat != null && config.Heat.Darkness)
+                {
+                    RenderSettings.fogStartDistance *= 0.45f;
+                    RenderSettings.fogEndDistance *= 0.5f;
+                }
+                Player.ApplyUpgrades(PlayerProfile.Current);
                 Player.Health.Revive();
                 Player.Teleport(_run.SpawnPoint);
                 Player.OnRespawn = () => LeaveDungeon(RunOutcome.KnockedOut);
                 _minimap = DungeonMinimap.Create(Hud.Instance.SafeRoot, _run);
+                if (config.Heat != null && config.Heat.Level > 0)
+                    Hud.Instance.Toast($"<color=#ff8a5c><b>HEAT {config.Heat.Level}</b></color>\n<size=26>{config.Heat.CurseNames()}</size>\n<size=22>Press C to see every curse.</size>", 5f);
                 _transitioning = false;
             });
         }
@@ -185,6 +193,7 @@ namespace DungeonSkills.Core
             // Dungeoneering XP for the run (granted before the run ends so difficulty bonuses apply).
             float outcomeMult = outcome == RunOutcome.Extracted ? 1f : outcome == RunOutcome.LeftEarly ? 0.5f : 0.25f;
             float dungXp = (30f + 12f * _run.RoomsCleared + (_run.BossDefeated ? 80f : 0f)) * outcomeMult;
+            int heatLevel = _run.Config.Heat != null ? _run.Config.Heat.Level : 0;
             int dungLevelBefore = profile.SkillLevel(Progression.SkillType.Dungeoneering);
             int xpBefore = profile.SkillXp[(int)Progression.SkillType.Dungeoneering];
             Progression.SkillRewards.Grant(Progression.SkillType.Dungeoneering, dungXp);
@@ -229,7 +238,9 @@ namespace DungeonSkills.Core
                     break;
                 }
             }
+            if (heatLevel > 0) xpLine += $"\n<color=#ffb35c>Heat {heatLevel} bonuses applied.</color>";
             body += xpLine;
+            if (outcome == RunOutcome.Extracted && heatLevel > profile.BestHeat) { profile.BestHeat = heatLevel; body += $"\n<color=#ff8a5c><b>New best: Heat {heatLevel} cleared!</b></color>"; }
             profile.InRun = false;
             _autosaver.MarkDirty();
 
@@ -240,6 +251,9 @@ namespace DungeonSkills.Core
                 if (_minimap != null) Destroy(_minimap.gameObject);
                 Destroy(_run.gameObject);
                 _run = null;
+                HeatState.Current = null;
+                Enemies.Enemy.SpeedMult = 1f;
+                Player.ApplyUpgrades(profile);
 
                 _hubRoot.gameObject.SetActive(true);
                 _trainingRoot.gameObject.SetActive(true);
