@@ -113,6 +113,15 @@ You pick an animal on first launch and can switch any time at the **Animal Den**
 | Pelican | Treasure hunter (Treasure Hunting +25% XP) | 3× loot pickup range, +35% rare drops, +30% coins; −10% damage | **Gulp:** pull in all loot within 15 m and get a speed burst (14 s) |
 | Chicken | Ranged skirmisher (Dungeoneering +25% XP) | Throws eggs (third throw is a spread of three), +10% speed, quick dodge; −20% health, −15% damage | **Egg Bomb:** lob a giant egg for triple damage in a wide area (7 s) |
 
+## Loot & gear (SkyBlock × Terraria)
+- **Stats:** Damage, Strength, Crit Chance, Crit Damage, Attack Speed, Health, Defense, Speed, Magic Find, Mining Speed and Mining Fortune. Damage = weapon damage × (1 + Strength/100), and crits deal +(50% + Crit Damage). Defense reduces damage by 100/(100 + Defense).
+- **Gear slots:** weapon, helmet, chestplate, boots and 3 charms (accessories). Equipped gear is never lost.
+- **Random prefixes (Terraria-style):** every gear drop rolls a prefix. Weapons can be Broken, Dull, Sharp, Keen, Heavy, Quick, Fierce, Deadly, Legendary or Godly. Armour can be Shoddy, Sturdy, Hearty, Swift, Lucky, Fierce, Pure or Ancient. Charms can be Plain, Lucky, Hasty, Warding, Menacing or Arcane. Prefix bonuses scale with rarity, like SkyBlock reforges. **Reforge** at the Forge to reroll (50 / 120 / 260 / 600 / 1500 coins by rarity).
+- **Armour sets:** Slime (Bouncy), Miner's (Deep Delver), Golem (Stoneskin) and Crystal (Prismatic). The full set gives a bonus.
+- **Drops:** each enemy has its own gear drops at about 0.2–1.5% each. Chests have better odds, and the Gemheart Golem drops the best gear. Voidreaver and Void Talisman drop only on Hard and Nightmare.
+- **RARE DROP!** alerts appear for anything under 5% (CRAZY RARE for Epic, INSANE for Legendary) and show your Magic Find bonus. Magic Find boosts every roll under 20%.
+- **Tooltips** show base stats plus the prefix bonus, the set bonus or ability, and a "RARE SWORD" style footer.
+
 ## Phase 2/3 (in progress)
 
 ### Skills

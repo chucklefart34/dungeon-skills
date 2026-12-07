@@ -25,6 +25,7 @@ namespace DungeonSkills.Items
         static float _lastFullWarning = -10f;
 
         ItemDefinition _item;
+        string _prefix;
         int _count, _coins;
         Vector3 _velocity;
         float _age, _groundY, _retryTime;
@@ -43,19 +44,41 @@ namespace DungeonSkills.Items
             if (table != null)
             {
                 var stacks = table.Roll(rng, out int coins, mods, fortune);
-                foreach (var s in stacks) SpawnItem(s.Item, s.Count, position);
+                foreach (var s in stacks) SpawnRolled(s, position, rng);
                 coins = Mathf.RoundToInt(coins * coinMult);
                 if (coins > 0) SpawnCoins(coins, position);
             }
             if (extras != null)
             {
-                foreach (var s in extras.Roll(rng, out _, mods, 0f)) SpawnItem(s.Item, s.Count, position);
+                foreach (var s in extras.Roll(rng, out _, mods, 0f)) SpawnRolled(s, position, rng);
             }
+        }
+
+        /// <summary>Spawns a rolled stack: gear gets a random prefix, rare rolls get a RARE DROP! alert.</summary>
+        static void SpawnRolled(ItemStack s, Vector3 position, System.Random rng)
+        {
+            if (s.Item.IsGear)
+            {
+                for (int i = 0; i < s.Count; i++)
+                {
+                    var p = SpawnItem(s.Item, 1, position);
+                    p._prefix = Prefix.Roll(s.Item, rng);
+                    if (s.WasRare || s.Item.Rarity >= Rarity.Rare) Announce(new ItemStack(s.Item, 1, p._prefix));
+                }
+                return;
+            }
+            SpawnItem(s.Item, s.Count, position);
+            if (s.WasRare) Announce(s);
+        }
+
+        static void Announce(ItemStack s)
+        {
+            if (Hud.Instance != null) Hud.Instance.RareDrop(s, LootModifiers.PlayerMagicFind);
         }
 
         public static LootPickup SpawnItem(ItemDefinition item, int count, Vector3 position)
         {
-            var p = Create(position, ItemMesh(item), item.Rarity >= Rarity.Uncommon ? item.Rarity : (Rarity?)null);
+            var p = Create(position, ItemMesh(item), item.Rarity >= Rarity.Uncommon || item.IsGear ? item.Rarity : (Rarity?)null);
             p._item = item;
             p._count = count;
             return p;
@@ -146,7 +169,9 @@ namespace DungeonSkills.Items
         {
             if (_coins > 0) return true;
             var profile = PlayerProfile.Current;
-            return profile != null && profile.RunBag.SpaceFor(_item) >= 1;
+            if (profile == null) return false;
+            if (_item.IsGear) return profile.RunBag.UsedSlots < profile.RunBag.Size;
+            return profile.RunBag.SpaceFor(_item) >= 1;
         }
 
         void Collect()
@@ -161,10 +186,11 @@ namespace DungeonSkills.Items
                 Destroy(gameObject);
                 return;
             }
-            int left = profile.RunBag.Add(_item, _count);
+            var incoming = new ItemStack(_item, _count, _prefix);
+            int left = profile.RunBag.AddStack(incoming);
             int got = _count - left;
             if (got > 0 && Hud.Instance != null)
-                Hud.Instance.PickupFeed($"+{got} {_item.DisplayName}", RarityInfo.UiColor(_item.Rarity));
+                Hud.Instance.PickupFeed($"+{got} {incoming.Name}", RarityInfo.UiColor(_item.Rarity));
             if (left <= 0) Destroy(gameObject);
             else
             {
@@ -210,6 +236,25 @@ namespace DungeonSkills.Items
                     b.Box(new Vector3(0f, -0.22f, 0f), new Vector3(0.36f, 0.07f, 0.07f), item.Color);
                     b.Box(new Vector3(0f, -0.36f, 0f), new Vector3(0.07f, 0.22f, 0.07f), PaletteColor.Leather);
                     b.ResetTransform();
+                    break;
+                case IconShape.Helmet:
+                    b.Prism(new Vector3(0f, -0.1f, 0f), 0.2f, 0.12f, 0.22f, 7, item.Color, item.Color, 0f, true);
+                    b.Box(new Vector3(0f, -0.08f, 0.15f), new Vector3(0.14f, 0.05f, 0.04f), item.Accent);
+                    break;
+                case IconShape.Chestplate:
+                    b.Box(Vector3.zero, new Vector3(0.36f, 0.34f, 0.16f), item.Color, item.Color, true);
+                    b.Box(new Vector3(0f, -0.14f, 0f), new Vector3(0.38f, 0.06f, 0.18f), item.Accent);
+                    break;
+                case IconShape.Boot:
+                    b.Box(new Vector3(0f, 0f, 0f), new Vector3(0.12f, 0.26f, 0.14f), item.Color, item.Color, true);
+                    b.Box(new Vector3(0f, -0.1f, 0.08f), new Vector3(0.13f, 0.08f, 0.26f), item.Accent, null, true);
+                    break;
+                case IconShape.Ring:
+                case IconShape.Charm:
+                    b.SetTransform(Vector3.zero, Quaternion.Euler(90f, 0f, 0f));
+                    b.Prism(new Vector3(0f, -0.03f, 0f), 0.15f, 0.15f, 0.06f, 8, item.Color, item.Color, 0f, true);
+                    b.ResetTransform();
+                    b.Crystal(new Vector3(0f, 0.18f, 0f), 0.06f, 0.16f, item.Accent, 4);
                     break;
                 case IconShape.Ingot:
                     b.Box(Vector3.zero, new Vector3(0.4f, 0.14f, 0.2f), item.Color, item.Accent);

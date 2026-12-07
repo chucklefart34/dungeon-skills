@@ -19,7 +19,8 @@ namespace DungeonSkills.UI
         enum Mode { Bag, Stash }
 
         GameObject _root, _bagWindow, _stashWindow;
-        GridView _bagGrid, _pouchGrid, _sBagGrid, _sPouchGrid, _stashGrid;
+        GridView _bagGrid, _pouchGrid, _equipGrid, _sBagGrid, _sPouchGrid, _stashGrid;
+        Text _statsText;
         Image _detailIcon;
         Text _detailName, _detailInfo, _detailDesc, _moveLabel, _discardLabel, _bagFooter, _stashInfo, _stashFooter;
         GameObject _detailRoot, _moveButton, _discardButton, _emptyDetail, _equipButton;
@@ -89,38 +90,46 @@ namespace DungeonSkills.UI
 
         void BuildBagWindow(Transform parent)
         {
-            var w = Window(parent, "BagWindow", new Vector2(1500f, 720f), "RUN BAG", out _);
+            var w = Window(parent, "BagWindow", new Vector2(1720f, 900f), "RUN BAG & GEAR", out _);
             _bagWindow = w.gameObject;
             MakeButton(w, "X", new Vector2(-12f, -10f), new Vector2(54f, 50f), new Color(0.55f, 0.2f, 0.22f), Close, out _, new Vector2(1f, 1f));
 
             var muted = new Color(1f, 1f, 1f, 0.6f);
-            SmallLabel(w, "Lost if you're knocked out inside a dungeon. Store loot in the Stash at the hub.", new Vector2(40f, -86f), new Vector2(820f, 40f), 22, muted);
-            _bagGrid = GridView.Create(w, new Vector2(40f, -130f), 6, PlayerProfile.BagSize, 120f, 12f, OnBagSlot);
+            SmallLabel(w, "RUN BAG  -  lost if you're knocked out inside a dungeon", new Vector2(40f, -86f), new Vector2(900f, 36f), 22, muted);
+            _bagGrid = GridView.Create(w, new Vector2(40f, -124f), 6, PlayerProfile.BagSize, 110f, 10f, OnBagSlot);
 
-            SmallLabel(w, "SECURE POUCH  -  never lost", new Vector2(40f, -410f), new Vector2(700f, 40f), 26, new Color(1f, 0.85f, 0.45f));
-            _pouchGrid = GridView.Create(w, new Vector2(40f, -456f), 2, PlayerProfile.PouchSize, 120f, 12f, OnBagSlot);
+            SmallLabel(w, "SECURE POUCH", new Vector2(40f, -366f), new Vector2(240f, 36f), 22, new Color(1f, 0.85f, 0.45f));
+            _pouchGrid = GridView.Create(w, new Vector2(40f, -404f), 2, PlayerProfile.PouchSize, 90f, 8f, OnBagSlot);
+            SmallLabel(w, "EQUIPPED  -  never lost", new Vector2(250f, -366f), new Vector2(700f, 36f), 22, new Color(0.6f, 1f, 0.7f));
+            _equipGrid = GridView.Create(w, new Vector2(250f, -404f), 7, PlayerProfile.EquipmentSlots.Length, 90f, 8f, OnBagSlot);
+            _equipGrid.Placeholders = PlayerProfile.EquipmentSlotNames;
 
-            _bagFooter = SmallLabel(w, "", new Vector2(40f, -620f), new Vector2(820f, 90f), 24, Color.white);
+            SmallLabel(w, "YOUR STATS", new Vector2(40f, -516f), new Vector2(900f, 36f), 22, muted);
+            _statsText = SmallLabel(w, "", new Vector2(40f, -552f), new Vector2(900f, 220f), 24, Color.white);
+            _statsText.supportRichText = true;
+            _bagFooter = SmallLabel(w, "", new Vector2(40f, -800f), new Vector2(900f, 60f), 22, muted);
 
-            // Details panel on the right.
-            var d = UiFactory.MakeRect("Details", w, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(880f, -100f), new Vector2(580f, 580f));
-            UiFactory.MakeImage(d, "Details", new Color(0.11f, 0.1f, 0.15f, 1f));
+            // Details (tooltip) panel on the right.
+            var d = UiFactory.MakeRect("Details", w, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(1000f, -90f), new Vector2(680f, 780f));
+            UiFactory.MakeImage(d, "Details", new Color(0.08f, 0.07f, 0.11f, 1f));
             _detailRoot = new GameObject("DetailContent", typeof(RectTransform));
             var dc = (RectTransform)_detailRoot.transform;
             dc.SetParent(d, false);
             dc.anchorMin = Vector2.zero; dc.anchorMax = Vector2.one; dc.offsetMin = dc.offsetMax = Vector2.zero;
 
-            var iconRt = UiFactory.MakeRect("Icon", dc, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(120f, 120f));
+            var iconRt = UiFactory.MakeRect("Icon", dc, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(110f, 110f));
             _detailIcon = UiFactory.MakeImage(iconRt, "Icon", Color.white);
             _detailIcon.preserveAspect = true;
-            _detailName = SmallLabel(dc, "", new Vector2(164f, -30f), new Vector2(400f, 50f), 34, Color.white);
-            _detailInfo = SmallLabel(dc, "", new Vector2(164f, -80f), new Vector2(400f, 70f), 22, muted);
-            _detailDesc = SmallLabel(dc, "", new Vector2(24f, -170f), new Vector2(530f, 220f), 26, Color.white);
-            _moveButton = MakeButton(dc, "Move to Pouch", new Vector2(24f, -480f), new Vector2(300f, 76f), new Color(0.3f, 0.45f, 0.75f), OnMovePressed, out _moveLabel);
-            _equipButton = MakeButton(d, "Equip", new Vector2(24f, -390f), new Vector2(532f, 76f), new Color(0.55f, 0.42f, 0.18f), OnEquipPressed, out _equipLabel);
-            _discardButton = MakeButton(dc, "Discard", new Vector2(340f, -480f), new Vector2(216f, 76f), new Color(0.6f, 0.25f, 0.25f), OnDiscardPressed, out _discardLabel);
+            _detailName = SmallLabel(dc, "", new Vector2(150f, -28f), new Vector2(510f, 50f), 32, Color.white);
+            _detailInfo = SmallLabel(dc, "", new Vector2(150f, -78f), new Vector2(510f, 60f), 22, muted);
+            _detailInfo.supportRichText = true;
+            _detailDesc = SmallLabel(dc, "", new Vector2(24f, -150f), new Vector2(630f, 420f), 24, Color.white);
+            _detailDesc.supportRichText = true;
+            _equipButton = MakeButton(d, "Equip", new Vector2(24f, -590f), new Vector2(632f, 72f), new Color(0.55f, 0.42f, 0.18f), OnEquipPressed, out _equipLabel);
+            _moveButton = MakeButton(dc, "Move to Pouch", new Vector2(24f, -680f), new Vector2(380f, 72f), new Color(0.3f, 0.45f, 0.75f), OnMovePressed, out _moveLabel);
+            _discardButton = MakeButton(dc, "Discard", new Vector2(420f, -680f), new Vector2(236f, 72f), new Color(0.6f, 0.25f, 0.25f), OnDiscardPressed, out _discardLabel);
 
-            _emptyDetail = SmallLabel(d, "Select an item to see details.", new Vector2(24f, -24f), new Vector2(530f, 60f), 26, muted).transform.parent.gameObject;
+            _emptyDetail = SmallLabel(d, "Select an item to see its stats.", new Vector2(24f, -24f), new Vector2(630f, 60f), 26, muted).transform.parent.gameObject;
         }
 
         void BuildStashWindow(Transform parent)
@@ -165,6 +174,7 @@ namespace DungeonSkills.UI
             {
                 _bagGrid.Bind(Profile.RunBag);
                 _pouchGrid.Bind(Profile.Pouch);
+                _equipGrid.Bind(Profile.Equipment);
             }
             else
             {
@@ -183,7 +193,7 @@ namespace DungeonSkills.UI
             GameInput.UIClosedFrame = Time.frameCount;
             _root.SetActive(false);
             GameInput.UIBlocking = false;
-            foreach (var g in new[] { _bagGrid, _pouchGrid, _sBagGrid, _sPouchGrid, _stashGrid }) g.Bind(null);
+            foreach (var g in new[] { _bagGrid, _pouchGrid, _equipGrid, _sBagGrid, _sPouchGrid, _stashGrid }) g.Bind(null);
         }
 
         void Update()
@@ -215,16 +225,45 @@ namespace DungeonSkills.UI
         void OnEquipPressed()
         {
             var stack = SelectedStack;
-            if (stack != null && stack.Item.IsWeapon)
+            if (stack == null) return;
+            if (_selGrid.Inventory == Profile.Equipment)
             {
-                Profile.Equip(_selGrid.Inventory, _selIndex);
-                if (Hud.Instance != null) Hud.Instance.PickupFeed($"Equipped {stack.Item.DisplayName}", RarityInfo.UiColor(stack.Item.Rarity));
+                if (!Profile.Unequip(_selIndex) && Hud.Instance != null) Hud.Instance.Toast("No room in your bag or stash.", 1.8f);
             }
-            else if (stack == null && Profile.EquippedWeapon != null)
+            else if (stack.Item.IsGear)
             {
-                if (!Profile.Unequip() && Hud.Instance != null) Hud.Instance.Toast("No room to unequip your weapon.", 1.8f);
+                string name = stack.Name;
+                if (Profile.Equip(_selGrid.Inventory, _selIndex) && Hud.Instance != null)
+                    Hud.Instance.PickupFeed($"Equipped {name}", RarityInfo.UiColor(stack.Item.Rarity));
             }
             Select(null, -1);
+        }
+
+        /// <summary>SkyBlock-style tooltip body for any stack.</summary>
+        public static string Tooltip(ItemStack stack)
+        {
+            var item = stack.Item;
+            var sb = new System.Text.StringBuilder();
+            if (item.IsGear)
+            {
+                var prefix = stack.PrefixData;
+                string lines = StatBlock.Lines(item.Stats, prefix != null ? prefix.ScaledFor(item.Rarity) : null, prefix != null ? prefix.Name : "");
+                if (lines.Length > 0) sb.Append(lines).Append("\n\n");
+                if (!string.IsNullOrEmpty(item.Ability)) sb.Append($"<color=#ffd36b>{item.Ability}</color>\n\n");
+            }
+            sb.Append($"<color=#a8b0c8>{item.Description}</color>");
+            return sb.ToString();
+        }
+
+        static string StatsSummary(Player.PlayerController pc)
+        {
+            if (pc == null) return "";
+            var st = pc.Stats;
+            string set = pc.ActiveSet != null ? $"\n<color=#ffd36b>Set bonus: {pc.ActiveSet.Name} ({pc.ActiveSet.BonusText})</color>" : "";
+            return
+                $"<color=#ff8fa3>Health {pc.Health.Max:0}</color>     <color=#7ee07e>Defense {st.Defense:0}</color>     <color=#ff6b5e>Damage {st.Damage:0}</color>     <color=#ff6b5e>Strength {pc.GearStats.Strength:0}</color>\n" +
+                $"<color=#6fb2ff>Crit Chance {st.CritChance * 100f:0}%</color>     <color=#6fb2ff>Crit Damage {(st.CritMultiplier - 1f) * 100f:0}%</color>     Speed {pc.GearStats.Speed:+0;-0;0}%     Attack Speed {(st.AttackSpeed - 1f) * 100f:+0;-0;0}%\n" +
+                $"<color=#6fe3ff>Magic Find {st.MagicFind:0}</color>     <color=#ffbf5e>Mining Speed {pc.GearStats.MiningSpeed:0}%</color>     <color=#ffbf5e>Mining Fortune {st.MiningFortune:0}</color>" + set;
         }
 
         void OnMovePressed()
@@ -257,10 +296,10 @@ namespace DungeonSkills.UI
             var stack = inv?[index];
             if (stack == null) return;
             var target = inv == Profile.Stash ? Profile.RunBag : Profile.Stash;
-            string name = stack.Item.DisplayName;
+            string name = stack.Name;
             int count = stack.Count;
             if (inv.TransferTo(index, target))
-                _stashInfo.text = $"Moved {count}x {name} to your {target.Name}.  ({stack.Item.Description})";
+                _stashInfo.text = $"Moved {count}x {name} to your {target.Name}.";
             else
                 _stashInfo.text = $"Your {target.Name} is full.";
         }
@@ -282,23 +321,25 @@ namespace DungeonSkills.UI
             if (p == null) return;
             if (_mode == Mode.Bag)
             {
-                _bagFooter.text = $"{p.RunBag.UsedSlots}/{p.RunBag.Size} slots used     Bag value: {p.RunBag.TotalValue} coins     Coins: {p.Coins}\n" +
-                    $"Weapon: {(p.EquippedWeapon != null ? p.EquippedWeapon.DisplayName + " (equipped gear is never lost)" : "forged sword")}";
+                _bagFooter.text = $"{p.RunBag.UsedSlots}/{p.RunBag.Size} bag slots     Bag value: {p.RunBag.TotalValue} coins     Coins: {p.Coins}";
+                _statsText.text = StatsSummary(Player.PlayerController.Instance);
                 var stack = SelectedStack;
                 _detailRoot.SetActive(stack != null);
                 _emptyDetail.SetActive(stack == null);
-                bool weaponSelected = stack != null && stack.Item.IsWeapon;
-                bool canUnequip = stack == null && p.EquippedWeapon != null;
-                _equipButton.SetActive(weaponSelected || canUnequip);
-                _equipLabel.text = weaponSelected ? $"Equip {stack.Item.DisplayName}" : canUnequip ? $"Unequip {p.EquippedWeapon.DisplayName}" : "";
+                bool inEquip = stack != null && _selGrid.Inventory == p.Equipment;
+                bool canEquip = stack != null && !inEquip && stack.Item.IsGear;
+                _equipButton.SetActive(inEquip || canEquip);
+                _equipLabel.text = inEquip ? "Unequip" : canEquip ? $"Equip ({PlayerProfile.EquipmentSlotNames[System.Array.IndexOf(PlayerProfile.EquipmentSlots, stack.Item.Slot)]})" : "";
+                _moveButton.SetActive(!inEquip);
+                _discardButton.SetActive(!inEquip);
                 if (stack != null)
                 {
                     var item = stack.Item;
                     _detailIcon.sprite = ItemIcons.Get(item);
-                    _detailName.text = item.DisplayName;
+                    _detailName.text = stack.Name;
                     _detailName.color = RarityInfo.UiColor(item.Rarity);
-                    _detailInfo.text = $"{item.Rarity} {item.Category}\nSells for {item.SellValue} coins each  (x{stack.Count} = {stack.TotalValue})";
-                    _detailDesc.text = item.Description;
+                    _detailInfo.text = $"<color=#{RarityInfo.Hex(item.Rarity)}><b>{item.Rarity.ToString().ToUpperInvariant()} {item.TypeName}</b></color>\nSells for {stack.UnitValue} coins" + (stack.Count > 1 ? $" each (x{stack.Count} = {stack.TotalValue})" : "");
+                    _detailDesc.text = Tooltip(stack);
                     _moveLabel.text = _selGrid.Inventory == p.Pouch ? "Move to Bag" : "Move to Pouch";
                     _discardLabel.text = _discardArmed ? "Confirm?" : "Discard";
                 }

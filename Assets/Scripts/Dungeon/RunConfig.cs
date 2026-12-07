@@ -60,16 +60,16 @@ namespace DungeonSkills.Dungeon
             {
                 Difficulty = Difficulty.Hard, Name = "Hard", EntryCost = 40, RequiredDungeoneering = SkillInfo.HardLevel,
                 HealthMult = 1.6f, DamageMult = 1.4f, ExtraEnemies = 1, LootChanceMult = 1.3f, CoinMult = 1.8f, XpMult = 1.6f, BossChance = 0.2f,
-                EnemyExtras = new LootTable().Item("void_essence", 0.02f),
-                ChestExtras = new LootTable().Item("void_essence", 0.15f),
+                EnemyExtras = new LootTable().Item("void_essence", 0.02f).Item("voidreaver", 0.002f).Item("void_talisman", 0.002f),
+                ChestExtras = new LootTable().Item("void_essence", 0.15f).Item("voidreaver", 0.02f).Item("void_talisman", 0.02f),
                 Rewards = "Tougher enemies. +30% drops, x1.8 coins, x1.6 XP. Void Essence. 20% elite chance."
             },
             new DifficultyInfo
             {
                 Difficulty = Difficulty.Nightmare, Name = "Nightmare", EntryCost = 90, RequiredDungeoneering = SkillInfo.NightmareLevel,
                 HealthMult = 2.4f, DamageMult = 1.9f, ExtraEnemies = 2, LootChanceMult = 1.7f, CoinMult = 3f, XpMult = 2.4f, BossChance = 0.35f,
-                EnemyExtras = new LootTable().Item("void_essence", 0.04f).Item("abyssal_core", 0.006f),
-                ChestExtras = new LootTable().Item("void_essence", 0.3f).Item("abyssal_core", 0.05f),
+                EnemyExtras = new LootTable().Item("void_essence", 0.04f).Item("abyssal_core", 0.006f).Item("voidreaver", 0.004f).Item("void_talisman", 0.004f),
+                ChestExtras = new LootTable().Item("void_essence", 0.3f).Item("abyssal_core", 0.05f).Item("voidreaver", 0.04f).Item("void_talisman", 0.04f),
                 Rewards = "Brutal enemies. +70% drops, x3 coins, x2.4 XP. Abyssal Cores. 35% elite chance."
             },
         };

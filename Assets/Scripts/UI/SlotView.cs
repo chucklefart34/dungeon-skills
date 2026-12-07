@@ -11,7 +11,7 @@ namespace DungeonSkills.UI
     {
         public RectTransform Root;
         Image _frame, _icon, _select;
-        Text _count;
+        Text _count, _placeholder;
 
         static readonly Color EmptyFrame = new Color(1f, 1f, 1f, 0.08f);
 
@@ -52,14 +52,17 @@ namespace DungeonSkills.UI
             count.offsetMin = new Vector2(6f, 4f);
             count.offsetMax = new Vector2(-8f, -4f);
             v._count = UiFactory.Label(count, "CountText", "", 26, TextAnchor.LowerRight, Color.white);
+            var ph = UiFactory.Stretch("Placeholder", v.Root);
+            v._placeholder = UiFactory.Label(ph, "PlaceholderText", "", 18, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.3f));
 
             v.Set(null, false);
             return v;
         }
 
-        public void Set(ItemStack stack, bool selected)
+        public void Set(ItemStack stack, bool selected, string placeholder = null)
         {
             bool has = stack != null && stack.Item != null;
+            _placeholder.text = has ? "" : placeholder ?? "";
             _icon.enabled = has;
             _icon.sprite = has ? ItemIcons.Get(stack.Item) : null;
             _frame.color = has ? RarityInfo.UiColor(stack.Item.Rarity) : EmptyFrame;
@@ -74,6 +77,8 @@ namespace DungeonSkills.UI
         public Inventory Inventory { get; private set; }
         public RectTransform Root { get; private set; }
         public int Selected = -1;
+        /// <summary>Text shown in empty slots (e.g. "Helmet").</summary>
+        public string[] Placeholders;
 
         readonly List<SlotView> _slots = new List<SlotView>();
         Action<GridView, int> _onClick;
@@ -110,7 +115,7 @@ namespace DungeonSkills.UI
             for (int i = 0; i < _slots.Count; i++)
             {
                 var stack = Inventory != null && i < Inventory.Size ? Inventory[i] : null;
-                _slots[i].Set(stack, i == Selected);
+                _slots[i].Set(stack, i == Selected, Placeholders != null && i < Placeholders.Length ? Placeholders[i] : null);
             }
         }
     }

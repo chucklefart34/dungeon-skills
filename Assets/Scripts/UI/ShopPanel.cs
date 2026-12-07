@@ -143,10 +143,11 @@ namespace DungeonSkills.UI
         {
             var s = Selected;
             if (s == null) return;
-            var item = s.Item;
+            int unit = s.UnitValue;
+            string name = s.Name;
             int sold = _selGrid.Inventory.RemoveFromSlot(_selIndex, count);
-            Profile.AddCoins(sold * item.SellValue);
-            if (Hud.Instance != null) Hud.Instance.PickupFeed($"Sold {sold}x {item.DisplayName}  +{sold * item.SellValue} coins", new Color(1f, 0.82f, 0.3f));
+            Profile.AddCoins(sold * unit);
+            if (Hud.Instance != null) Hud.Instance.PickupFeed($"Sold {sold}x {name}  +{sold * unit} coins", new Color(1f, 0.82f, 0.3f));
             if (Selected == null) Select(null, -1);
         }
 
@@ -160,9 +161,9 @@ namespace DungeonSkills.UI
             _sellAll.SetActive(s != null);
             if (s != null)
             {
-                _sellInfo.text = $"{s.Item.DisplayName}  -  {s.Item.SellValue} coins each";
+                _sellInfo.text = $"{s.Name}  -  {s.UnitValue} coins each";
                 _sellInfo.color = RarityInfo.UiColor(s.Item.Rarity);
-                _sellOneLabel.text = $"Sell 1  (+{s.Item.SellValue})";
+                _sellOneLabel.text = $"Sell 1  (+{s.UnitValue})";
                 _sellAllLabel.text = $"Sell all {s.Count}  (+{s.TotalValue})";
             }
             else

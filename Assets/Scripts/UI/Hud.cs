@@ -251,6 +251,19 @@ namespace DungeonSkills.UI
 
         public void SetAreaLabel(string text) => _areaLabel.text = text;
 
+        /// <summary>SkyBlock-style "RARE DROP!" announcement.</summary>
+        public void RareDrop(ItemStack stack, float magicFind)
+        {
+            string mf = magicFind > 0f ? $"  <color=#6fe3ff>(+{magicFind:0}% Magic Find)</color>" : "";
+            string head = stack.Item.Rarity >= Rarity.Legendary ? "<color=#ff6b5e>INSANE DROP!</color>"
+                : stack.Item.Rarity >= Rarity.Epic ? "<color=#c77dff>CRAZY RARE DROP!</color>"
+                : "<color=#ffd36b>RARE DROP!</color>";
+            Toast($"{head}  <color=#{RarityInfo.Hex(stack.Item.Rarity)}>{stack.Name}</color>{mf}", 3.5f);
+            PickupFeed($"RARE DROP! {stack.Name}", RarityInfo.UiColor(stack.Item.Rarity));
+            var player = PlayerController.Instance;
+            if (player != null) Combat.Shard.Burst(player.transform.position + Vector3.up * 1.5f, Visual.PaletteColor.Gold, 10, 4f, 0.7f);
+        }
+
         void OnXpGained(SkillType skill, int xp, int levels)
         {
             var p = PlayerProfile.Current;

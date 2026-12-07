@@ -14,6 +14,8 @@ namespace DungeonSkills.Player
         public float MoveSpeed = 6.5f;
         /// <summary>Flat damage reduction curve: taken = raw * 100 / (100 + Defense).</summary>
         public float Defense = 0f;
+        public float MagicFind;
+        public float MiningFortune;
         /// <summary>Health regenerated per second after a few seconds without taking damage.</summary>
         public float OutOfCombatRegen = 8f;
         /// <summary>Multiplies swing speed (1.2 = 20% faster attacks).</summary>
@@ -23,6 +25,6 @@ namespace DungeonSkills.Player
         /// <summary>Special effect of the equipped weapon.</summary>
         public Items.WeaponSpecial Special = Items.WeaponSpecial.None;
 
-        public float ReduceIncoming(float raw) => raw * 100f / (100f + Defense);
+        public float ReduceIncoming(float raw) => raw * 100f / (100f + System.Math.Max(0f, Defense));
     }
 }

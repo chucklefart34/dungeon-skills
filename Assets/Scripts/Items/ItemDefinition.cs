@@ -8,7 +8,7 @@ namespace DungeonSkills.Items
     public enum ItemCategory { Material, Consumable, Equipment, Key }
 
     /// <summary>Which procedural icon / pickup model to use until real art exists.</summary>
-    public enum IconShape { Blob, Gem, Orb, Coin, Chunk, Ingot, Wing, Spore, Blade }
+    public enum IconShape { Blob, Gem, Orb, Coin, Chunk, Ingot, Wing, Spore, Blade, Helmet, Chestplate, Boot, Ring, Charm }
 
     public enum WeaponSpecial { None, Shockwave }
 
@@ -28,13 +28,20 @@ namespace DungeonSkills.Items
         public int MaxStack = 64;
         public int SellValue = 1;
 
-        [Header("Weapon (Category = Equipment)")]
-        public float WeaponDamage;
-        public float WeaponCrit;
+        [Header("Gear (Category = Equipment)")]
+        public EquipSlot Slot = EquipSlot.None;
+        public StatBlock Stats = new StatBlock();
+        public string SetId;
         public WeaponSpecial Special;
         public PaletteColor BladeColor = PaletteColor.Metal;
         public float BladeScale = 1f;
-        public bool IsWeapon => Category == ItemCategory.Equipment && WeaponDamage > 0f;
+        /// <summary>Shown in the tooltip footer, e.g. "SWORD", "HELMET", "ACCESSORY".</summary>
+        public string TypeName = "MATERIAL";
+        /// <summary>Optional extra tooltip line (abilities, set info).</summary>
+        public string Ability;
+
+        public bool IsGear => Slot != EquipSlot.None;
+        public bool IsWeapon => Slot == EquipSlot.Weapon;
 
         [Header("Placeholder visuals")]
         public IconShape Shape;
@@ -44,6 +51,8 @@ namespace DungeonSkills.Items
 
     public static class RarityInfo
     {
+        public static string Hex(Rarity r) => ColorUtility.ToHtmlStringRGB(UiColor(r));
+
         public static Color UiColor(Rarity r)
         {
             switch (r)
@@ -64,6 +73,7 @@ namespace DungeonSkills.Items
                 case Rarity.Uncommon: return PaletteColor.Slime;
                 case Rarity.Rare: return PaletteColor.CrystalDeep;
                 case Rarity.Epic: return PaletteColor.Portal;
+                case Rarity.Common: return PaletteColor.White;
                 default: return PaletteColor.Gold;
             }
         }

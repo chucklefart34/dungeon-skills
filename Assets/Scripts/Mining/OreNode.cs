@@ -34,13 +34,13 @@ namespace DungeonSkills.Mining
         public static readonly OreNodeDefinition Iron = new OreNodeDefinition
         {
             Id = "iron", DisplayName = "Iron Deposit", Hits = 4, MinDepth = 2, RequiredLevel = SkillInfo.IronLevel, Xp = 16f, Rock = PaletteColor.StoneDark, Ore = PaletteColor.IronOre,
-            Loot = new LootTable().Item("iron_ore", 1f, 2, 3).Item("copper_ore", 0.4f, 1, 2).Item("gold_nugget", 0.06f)
+            Loot = new LootTable().Item("iron_ore", 1f, 2, 3).Item("copper_ore", 0.4f, 1, 2).Item("gold_nugget", 0.06f).Item("miners_lamp", 0.015f)
         };
 
         public static readonly OreNodeDefinition Gold = new OreNodeDefinition
         {
             Id = "gold", DisplayName = "Gold Vein", Hits = 5, MinDepth = 3, RequiredLevel = SkillInfo.GoldLevel, Xp = 35f, Rock = PaletteColor.StoneDark, Ore = PaletteColor.Gold,
-            Loot = new LootTable().Item("gold_nugget", 1f, 1, 2).Item("iron_ore", 0.5f, 1, 2)
+            Loot = new LootTable().Item("gold_nugget", 1f, 1, 2).Item("iron_ore", 0.5f, 1, 2).Item("gold_ring", 0.03f)
         };
 
         public static readonly OreNodeDefinition CrystalCluster = new OreNodeDefinition
@@ -124,6 +124,7 @@ namespace DungeonSkills.Mining
             Shard.Burst(transform.position + Vector3.up * 0.4f, Def.Rock, 8, 4f);
             var profile = PlayerProfile.Current;
             float fortune = profile != null ? SkillInfo.MiningFortune(profile.SkillLevel(SkillType.Mining)) : 0f;
+            if (PlayerController.Instance != null) fortune += PlayerController.Instance.Stats.MiningFortune / 100f;
             LootPickup.Drop(Def.Loot, transform.position, Rng, fortune, null, 1f);
             SkillRewards.Grant(SkillType.Mining, Def.Xp);
             Destroy(gameObject);

@@ -39,7 +39,7 @@ namespace DungeonSkills.Items
         {
             var result = new List<ItemStack>();
             float chanceMult = mods != null ? mods.ChanceMult : 1f;
-            float rareMult = mods != null ? mods.RareChanceMult : 1f;
+            float rareMult = (mods != null ? mods.RareChanceMult : 1f) * (1f + LootModifiers.PlayerMagicFind / 100f);
             foreach (var e in Entries)
             {
                 float chance = e.Chance;
@@ -59,7 +59,7 @@ namespace DungeonSkills.Items
                     if (rng.NextDouble() < f) count++;
                     f -= 1f;
                 }
-                if (count > 0) result.Add(new ItemStack(item, count));
+                if (count > 0) result.Add(new ItemStack(item, count) { WasRare = e.Chance <= 0.05f });
             }
             coins = CoinsMax > 0 ? rng.Next(CoinsMin, CoinsMax + 1) : 0;
             if (mods != null) coins = (int)Math.Round(coins * mods.CoinMult);
@@ -75,6 +75,9 @@ namespace DungeonSkills.Items
     {
         public static readonly LootModifiers None = new LootModifiers();
         public static LootModifiers Current = None;
+
+        /// <summary>The player's Magic Find stat (percent). Boosts every rare roll (base chance under 20%).</summary>
+        public static float PlayerMagicFind;
 
         public float ChanceMult = 1f;
         /// <summary>Extra multiplier for rare entries (base chance under 20%).</summary>

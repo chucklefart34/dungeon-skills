@@ -24,7 +24,16 @@ namespace DungeonSkills.UI
             public Text ButtonLabel;
         }
 
-        GameObject _root;
+        class ReforgeRow
+        {
+            public int Index;
+            public Text Text, Label;
+            public GameObject Button;
+        }
+
+        GameObject _root, _upgradesRoot, _reforgeRoot;
+        readonly List<ReforgeRow> _rows = new List<ReforgeRow>();
+        static readonly System.Random Rng = new System.Random();
         Text _coins, _weapon;
         readonly List<Card> _cards = new List<Card>();
         int _openedFrame;
@@ -63,10 +72,30 @@ namespace DungeonSkills.UI
 
             var muted = new Color(1f, 1f, 1f, 0.6f);
             Label(w, "Permanent upgrades. Materials come from your Stash first, then your bag.", new Vector2(36f, -86f), new Vector2(1030f, 30f), 22, muted);
-            _weapon = Label(w, "", new Vector2(36f, -122f), new Vector2(1030f, 60f), 24, new Color(1f, 0.85f, 0.5f));
+            _weapon = Label(w, "", new Vector2(36f, -116f), new Vector2(520f, 70f), 22, new Color(1f, 0.85f, 0.5f));
             _weapon.supportRichText = true;
+            MakeButton(w, "Upgrades", new Vector2(-300f, -118f), new Vector2(220f, 60f), new Color(0.4f, 0.28f, 0.2f), () => ShowTab(false), out _, new Vector2(1f, 1f));
+            MakeButton(w, "Reforge", new Vector2(-60f, -118f), new Vector2(220f, 60f), new Color(0.4f, 0.28f, 0.2f), () => ShowTab(true), out _, new Vector2(1f, 1f));
+
+            _upgradesRoot = UiFactory.Stretch("Upgrades", w).gameObject;
             for (int i = 0; i < Upgrades.Tracks.Length; i++)
-                _cards.Add(BuildCard(w, Upgrades.Tracks[i], new Vector2(36f, -196f - i * 250f)));
+                _cards.Add(BuildCard(_upgradesRoot.transform, Upgrades.Tracks[i], new Vector2(36f, -196f - i * 250f)));
+
+            _reforgeRoot = UiFactory.Stretch("Reforge", w).gameObject;
+            Label(_reforgeRoot.transform, "Reroll the random prefix on your equipped gear. Higher rarities cost more but get bigger bonuses.",
+                new Vector2(36f, -186f), new Vector2(1030f, 30f), 22, new Color(1f, 1f, 1f, 0.6f));
+            for (int i = 0; i < PlayerProfile.EquipmentSlots.Length; i++)
+            {
+                int index = i;
+                var rt = UiFactory.MakeRect("Row", _reforgeRoot.transform, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -226f - i * 104f), new Vector2(1028f, 96f));
+                UiFactory.MakeImage(rt, "Row", new Color(0.11f, 0.09f, 0.1f, 1f));
+                var row = new ReforgeRow { Index = index };
+                row.Text = Label(rt, "", new Vector2(18f, -10f), new Vector2(760f, 80f), 22, Color.white);
+                row.Text.supportRichText = true;
+                row.Button = MakeButton(rt, "Reforge", new Vector2(-14f, -12f), new Vector2(220f, 72f), new Color(0.55f, 0.35f, 0.2f), () => Reforge(index), out row.Label, new Vector2(1f, 1f));
+                _rows.Add(row);
+            }
+            ShowTab(false);
             _root.SetActive(false);
         }
 
@@ -125,6 +154,31 @@ namespace DungeonSkills.UI
             else Refresh();
         }
 
+        void ShowTab(bool reforge)
+        {
+            _upgradesRoot.SetActive(!reforge);
+            _reforgeRoot.SetActive(reforge);
+        }
+
+        void Reforge(int index)
+        {
+            var p = Profile;
+            var stack = p.Equipment[index];
+            if (stack == null) return;
+            int cost = Prefix.ReforgeCost(stack.Item.Rarity);
+            if (!p.TrySpend(cost)) return;
+            string old = stack.PrefixData != null ? stack.PrefixData.Name : "None";
+            string next;
+            int guard = 0;
+            do next = Prefix.Roll(stack.Item, Rng); while (next == stack.Prefix && guard++ < 10);
+            stack.Prefix = next;
+            p.Equipment.Set(index, stack);
+            p.NotifyEquipmentChanged();
+            if (Hud.Instance != null) Hud.Instance.PickupFeed($"Reforged: {old} -> {stack.PrefixData?.Name}", new Color(1f, 0.75f, 0.4f));
+            if (PlayerController.Instance != null)
+                Combat.Shard.Burst(PlayerController.Instance.transform.position + Vector3.up, Visual.PaletteColor.Ember, 10, 4f);
+        }
+
         void Buy(UpgradeTrack track)
         {
             if (!Profile.TryBuyUpgrade(track)) return;
@@ -140,8 +194,27 @@ namespace DungeonSkills.UI
             _coins.text = $"{p.Coins} coins";
             var weapon = p.EquippedWeapon;
             _weapon.text = weapon != null
-                ? $"Equipped weapon: <b>{weapon.DisplayName}</b> ({weapon.WeaponDamage:0} dmg). It replaces your forged sword until you unequip it in your bag."
-                : "Equipped weapon: your forged sword.";
+                ? $"Weapon: <b>{weapon.Name}</b> (replaces your forged sword while equipped)"
+                : "Weapon: your forged sword (upgrade it below)";
+
+            foreach (var row in _rows)
+            {
+                var stack = p.Equipment[row.Index];
+                string slot = PlayerProfile.EquipmentSlotNames[row.Index];
+                if (stack == null)
+                {
+                    row.Text.text = $"<color=#8890a0>{slot}: empty</color>";
+                    row.Button.SetActive(false);
+                    continue;
+                }
+                var prefix = stack.PrefixData;
+                string bonus = prefix != null ? StatBlock.Lines(null, prefix.ScaledFor(stack.Item.Rarity), "").Replace("\n", "   ") : "";
+                row.Text.text = $"{slot}: <color=#{RarityInfo.Hex(stack.Item.Rarity)}><b>{stack.Name}</b></color>\n<size=19>{(bonus.Length > 0 ? bonus : "No prefix bonus")}</size>";
+                int cost = Prefix.ReforgeCost(stack.Item.Rarity);
+                row.Button.SetActive(true);
+                row.Label.text = $"Reforge ({cost})";
+                row.Button.GetComponent<Image>().color = p.Coins >= cost ? new Color(0.55f, 0.35f, 0.2f) : new Color(0.3f, 0.3f, 0.34f);
+            }
 
             foreach (var c in _cards)
             {

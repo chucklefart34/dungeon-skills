@@ -9,14 +9,57 @@ namespace DungeonSkills.Items
     {
         public ItemDefinition Item;
         public int Count;
+        /// <summary>Random prefix rolled on gear (Terraria-style). Null for materials.</summary>
+        public string Prefix;
+        /// <summary>Set when this came from a rare roll (for the RARE DROP! alert). Not saved.</summary>
+        [NonSerialized] public bool WasRare;
 
-        public ItemStack(ItemDefinition item, int count)
+        public ItemStack(ItemDefinition item, int count, string prefix = null)
         {
             Item = item;
             Count = count;
+            Prefix = prefix;
         }
 
-        public int TotalValue => Item != null ? Item.SellValue * Count : 0;
+        public Prefix PrefixData => Items.Prefix.Get(Prefix);
+
+        /// <summary>"Fierce Crystal Edge" for gear, plain name otherwise.</summary>
+        public string Name
+        {
+            get
+            {
+                var p = PrefixData;
+                return p != null && p.Id != "plain" ? $"{p.Name} {Item.DisplayName}" : Item.DisplayName;
+            }
+        }
+
+        /// <summary>Base stats plus the prefix bonus.</summary>
+        public StatBlock TotalStats
+        {
+            get
+            {
+                var s = new StatBlock();
+                s.Add(Item.Stats);
+                var p = PrefixData;
+                if (p != null) s.Add(p.ScaledFor(Item.Rarity));
+                return s;
+            }
+        }
+
+        /// <summary>Gear with good prefixes sells for more.</summary>
+        public int UnitValue
+        {
+            get
+            {
+                var p = PrefixData;
+                float mult = p == null ? 1f : 1f + 0.25f * p.Quality;
+                return Math.Max(1, (int)Math.Round(Item.SellValue * mult));
+            }
+        }
+
+        public int TotalValue => Item != null ? UnitValue * Count : 0;
+
+        public ItemStack Clone() => new ItemStack(Item, Count, Prefix);
     }
 
     /// <summary>
@@ -73,6 +116,24 @@ namespace DungeonSkills.Items
             return space;
         }
 
+        /// <summary>
+        /// Adds a stack, keeping its prefix. Gear (stack size 1) goes into an empty slot as-is.
+        /// Returns how many did NOT fit.
+        /// </summary>
+        public int AddStack(ItemStack stack)
+        {
+            if (stack == null || stack.Item == null) return 0;
+            if (stack.Item.MaxStack > 1 && string.IsNullOrEmpty(stack.Prefix)) return Add(stack.Item, stack.Count);
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (_slots[i] != null) continue;
+                _slots[i] = new ItemStack(stack.Item, 1, stack.Prefix);
+                Changed?.Invoke();
+                return stack.Count - 1;
+            }
+            return stack.Count;
+        }
+
         /// <summary>Adds as many as fit (filling existing stacks first). Returns how many did NOT fit.</summary>
         public int Add(ItemDefinition item, int count)
         {
@@ -117,7 +178,7 @@ namespace DungeonSkills.Items
         {
             var s = _slots[index];
             if (s == null || target == null || target == this) return false;
-            int left = target.Add(s.Item, s.Count);
+            int left = target.AddStack(s);
             if (left == s.Count) return false;
             if (left == 0) _slots[index] = null;
             else s.Count = left;
@@ -201,7 +262,7 @@ namespace DungeonSkills.Items
                 var s = _slots[i];
                 if (s == null) continue;
                 int keep = s.Count / 2;
-                lost.Add(new ItemStack(s.Item, s.Count - keep));
+                lost.Add(new ItemStack(s.Item, s.Count - keep, s.Prefix));
                 if (keep == 0) _slots[i] = null;
                 else s.Count = keep;
             }
@@ -212,7 +273,7 @@ namespace DungeonSkills.Items
         public List<ItemStack> Snapshot()
         {
             var list = new List<ItemStack>();
-            foreach (var s in _slots) if (s != null) list.Add(new ItemStack(s.Item, s.Count));
+            foreach (var s in _slots) if (s != null) list.Add(s.Clone());
             return list;
         }
 

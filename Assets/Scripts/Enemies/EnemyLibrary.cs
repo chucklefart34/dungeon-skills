@@ -28,7 +28,8 @@ namespace DungeonSkills.Enemies
             d.Height = 0.9f;
             d.BarHeight = 1.25f;
             d.BurstColor = PaletteColor.Slime;
-            d.Loot = new Items.LootTable().Item("slime_gel", 0.75f, 1, 2).Item("slime_core", 0.1f).Coins(1, 3);
+            d.Loot = new Items.LootTable().Item("slime_gel", 0.75f, 1, 2).Item("slime_core", 0.1f).Coins(1, 3)
+                .Item("slime_saber", 0.015f).Item("slime_charm", 0.01f).Item("slime_helmet", 0.012f).Item("slime_chest", 0.008f).Item("slime_boots", 0.012f);
             d.Xp = 6f;
         }));
 
@@ -52,7 +53,8 @@ namespace DungeonSkills.Enemies
             d.Height = 1f;
             d.BarHeight = 1.5f;
             d.BurstColor = PaletteColor.Crystal;
-            d.Loot = new Items.LootTable().Item("crystal_shard", 0.7f, 1, 2).Item("prismatic_shard", 0.05f).Coins(2, 5);
+            d.Loot = new Items.LootTable().Item("crystal_shard", 0.7f, 1, 2).Item("prismatic_shard", 0.05f).Coins(2, 5)
+                .Item("crystal_edge", 0.01f).Item("crystal_lens", 0.006f).Item("crystal_helmet", 0.003f).Item("crystal_chest", 0.002f).Item("crystal_boots", 0.003f);
             d.Xp = 8f;
         }));
 
@@ -75,7 +77,8 @@ namespace DungeonSkills.Enemies
             d.Height = 1f;
             d.BarHeight = 1.9f;
             d.BurstColor = PaletteColor.ShellDark;
-            d.Loot = new Items.LootTable().Item("bat_wing", 0.7f, 1, 2).Coins(1, 2);
+            d.Loot = new Items.LootTable().Item("bat_wing", 0.7f, 1, 2).Coins(1, 2)
+                .Item("bat_fang", 0.015f).Item("bat_charm", 0.01f);
             d.Xp = 5f;
         }));
 
@@ -101,7 +104,8 @@ namespace DungeonSkills.Enemies
             d.Height = 1.1f;
             d.BarHeight = 1.6f;
             d.BurstColor = PaletteColor.Slime;
-            d.Loot = new Items.LootTable().Item("glowcap_spore", 0.75f, 1, 3).Coins(1, 4);
+            d.Loot = new Items.LootTable().Item("glowcap_spore", 0.75f, 1, 3).Coins(1, 4)
+                .Item("glowcap_mace", 0.012f).Item("lucky_clover", 0.012f);
             d.Xp = 7f;
         }));
 
@@ -125,7 +129,9 @@ namespace DungeonSkills.Enemies
             d.Height = 1.6f;
             d.BarHeight = 2.1f;
             d.BurstColor = PaletteColor.StoneLight;
-            d.Loot = new Items.LootTable().Item("golem_fragment", 0.5f, 1, 2).Item("copper_ore", 0.5f, 1, 3).Item("iron_ore", 0.25f, 1, 2).Coins(4, 9);
+            d.Loot = new Items.LootTable().Item("golem_fragment", 0.5f, 1, 2).Item("copper_ore", 0.5f, 1, 3).Item("iron_ore", 0.25f, 1, 2).Coins(4, 9)
+                .Item("golem_maul", 0.01f).Item("golem_ring", 0.006f).Item("golem_helmet", 0.008f).Item("golem_chest", 0.005f).Item("golem_boots", 0.008f)
+                .Item("miner_helmet", 0.01f).Item("miner_boots", 0.01f);
             d.Xp = 15f;
         }));
 
@@ -154,7 +160,8 @@ namespace DungeonSkills.Enemies
             d.BarHeight = 3.6f;
             d.BurstColor = PaletteColor.Hurt;
             d.Loot = new Items.LootTable()
-                .Item("gemheart", 1f).Item("heartsplitter", 0.15f)
+                .Item("gemheart", 1f).Item("heartsplitter", 0.15f).Item("gemheart_amulet", 0.3f)
+                .Item("crystal_helmet", 0.12f).Item("crystal_chest", 0.08f).Item("crystal_boots", 0.12f).Item("golem_chest", 0.2f)
                 .Item("gold_nugget", 1f, 2, 4).Item("prismatic_shard", 0.8f, 1, 2).Item("iron_ore", 1f, 3, 6)
                 .Coins(80, 150);
             d.Xp = 250f;

@@ -93,40 +93,72 @@ namespace DungeonSkills.Items
 
         // ------------------------------------------------------------ Equipment
 
-        /// <summary>Equipped weapon item, or null to use your forged sword. Equipped gear is never lost.</summary>
-        public ItemDefinition EquippedWeapon { get; private set; }
+        /// <summary>
+        /// Worn gear: 0 weapon, 1 helmet, 2 chestplate, 3 boots, 4-6 accessories.
+        /// Equipped gear is never lost when you're knocked out.
+        /// </summary>
+        public Inventory Equipment { get; } = new Inventory("Equipment", 7);
+        public static readonly EquipSlot[] EquipmentSlots =
+            { EquipSlot.Weapon, EquipSlot.Helmet, EquipSlot.Chest, EquipSlot.Boots, EquipSlot.Accessory, EquipSlot.Accessory, EquipSlot.Accessory };
+        public static readonly string[] EquipmentSlotNames = { "Weapon", "Helmet", "Chest", "Boots", "Charm", "Charm", "Charm" };
         public event Action EquipmentChanged;
 
-        /// <summary>Equips the weapon in a slot; the previously equipped weapon goes into that slot.</summary>
-        public bool Equip(Inventory from, int slot)
+        public ItemStack EquippedWeapon => Equipment[0];
+
+        /// <summary>Equips the gear in a slot; whatever was worn there goes back into that slot.</summary>
+        public bool Equip(Inventory from, int index)
         {
-            var stack = from[slot];
-            if (stack == null || !stack.Item.IsWeapon) return false;
-            var previous = EquippedWeapon;
-            from.RemoveFromSlot(slot, 1);
-            if (previous != null) from.Set(slot, new ItemStack(previous, 1));
-            EquippedWeapon = stack.Item;
+            var stack = from[index];
+            if (stack == null || !stack.Item.IsGear || from == Equipment) return false;
+            int target = -1;
+            for (int i = 0; i < EquipmentSlots.Length; i++)
+            {
+                if (EquipmentSlots[i] != stack.Item.Slot) continue;
+                if (target < 0) target = i;
+                if (Equipment[i] == null) { target = i; break; }
+            }
+            if (target < 0) return false;
+            var previous = Equipment[target];
+            from.RemoveAt(index);
+            Equipment.Set(target, stack);
+            if (previous != null) from.Set(index, previous);
             EquipmentChanged?.Invoke();
             return true;
         }
 
-        /// <summary>Puts the equipped weapon back into the bag (or stash if the bag is full).</summary>
-        public bool Unequip()
+        /// <summary>Moves worn gear back to the bag (or the stash if the bag is full).</summary>
+        public bool Unequip(int equipIndex)
         {
-            if (EquippedWeapon == null) return false;
-            var target = RunBag.SpaceFor(EquippedWeapon) > 0 ? RunBag : Stash.SpaceFor(EquippedWeapon) > 0 ? Stash : null;
-            if (target == null) return false;
-            target.Add(EquippedWeapon, 1);
-            EquippedWeapon = null;
-            EquipmentChanged?.Invoke();
-            return true;
+            if (Equipment[equipIndex] == null) return false;
+            bool ok = Equipment.TransferTo(equipIndex, RunBag) || Equipment.TransferTo(equipIndex, Stash);
+            if (ok) EquipmentChanged?.Invoke();
+            return ok;
         }
 
-        public void LoadEquipped(ItemDefinition weapon)
+        /// <summary>Total stats from worn gear, prefixes and completed armour sets.</summary>
+        public StatBlock GearStats(out ArmorSet activeSet)
         {
-            EquippedWeapon = weapon != null && weapon.IsWeapon ? weapon : null;
-            EquipmentChanged?.Invoke();
+            var total = new StatBlock();
+            var seenAccessories = new System.Collections.Generic.HashSet<string>();
+            for (int i = 0; i < Equipment.Size; i++)
+            {
+                var s = Equipment[i];
+                if (s == null) continue;
+                if (s.Item.Slot == EquipSlot.Accessory && !seenAccessories.Add(s.Item.Id)) continue;  // duplicates don't stack
+                total.Add(s.TotalStats);
+            }
+            activeSet = null;
+            var h = Equipment[1]; var c = Equipment[2]; var b = Equipment[3];
+            if (h != null && c != null && b != null && !string.IsNullOrEmpty(h.Item.SetId) &&
+                h.Item.SetId == c.Item.SetId && c.Item.SetId == b.Item.SetId)
+            {
+                activeSet = ArmorSet.Get(h.Item.SetId);
+                if (activeSet != null) total.Add(activeSet.Bonus);
+            }
+            return total;
         }
+
+        public void NotifyEquipmentChanged() => EquipmentChanged?.Invoke();
 
         /// <summary>Current tier of each upgrade track (index = <see cref="Upgrades.Tracks"/> order).</summary>
         public int[] UpgradeTiers { get; } = new int[Upgrades.Tracks.Length];

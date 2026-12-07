@@ -16,6 +16,7 @@ namespace DungeonSkills.Core
             profile.Stash.Changed += MarkDirty;
             profile.RunBag.Changed += MarkDirty;
             profile.Pouch.Changed += MarkDirty;
+            profile.Equipment.Changed += MarkDirty;
             profile.CoinsChanged += MarkDirty;
             profile.UpgradesChanged += MarkDirty;
             profile.EquipmentChanged += MarkDirty;

@@ -132,7 +132,7 @@ namespace DungeonSkills.UI
             foreach (var s in stacks)
             {
                 string hex = ColorUtility.ToHtmlStringRGB(Items.RarityInfo.UiColor(s.Item.Rarity));
-                sb.Append($"  <color=#{hex}>{s.Count}x {s.Item.DisplayName}</color>\n");
+                sb.Append($"  <color=#{hex}>{s.Count}x {s.Name}</color>\n");
             }
             return sb.Length > 0 ? sb.ToString().TrimEnd('\n') : empty;
         }

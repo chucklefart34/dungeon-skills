@@ -18,11 +18,15 @@ namespace DungeonSkills.Mining
         public static readonly LootTable WoodenLoot = new LootTable()
             .Item("copper_ore", 0.6f, 2, 4).Item("iron_ore", 0.3f, 1, 2).Item("slime_core", 0.25f)
             .Item("crystal_shard", 0.4f, 1, 3).Item("prismatic_shard", 0.1f).Item("gold_nugget", 0.15f)
+            .Item("lucky_clover", 0.06f).Item("miners_lamp", 0.05f).Item("miner_chest", 0.05f).Item("miner_helmet", 0.04f).Item("miner_boots", 0.04f)
+            .Item("slime_saber", 0.05f).Item("bat_fang", 0.04f).Item("slime_charm", 0.05f).Item("bat_charm", 0.03f)
             .Coins(10, 25);
 
         public static readonly LootTable OrnateLoot = new LootTable()
             .Item("prismatic_shard", 1f, 1, 2).Item("gold_nugget", 1f, 1, 3).Item("iron_ore", 0.8f, 2, 4)
             .Item("slime_core", 0.5f, 1, 2).Item("crystal_shard", 0.6f, 2, 4)
+            .Item("crystal_edge", 0.12f).Item("golem_maul", 0.1f).Item("crystal_lens", 0.12f).Item("golem_ring", 0.12f).Item("gold_ring", 0.1f)
+            .Item("golem_helmet", 0.08f).Item("golem_boots", 0.08f).Item("crystal_helmet", 0.05f).Item("crystal_boots", 0.05f)
             .Coins(40, 80);
 
         Transform _lid;

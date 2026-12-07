@@ -13,7 +13,7 @@ namespace DungeonSkills.Core
     /// </summary>
     public static class SaveSystem
     {
-        public const int Version = 2;
+        public const int Version = 3;
 
         [Serializable]
         class SlotData
@@ -21,6 +21,7 @@ namespace DungeonSkills.Core
             public int Slot;
             public string Id;
             public int Count;
+            public string Prefix;
         }
 
         [Serializable]
@@ -37,6 +38,7 @@ namespace DungeonSkills.Core
             public List<SlotData> Stash = new List<SlotData>();
             public List<SlotData> Bag = new List<SlotData>();
             public List<SlotData> Pouch = new List<SlotData>();
+            public List<SlotData> Equipment = new List<SlotData>();
         }
 
         public static string FilePath => Path.Combine(Application.persistentDataPath, "save.json");
@@ -54,12 +56,13 @@ namespace DungeonSkills.Core
                     InRun = p.InRun,
                     Tiers = (int[])p.UpgradeTiers.Clone(),
                     SkillXp = (int[])p.SkillXp.Clone(),
-                    EquippedWeapon = p.EquippedWeapon != null ? p.EquippedWeapon.Id : "",
+                    EquippedWeapon = "",
                     Animal = p.Animal
                 };
                 Write(p.Stash, data.Stash);
                 Write(p.RunBag, data.Bag);
                 Write(p.Pouch, data.Pouch);
+                Write(p.Equipment, data.Equipment);
 
                 string json = JsonUtility.ToJson(data, true);
                 string tmp = FilePath + ".tmp";
@@ -87,12 +90,18 @@ namespace DungeonSkills.Core
                 Read(p.Stash, data.Stash);
                 Read(p.RunBag, data.Bag);
                 Read(p.Pouch, data.Pouch);
+                Read(p.Equipment, data.Equipment);
                 if (data.Tiers != null)
                     for (int i = 0; i < data.Tiers.Length && i < Upgrades.Tracks.Length; i++)
                         p.SetTier(Upgrades.Tracks[i], data.Tiers[i]);
                 p.LoadSkillXp(data.SkillXp);
                 p.Animal = data.Animal ?? "";
-                if (!string.IsNullOrEmpty(data.EquippedWeapon)) p.LoadEquipped(ItemDatabase.Get(data.EquippedWeapon));
+                // Saves from before the gear update stored a single equipped weapon id.
+                if (!string.IsNullOrEmpty(data.EquippedWeapon) && p.Equipment[0] == null)
+                {
+                    var old = ItemDatabase.Get(data.EquippedWeapon);
+                    if (old != null && old.IsWeapon) p.Equipment.Set(0, new ItemStack(old, 1, "sharp"));
+                }
                 interruptedRun = data.InRun;
                 return true;
             }
@@ -113,7 +122,7 @@ namespace DungeonSkills.Core
             for (int i = 0; i < inv.Size; i++)
             {
                 var s = inv[i];
-                if (s != null && s.Item != null) list.Add(new SlotData { Slot = i, Id = s.Item.Id, Count = s.Count });
+                if (s != null && s.Item != null) list.Add(new SlotData { Slot = i, Id = s.Item.Id, Count = s.Count, Prefix = s.Prefix ?? "" });
             }
         }
 
@@ -124,7 +133,9 @@ namespace DungeonSkills.Core
             {
                 var item = ItemDatabase.Get(d.Id);
                 if (item == null || d.Count <= 0) continue;   // item removed from the game: skip it
-                inv.Set(d.Slot, new ItemStack(item, Mathf.Min(d.Count, item.MaxStack)));
+                string prefix = string.IsNullOrEmpty(d.Prefix) ? null : d.Prefix;
+                if (item.IsGear && prefix == null) prefix = "plain";
+                inv.Set(d.Slot, new ItemStack(item, Mathf.Min(d.Count, item.MaxStack), prefix));
             }
         }
     }

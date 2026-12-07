@@ -67,15 +67,88 @@ namespace DungeonSkills.Items
             Add("gemheart", "Gemheart", Rarity.Epic, IconShape.Gem, PaletteColor.Hurt, PaletteColor.Gold, 150,
                 "The core of a Gemheart Golem. Required for the finest forge work.");
 
-            var blade = Add("heartsplitter", "Heartsplitter", Rarity.Legendary, IconShape.Blade, PaletteColor.Gold, PaletteColor.Crystal, 600,
-                "A rare drop from the Gemheart Golem. 52 damage, +20% crit chance. Every third swing releases a crystal shockwave.");
-            blade.Category = ItemCategory.Equipment;
-            blade.MaxStack = 1;
-            blade.WeaponDamage = 52f;
-            blade.WeaponCrit = 0.2f;
+            // ---------------- Weapons
+            Gear("slime_saber", "Slime Saber", Rarity.Common, EquipSlot.Weapon, "SWORD", null, IconShape.Blade, PaletteColor.Slime, PaletteColor.Slime, 25,
+                new StatBlock { Damage = 16, Strength = 5 }, "Still a little sticky.").BladeColor = PaletteColor.Slime;
+            Gear("bat_fang", "Bat Fang", Rarity.Uncommon, EquipSlot.Weapon, "DAGGER", null, IconShape.Blade, PaletteColor.ShellDark, PaletteColor.Cream, 45,
+                new StatBlock { Damage = 14, AttackSpeed = 25, CritChance = 5 }, "Light and very fast.").BladeColor = PaletteColor.Cream;
+            Gear("glowcap_mace", "Glowcap Mace", Rarity.Uncommon, EquipSlot.Weapon, "MACE", null, IconShape.Blade, PaletteColor.Wood, PaletteColor.Slime, 50,
+                new StatBlock { Damage = 22, Strength = 12, AttackSpeed = -10 }, "Hits hard, swings slow.").BladeColor = PaletteColor.Slime;
+            Gear("crystal_edge", "Crystal Edge", Rarity.Rare, EquipSlot.Weapon, "SWORD", null, IconShape.Blade, PaletteColor.CrystalDeep, PaletteColor.Crystal, 120,
+                new StatBlock { Damage = 27, CritChance = 10, CritDamage = 25 }, "Rings when it strikes.").BladeColor = PaletteColor.Crystal;
+            Gear("golem_maul", "Golem Maul", Rarity.Rare, EquipSlot.Weapon, "HAMMER", null, IconShape.Blade, PaletteColor.StoneDark, PaletteColor.StoneLight, 130,
+                new StatBlock { Damage = 36, Strength = 22, AttackSpeed = -20 }, "A boulder on a stick.").BladeColor = PaletteColor.StoneLight;
+            var voidreaver = Gear("voidreaver", "Voidreaver", Rarity.Epic, EquipSlot.Weapon, "SWORD", null, IconShape.Blade, PaletteColor.ShellDark, PaletteColor.Portal, 400,
+                new StatBlock { Damage = 44, Strength = 30, CritDamage = 40, MagicFind = 5 }, "Found only on Hard and Nightmare.");
+            voidreaver.BladeColor = PaletteColor.Portal;
+            voidreaver.BladeScale = 1.2f;
+            var blade = Gear("heartsplitter", "Heartsplitter", Rarity.Legendary, EquipSlot.Weapon, "SWORD", null, IconShape.Blade, PaletteColor.Gold, PaletteColor.Crystal, 600,
+                new StatBlock { Damage = 52, Strength = 25, CritChance = 20, CritDamage = 50 }, "A rare drop from the Gemheart Golem.");
             blade.Special = WeaponSpecial.Shockwave;
+            blade.Ability = "Ability: Crystal Shockwave. Every third swing releases a shockwave around you.";
             blade.BladeColor = PaletteColor.Crystal;
             blade.BladeScale = 1.35f;
+
+            // ---------------- Armour sets
+            ArmorPiece("slime", "Slime", Rarity.Common, PaletteColor.Slime, 20, new[]
+            {
+                new StatBlock { Health = 15, Defense = 5 }, new StatBlock { Health = 30, Defense = 10 }, new StatBlock { Health = 10, Defense = 4, Speed = 3 }
+            });
+            ArmorPiece("miner", "Miner's", Rarity.Uncommon, PaletteColor.Copper, 45, new[]
+            {
+                new StatBlock { Defense = 8, MiningSpeed = 15 }, new StatBlock { Defense = 15, MiningFortune = 10 }, new StatBlock { Defense = 6, MiningSpeed = 10 }
+            });
+            ArmorPiece("golem", "Golem", Rarity.Rare, PaletteColor.StoneLight, 110, new[]
+            {
+                new StatBlock { Health = 25, Defense = 20 }, new StatBlock { Health = 50, Defense = 35 }, new StatBlock { Health = 20, Defense = 15 }
+            });
+            ArmorPiece("crystal", "Crystal", Rarity.Epic, PaletteColor.Crystal, 260, new[]
+            {
+                new StatBlock { Defense = 10, CritChance = 6, CritDamage = 15 }, new StatBlock { Defense = 18, CritDamage = 30, Strength = 10 }, new StatBlock { Defense = 8, CritChance = 4, Speed = 8 }
+            });
+
+            // ---------------- Accessories
+            Gear("lucky_clover", "Lucky Clover", Rarity.Common, EquipSlot.Accessory, "ACCESSORY", null, IconShape.Charm, PaletteColor.Leaf, PaletteColor.LeafLight, 20,
+                new StatBlock { MagicFind = 3 }, "Four leaves, as it should be.");
+            Gear("slime_charm", "Slime Charm", Rarity.Common, EquipSlot.Accessory, "ACCESSORY", null, IconShape.Charm, PaletteColor.Slime, PaletteColor.White, 20,
+                new StatBlock { Health = 12 }, "Wobbles reassuringly.");
+            Gear("bat_charm", "Bat Wing Charm", Rarity.Uncommon, EquipSlot.Accessory, "ACCESSORY", null, IconShape.Charm, PaletteColor.ShellDark, PaletteColor.Shell, 40,
+                new StatBlock { Speed = 6 }, "Feels like it wants to fly.");
+            Gear("miners_lamp", "Miner's Lamp", Rarity.Uncommon, EquipSlot.Accessory, "ACCESSORY", null, IconShape.Charm, PaletteColor.MetalDark, PaletteColor.Ember, 45,
+                new StatBlock { MiningSpeed = 15, MiningFortune = 5 }, "Lights up every vein.");
+            Gear("crystal_lens", "Crystal Lens", Rarity.Rare, EquipSlot.Accessory, "ACCESSORY", null, IconShape.Ring, PaletteColor.Gold, PaletteColor.Crystal, 90,
+                new StatBlock { CritChance = 5, CritDamage = 10 }, "Shows you the weak spots.");
+            Gear("golem_ring", "Golem Core Ring", Rarity.Rare, EquipSlot.Accessory, "ACCESSORY", null, IconShape.Ring, PaletteColor.StoneDark, PaletteColor.Crystal, 90,
+                new StatBlock { Defense = 15, Health = 15 }, "Heavy, warm, humming.");
+            Gear("gold_ring", "Gold Ring", Rarity.Rare, EquipSlot.Accessory, "ACCESSORY", null, IconShape.Ring, PaletteColor.Gold, PaletteColor.FlowerRed, 110,
+                new StatBlock { MagicFind = 6 }, "Fortune favours the shiny.");
+            Gear("gemheart_amulet", "Gemheart Amulet", Rarity.Epic, EquipSlot.Accessory, "ACCESSORY", null, IconShape.Charm, PaletteColor.Gold, PaletteColor.Hurt, 300,
+                new StatBlock { Strength = 15, CritDamage = 20, Health = 20 }, "Dropped by the Gemheart Golem.");
+            Gear("void_talisman", "Void Talisman", Rarity.Epic, EquipSlot.Accessory, "ACCESSORY", null, IconShape.Charm, PaletteColor.ShellDark, PaletteColor.Portal, 320,
+                new StatBlock { MagicFind = 10, Strength = 10 }, "Found only on Hard and Nightmare.");
+        }
+
+        static ItemDefinition Gear(string id, string name, Rarity rarity, EquipSlot slot, string typeName, string setId, IconShape shape,
+            PaletteColor color, PaletteColor accent, int value, StatBlock stats, string description)
+        {
+            var d = Add(id, name, rarity, shape, color, accent, value, description);
+            d.Category = ItemCategory.Equipment;
+            d.MaxStack = 1;
+            d.Slot = slot;
+            d.TypeName = typeName;
+            d.SetId = setId;
+            d.Stats = stats;
+            return d;
+        }
+
+        static void ArmorPiece(string setId, string prefix, Rarity rarity, PaletteColor color, int value, StatBlock[] stats)
+        {
+            var set = ArmorSet.Get(setId);
+            string bonus = set != null ? $"Full set bonus ({set.Name}): {set.BonusText}" : null;
+            var h = Gear(setId + "_helmet", $"{prefix} Helmet", rarity, EquipSlot.Helmet, "HELMET", setId, IconShape.Helmet, color, PaletteColor.MetalDark, value, stats[0], "Part of a set.");
+            var c = Gear(setId + "_chest", $"{prefix} Chestplate", rarity, EquipSlot.Chest, "CHESTPLATE", setId, IconShape.Chestplate, color, PaletteColor.MetalDark, value + value / 2, stats[1], "Part of a set.");
+            var b = Gear(setId + "_boots", $"{prefix} Boots", rarity, EquipSlot.Boots, "BOOTS", setId, IconShape.Boot, color, PaletteColor.MetalDark, value, stats[2], "Part of a set.");
+            h.Ability = c.Ability = b.Ability = bonus;
         }
 
         static ItemDefinition Add(string id, string name, Rarity rarity, IconShape shape, PaletteColor color, PaletteColor accent, int value, string description)

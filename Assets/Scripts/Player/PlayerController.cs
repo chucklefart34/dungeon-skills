@@ -100,28 +100,43 @@ namespace DungeonSkills.Player
             var pick = Upgrades.Pickaxe.Current(profile.Tier(Upgrades.Pickaxe));
             int armorTier = profile.Tier(Upgrades.Armor);
             var armor = Upgrades.Armor.Current(armorTier);
+            var gear = profile.GearStats(out var set);
             var weapon = profile.EquippedWeapon;
             int combat = profile.SkillLevel(Progression.SkillType.Combat);
             int mining = profile.SkillLevel(Progression.SkillType.Mining);
-
-            float baseDamage = weapon != null ? weapon.WeaponDamage : sword.Value;
             var animal = Animal;
-            Stats.Damage = baseDamage * Progression.SkillInfo.CombatDamageMult(combat) * animal.Damage;
-            Stats.MoveSpeed = 6.5f * animal.MoveSpeed;
-            Stats.AttackSpeed = animal.AttackSpeed;
+            GearStats = gear;
+            ActiveSet = set;
+
+            // SkyBlock-style damage: weapon damage scaled by Strength, then crits.
+            float weaponDamage = weapon != null ? gear.Damage : sword.Value + gear.Damage;
+            Stats.Damage = weaponDamage * (1f + gear.Strength / 100f) * Progression.SkillInfo.CombatDamageMult(combat) * animal.Damage;
+            Stats.CritChance = Mathf.Clamp01((12f + gear.CritChance) / 100f + Progression.SkillInfo.CombatCritBonus(combat));
+            Stats.CritMultiplier = 1f + (50f + gear.CritDamage) / 100f;
+            Stats.Special = weapon != null ? weapon.Item.Special : WeaponSpecial.None;
+            Stats.MoveSpeed = 6.5f * animal.MoveSpeed * Mathf.Max(0.5f, 1f + gear.Speed / 100f);
+            Stats.AttackSpeed = animal.AttackSpeed * Mathf.Max(0.4f, 1f + gear.AttackSpeed / 100f);
             Stats.Ranged = animal.RangedAttack;
-            Health.DamageTakenMult = animal.DamageTaken;
+            Stats.Defense = gear.Defense;
+            Stats.MagicFind = gear.MagicFind;
+            Stats.MiningFortune = gear.MiningFortune;
+            Health.DamageTakenMult = animal.DamageTaken * Stats.ReduceIncoming(1f);
             Items.LootPickup.MagnetMultiplier = animal.LootMagnet;
+            Items.LootModifiers.PlayerMagicFind = gear.MagicFind;
             profile.FavoredSkill = animal.FavoredSkill;
-            Stats.CritChance = 0.12f + (weapon != null ? weapon.WeaponCrit : 0f) + Progression.SkillInfo.CombatCritBonus(combat);
-            Stats.Special = weapon != null ? weapon.Special : WeaponSpecial.None;
+
             float fraction = Health.Max > 0f ? Health.Current / Health.Max : 1f;
-            Stats.MaxHealth = Mathf.Round(armor.Value * animal.MaxHealth);
+            Stats.MaxHealth = Mathf.Round((armor.Value + gear.Health) * animal.MaxHealth);
             Health.SetMax(Stats.MaxHealth, true);
             if (!IsDead) Health.SetFraction(fraction);
-            if (Mining != null) Mining.SwingTime = pick.Value * Progression.SkillInfo.MiningSpeedMult(mining) / animal.MiningSpeed;
-            Avatar.SetGear(weapon != null ? weapon.BladeColor : sword.Color, armor.Color, armorTier > 0, weapon != null ? weapon.BladeScale : 1f);
+            if (Mining != null)
+                Mining.SwingTime = pick.Value * Progression.SkillInfo.MiningSpeedMult(mining) / animal.MiningSpeed / Mathf.Max(0.5f, 1f + gear.MiningSpeed / 100f);
+            Avatar.SetGear(weapon != null ? weapon.Item.BladeColor : sword.Color, armor.Color, armorTier > 0, weapon != null ? weapon.Item.BladeScale : 1f);
         }
+
+        /// <summary>Stats from worn gear (for the UI).</summary>
+        public StatBlock GearStats { get; private set; } = new StatBlock();
+        public ArmorSet ActiveSet { get; private set; }
 
         /// <summary>Switches to a different animal: new body, new stats, new ability.</summary>
         public void SetAnimal(AnimalDefinition animal, PlayerProfile profile)

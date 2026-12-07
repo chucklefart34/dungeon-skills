@@ -97,6 +97,46 @@ namespace DungeonSkills.Items
                     list.Add(new Poly(new[] { V(0.08f, 0.1f), V(0.14f, 0.06f), V(0.26f, 0.2f), V(0.2f, 0.24f) }, Palette.Get(PaletteColor.Leather)));
                     break;
                 }
+                case IconShape.Helmet:
+                {
+                    list.Add(new Poly(new[] { V(0.16f, 0.3f), V(0.2f, 0.62f), V(0.36f, 0.82f), V(0.64f, 0.82f), V(0.8f, 0.62f), V(0.84f, 0.3f), V(0.66f, 0.3f), V(0.62f, 0.46f), V(0.38f, 0.46f), V(0.34f, 0.3f) }, main));
+                    list.Add(new Poly(new[] { V(0.2f, 0.62f), V(0.36f, 0.82f), V(0.5f, 0.82f), V(0.5f, 0.5f), V(0.3f, 0.5f) }, Light(main, 0.25f)));
+                    list.Add(new Poly(new[] { V(0.16f, 0.24f), V(0.34f, 0.24f), V(0.34f, 0.3f), V(0.16f, 0.3f) }, accent));
+                    list.Add(new Poly(new[] { V(0.66f, 0.24f), V(0.84f, 0.24f), V(0.84f, 0.3f), V(0.66f, 0.3f) }, accent));
+                    break;
+                }
+                case IconShape.Chestplate:
+                {
+                    list.Add(new Poly(new[] { V(0.14f, 0.7f), V(0.34f, 0.84f), V(0.42f, 0.74f), V(0.58f, 0.74f), V(0.66f, 0.84f), V(0.86f, 0.7f), V(0.76f, 0.52f), V(0.72f, 0.14f), V(0.28f, 0.14f), V(0.24f, 0.52f) }, main));
+                    list.Add(new Poly(new[] { V(0.42f, 0.74f), V(0.5f, 0.6f), V(0.58f, 0.74f) }, Dark(main, 0.35f)));
+                    list.Add(new Poly(new[] { V(0.3f, 0.5f), V(0.5f, 0.58f), V(0.5f, 0.2f), V(0.3f, 0.2f) }, Light(main, 0.2f)));
+                    list.Add(new Poly(new[] { V(0.28f, 0.14f), V(0.72f, 0.14f), V(0.72f, 0.22f), V(0.28f, 0.22f) }, accent));
+                    break;
+                }
+                case IconShape.Boot:
+                {
+                    list.Add(new Poly(new[] { V(0.3f, 0.86f), V(0.58f, 0.86f), V(0.58f, 0.4f), V(0.84f, 0.32f), V(0.86f, 0.14f), V(0.28f, 0.14f) }, main));
+                    list.Add(new Poly(new[] { V(0.3f, 0.86f), V(0.44f, 0.86f), V(0.44f, 0.3f), V(0.3f, 0.3f) }, Light(main, 0.2f)));
+                    list.Add(new Poly(new[] { V(0.28f, 0.14f), V(0.86f, 0.14f), V(0.86f, 0.2f), V(0.28f, 0.2f) }, accent));
+                    list.Add(new Poly(new[] { V(0.28f, 0.78f), V(0.6f, 0.78f), V(0.6f, 0.86f), V(0.28f, 0.86f) }, accent));
+                    break;
+                }
+                case IconShape.Ring:
+                {
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.42f), 0.3f, 0.3f, 12, 0f), main));
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.42f), 0.19f, 0.19f, 12, 0f), new Color(0f, 0f, 0f, 0f)));
+                    list.Add(new Poly(new[] { V(0.5f, 0.92f), V(0.64f, 0.76f), V(0.5f, 0.62f), V(0.36f, 0.76f) }, accent));
+                    list.Add(new Poly(new[] { V(0.5f, 0.92f), V(0.5f, 0.62f), V(0.36f, 0.76f) }, Light(accent, 0.35f)));
+                    break;
+                }
+                case IconShape.Charm:
+                {
+                    list.Add(new Poly(new[] { V(0.46f, 0.9f), V(0.54f, 0.9f), V(0.54f, 0.72f), V(0.46f, 0.72f) }, Palette.Get(PaletteColor.Leather)));
+                    list.Add(new Poly(new[] { V(0.5f, 0.74f), V(0.78f, 0.5f), V(0.5f, 0.12f), V(0.22f, 0.5f) }, main));
+                    list.Add(new Poly(new[] { V(0.5f, 0.74f), V(0.5f, 0.12f), V(0.22f, 0.5f) }, Light(main, 0.25f)));
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.46f), 0.1f, 0.1f, 6, 0f), accent));
+                    break;
+                }
                 default: // Chunk
                 {
                     list.Add(new Poly(new[] { V(0.2f, 0.3f), V(0.42f, 0.14f), V(0.72f, 0.2f), V(0.86f, 0.46f), V(0.7f, 0.78f), V(0.38f, 0.82f), V(0.14f, 0.58f) }, main));
@@ -145,8 +185,11 @@ namespace DungeonSkills.Items
                 for (int i = polys.Count - 1; i >= 0; i--)
                 {
                     if (!Inside(p, polys[i].Points)) continue;
-                    px[y * Size + x] = polys[i].Color;
-                    mask[y * Size + x] = true;
+                    if (polys[i].Color.a > 0.01f)
+                    {
+                        px[y * Size + x] = polys[i].Color;
+                        mask[y * Size + x] = true;
+                    }
                     break;
                 }
             }
