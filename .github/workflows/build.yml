@@ -16,7 +16,7 @@ on:
       ios_runner:
         description: Mac runner for iOS (macos-15-intel, macos-15, macos-14)
         type: string
-        default: macos-15-intel
+        default: macos-15
 
 permissions:
   contents: write
@@ -110,7 +110,7 @@ jobs:
     needs: windows
     # Only on manual runs with 'ios' ticked.
     if: ${{ !cancelled() && inputs.ios && (needs.windows.result == 'success' || needs.windows.result == 'skipped') }}
-    runs-on: ${{ inputs.ios_runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.ios_runner || 'macos-15' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
