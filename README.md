@@ -25,6 +25,9 @@ Assets/Scripts/
   Editor/      Project setup (URP, materials, scene) + CI build entry points
 ```
 
+### Font
+The UI uses **Fredoka** (SemiBold instance), licensed under the SIL Open Font License. See `Assets/Resources/Fonts/GameFont-OFL.txt`.
+
 ### Art pipeline
 All models use one shared palette texture: each face's UVs point at a colour cell. One material for nearly everything keeps draw calls low on mobile and the style consistent. Models are generated in code for now. Blender models can replace any `PropFactory` mesh later by UV-mapping to the same palette.
 

@@ -13,6 +13,9 @@ namespace DungeonSkills.UI
         {
             get
             {
+                // Fredoka SemiBold (SIL Open Font License, see Resources/Fonts/GameFont-OFL.txt):
+                // rounded and friendly, readable at small sizes on phones.
+                if (_font == null) _font = Resources.Load<Font>("Fonts/GameFont");
                 if (_font == null) _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 return _font;
             }
