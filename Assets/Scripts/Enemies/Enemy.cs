@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DungeonSkills.Combat;
+using DungeonSkills.Items;
 using DungeonSkills.Player;
 using UnityEngine;
 using Random = UnityEngine.Random;
@@ -20,6 +21,7 @@ namespace DungeonSkills.Enemies
 
         enum State { Idle, Chase, Windup, Attack, Recover, Stagger, Return, Dead }
 
+        static readonly System.Random LootRng = new System.Random();
         static readonly Color WindupTint = new Color(1.8f, 0.7f, 0.6f, 1f);
 
         public EnemyDefinition Def { get; private set; }
@@ -312,6 +314,7 @@ namespace DungeonSkills.Enemies
             SetState(State.Dead);
             _cc.enabled = false;
             Shard.Burst(transform.position + Vector3.up * 0.5f, Def.BurstColor, 10, 5f);
+            LootPickup.Drop(Def.Loot, transform.position, LootRng);
             Killed?.Invoke(this);
         }
     }

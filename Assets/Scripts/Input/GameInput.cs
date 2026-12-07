@@ -23,6 +23,9 @@ namespace DungeonSkills.Input
         /// <summary>True while the on-screen touch controls are shown. Disables mouse aiming/clicking.</summary>
         public static bool TouchControlsActive;
 
+        /// <summary>True while a menu (inventory, stash...) is open: gameplay input is ignored.</summary>
+        public static bool UIBlocking;
+
         static bool _uiInteract, _uiAttack, _uiDodge;
 
         public static void PressInteract() => _uiInteract = true;
@@ -56,6 +59,7 @@ namespace DungeonSkills.Input
                 if (UnityEngine.Input.GetKey(KeyCode.A) || UnityEngine.Input.GetKey(KeyCode.LeftArrow)) v.x -= 1f;
 #endif
                 v += VirtualStick;
+                if (UIBlocking) return Vector2.zero;
                 return Vector2.ClampMagnitude(v, 1f);
             }
         }
@@ -73,6 +77,7 @@ namespace DungeonSkills.Input
 #elif ENABLE_LEGACY_INPUT_MANAGER
             if (UnityEngine.Input.GetKeyDown(KeyCode.E)) pressed = true;
 #endif
+            if (UIBlocking) return false;
             return pressed;
         }
 
@@ -92,6 +97,7 @@ namespace DungeonSkills.Input
             if (UnityEngine.Input.GetKeyDown(KeyCode.J)) pressed = true;
             if (!TouchControlsActive && UnityEngine.Input.GetMouseButtonDown(0) && !PointerOverUI()) pressed = true;
 #endif
+            if (UIBlocking) return false;
             return pressed;
         }
 
@@ -108,6 +114,7 @@ namespace DungeonSkills.Input
 #elif ENABLE_LEGACY_INPUT_MANAGER
             if (UnityEngine.Input.GetKeyDown(KeyCode.Space) || UnityEngine.Input.GetKeyDown(KeyCode.LeftShift) || UnityEngine.Input.GetKeyDown(KeyCode.K)) pressed = true;
 #endif
+            if (UIBlocking) return false;
             return pressed;
         }
 
@@ -155,6 +162,42 @@ namespace DungeonSkills.Input
                 y = UnityEngine.Input.mouseScrollDelta.y;
 #endif
                 return Mathf.Abs(y) > 0.01f ? Mathf.Sign(y) : 0f;
+            }
+        }
+
+        /// <summary>I / Tab / gamepad Y opens or closes the bag.</summary>
+        public static bool ToggleInventoryPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var k = Keyboard.current;
+                var g = Gamepad.current;
+                return (k != null && (k.iKey.wasPressedThisFrame || k.tabKey.wasPressedThisFrame)) ||
+                       (g != null && g.buttonNorth.wasPressedThisFrame);
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                return UnityEngine.Input.GetKeyDown(KeyCode.I) || UnityEngine.Input.GetKeyDown(KeyCode.Tab);
+#else
+                return false;
+#endif
+            }
+        }
+
+        /// <summary>Escape / E / gamepad B closes menus.</summary>
+        public static bool CancelPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var k = Keyboard.current;
+                var g = Gamepad.current;
+                return (k != null && (k.escapeKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame)) ||
+                       (g != null && g.buttonEast.wasPressedThisFrame);
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                return UnityEngine.Input.GetKeyDown(KeyCode.Escape) || UnityEngine.Input.GetKeyDown(KeyCode.E);
+#else
+                return false;
+#endif
             }
         }
 

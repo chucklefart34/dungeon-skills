@@ -1,0 +1,206 @@
+using System.Collections.Generic;
+using DungeonSkills.Player;
+using DungeonSkills.UI;
+using DungeonSkills.Visual;
+using UnityEngine;
+
+namespace DungeonSkills.Items
+{
+    /// <summary>
+    /// Loot lying in the world. Pops out of enemies/chests, then flies to the player when
+    /// they get close and goes into the Run Bag automatically (no button needed on mobile).
+    /// Better items get a coloured light beam so they stand out.
+    /// </summary>
+    public class LootPickup : MonoBehaviour
+    {
+        const float MagnetRange = 2.6f;
+        const float CollectRange = 0.7f;
+        const float Lifetime = 180f;
+
+        static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>();
+        static float _lastFullWarning = -10f;
+
+        ItemDefinition _item;
+        int _count, _coins;
+        Vector3 _velocity;
+        float _age, _groundY, _retryTime;
+        bool _landed, _magnet;
+        Transform _model;
+
+        /// <summary>Spills a loot table's results around a point.</summary>
+        public static void Drop(LootTable table, Vector3 position, System.Random rng)
+        {
+            if (table == null) return;
+            var stacks = table.Roll(rng, out int coins);
+            foreach (var s in stacks) SpawnItem(s.Item, s.Count, position);
+            if (coins > 0) SpawnCoins(coins, position);
+        }
+
+        public static LootPickup SpawnItem(ItemDefinition item, int count, Vector3 position)
+        {
+            var p = Create(position, ItemMesh(item), item.Rarity >= Rarity.Uncommon ? item.Rarity : (Rarity?)null);
+            p._item = item;
+            p._count = count;
+            return p;
+        }
+
+        public static LootPickup SpawnCoins(int amount, Vector3 position)
+        {
+            var p = Create(position, CoinMesh(), null);
+            p._coins = amount;
+            return p;
+        }
+
+        static LootPickup Create(Vector3 position, Mesh mesh, Rarity? beam)
+        {
+            var go = new GameObject("Loot");
+            go.transform.position = position + Vector3.up * 0.6f;
+            var p = go.AddComponent<LootPickup>();
+            p._model = SceneUtil.MeshObject("Model", mesh, go.transform, Vector3.zero, Random.Range(0f, 360f), 1f, null, true).transform;
+            if (beam.HasValue)
+                SceneUtil.MeshObject("Beam", BeamMesh(RarityInfo.BeamColor(beam.Value)), go.transform, Vector3.zero, 0f, 1f, LowPolyMaterials.Glow, false);
+            Vector2 r = Random.insideUnitCircle.normalized * Random.Range(1.2f, 2.6f);
+            p._velocity = new Vector3(r.x, Random.Range(5f, 7f), r.y);
+            p._groundY = position.y + 0.25f;
+            return p;
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            _age += dt;
+            if (_age > Lifetime) { Destroy(gameObject); return; }
+
+            var player = PlayerController.Instance;
+            Vector3 target = player != null ? player.transform.position + Vector3.up * 0.7f : transform.position;
+            float dist = player != null ? Vector3.Distance(transform.position, target) : float.MaxValue;
+
+            if (!_magnet && _landed && _age > 0.5f && dist < MagnetRange && player != null && !player.IsDead && Time.time >= _retryTime)
+            {
+                if (CanFit()) _magnet = true;
+                else
+                {
+                    _retryTime = Time.time + 1f;
+                    if (Time.time - _lastFullWarning > 4f && Hud.Instance != null)
+                    {
+                        _lastFullWarning = Time.time;
+                        Hud.Instance.Toast("Your Run Bag is full!\nStore items in the Stash, or discard some (I / Tab).", 2.5f);
+                    }
+                }
+            }
+
+            if (_magnet)
+            {
+                float speed = 6f + _age * 4f;
+                transform.position = Vector3.MoveTowards(transform.position, target, speed * dt);
+                if (dist < CollectRange) Collect();
+                return;
+            }
+
+            if (!_landed)
+            {
+                _velocity += Vector3.down * 22f * dt;
+                Vector3 p = transform.position + _velocity * dt;
+                if (p.y <= _groundY && _velocity.y < 0f)
+                {
+                    p.y = _groundY;
+                    if (_velocity.y < -3f) _velocity = new Vector3(_velocity.x * 0.4f, -_velocity.y * 0.3f, _velocity.z * 0.4f);
+                    else _landed = true;
+                }
+                transform.position = p;
+            }
+            _model.localPosition = Vector3.up * (_landed ? Mathf.Sin(_age * 3f) * 0.08f + 0.08f : 0f);
+            _model.Rotate(0f, 90f * dt, 0f, Space.World);
+        }
+
+        bool CanFit()
+        {
+            if (_coins > 0) return true;
+            var profile = PlayerProfile.Current;
+            return profile != null && profile.RunBag.SpaceFor(_item) >= 1;
+        }
+
+        void Collect()
+        {
+            var profile = PlayerProfile.Current;
+            if (profile == null) return;
+            if (_coins > 0)
+            {
+                profile.AddCoins(_coins);
+                if (Hud.Instance != null) Hud.Instance.PickupFeed($"+{_coins} coins", new Color(1f, 0.82f, 0.3f));
+                Destroy(gameObject);
+                return;
+            }
+            int left = profile.RunBag.Add(_item, _count);
+            int got = _count - left;
+            if (got > 0 && Hud.Instance != null)
+                Hud.Instance.PickupFeed($"+{got} {_item.DisplayName}", RarityInfo.UiColor(_item.Rarity));
+            if (left <= 0) Destroy(gameObject);
+            else
+            {
+                _count = left;
+                _magnet = false;
+                _retryTime = Time.time + 1f;
+            }
+        }
+
+        // ------------------------------------------------------------ Placeholder models
+
+        static Mesh ItemMesh(ItemDefinition item)
+        {
+            string key = "item_" + item.Id;
+            if (Meshes.TryGetValue(key, out var m) && m != null) return m;
+            var b = new MeshBuilder();
+            switch (item.Shape)
+            {
+                case IconShape.Gem:
+                    b.Crystal(new Vector3(0f, 0.05f, 0f), 0.14f, 0.5f, item.Color);
+                    b.SetTransform(new Vector3(0.12f, -0.05f, 0.05f), Quaternion.Euler(0f, 0f, -30f));
+                    b.Crystal(Vector3.zero, 0.08f, 0.3f, item.Accent);
+                    b.ResetTransform();
+                    break;
+                case IconShape.Orb:
+                    b.Blob(Vector3.zero, Vector3.one * 0.2f, item.Color, 51, 0.1f);
+                    b.Blob(new Vector3(0f, 0.04f, 0.1f), Vector3.one * 0.1f, item.Accent, 52, 0.1f);
+                    break;
+                case IconShape.Ingot:
+                    b.Box(Vector3.zero, new Vector3(0.4f, 0.14f, 0.2f), item.Color, item.Accent);
+                    break;
+                case IconShape.Chunk:
+                    b.Blob(Vector3.zero, new Vector3(0.24f, 0.18f, 0.2f), item.Color, 53, 0.3f);
+                    b.Crystal(new Vector3(0.06f, 0.1f, 0f), 0.06f, 0.18f, item.Accent, 4);
+                    break;
+                default:
+                    b.Blob(Vector3.zero, new Vector3(0.24f, 0.17f, 0.24f), item.Color, 54, 0.12f);
+                    b.Blob(new Vector3(0.07f, 0.1f, 0.05f), new Vector3(0.06f, 0.04f, 0.05f), PaletteColor.White, 55, 0.1f);
+                    break;
+            }
+            m = b.ToMesh(key);
+            Meshes[key] = m;
+            return m;
+        }
+
+        static Mesh CoinMesh()
+        {
+            if (Meshes.TryGetValue("coin", out var m) && m != null) return m;
+            var b = new MeshBuilder();
+            b.SetTransform(Vector3.zero, Quaternion.Euler(90f, 0f, 0f));
+            b.Prism(new Vector3(0f, -0.03f, 0f), 0.16f, 0.16f, 0.06f, 8, PaletteColor.Gold, PaletteColor.FlowerYellow, 0f, true);
+            b.ResetTransform();
+            m = b.ToMesh("Coin");
+            Meshes["coin"] = m;
+            return m;
+        }
+
+        static Mesh BeamMesh(PaletteColor color)
+        {
+            string key = "beam_" + color;
+            if (Meshes.TryGetValue(key, out var m) && m != null) return m;
+            var b = new MeshBuilder();
+            b.Prism(new Vector3(0f, -0.2f, 0f), 0.05f, 0.015f, 2.4f, 4, color, null, 45f);
+            m = b.ToMesh(key);
+            Meshes[key] = m;
+            return m;
+        }
+    }
+}

@@ -1,0 +1,41 @@
+using System;
+
+namespace DungeonSkills.Items
+{
+    /// <summary>
+    /// Everything the player owns. The <see cref="Stash"/> and coins are permanent.
+    /// The <see cref="RunBag"/> is what you're carrying: in a dungeon it is lost if you are
+    /// knocked out before extracting. The <see cref="Pouch"/> is never lost.
+    /// Plain C# so it can be saved to disk (milestone 10) and synced later.
+    /// </summary>
+    public class PlayerProfile
+    {
+        public static PlayerProfile Current { get; set; }
+
+        public const int StashSize = 40;
+        public const int BagSize = 12;
+        public const int PouchSize = 2;
+
+        public Inventory Stash { get; } = new Inventory("Stash", StashSize);
+        public Inventory RunBag { get; } = new Inventory("Run Bag", BagSize);
+        public Inventory Pouch { get; } = new Inventory("Secure Pouch", PouchSize);
+
+        public int Coins { get; private set; }
+        public event Action CoinsChanged;
+
+        public void AddCoins(int amount)
+        {
+            if (amount == 0) return;
+            Coins = Math.Max(0, Coins + amount);
+            CoinsChanged?.Invoke();
+        }
+
+        public bool TrySpend(int amount)
+        {
+            if (amount < 0 || Coins < amount) return false;
+            Coins -= amount;
+            CoinsChanged?.Invoke();
+            return true;
+        }
+    }
+}

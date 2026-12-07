@@ -1,4 +1,5 @@
 using DungeonSkills.CameraRig;
+using DungeonSkills.Items;
 using DungeonSkills.Player;
 using DungeonSkills.UI;
 using DungeonSkills.World;
@@ -35,6 +36,7 @@ namespace DungeonSkills.Core
             foreach (var cam in FindObjectsByType<Camera>()) cam.gameObject.SetActive(false);
             foreach (var light in FindObjectsByType<Light>()) light.gameObject.SetActive(false);
 
+            PlayerProfile.Current = new PlayerProfile();
             WorldEnvironment.Setup();
             HubBuilder.Build();
             TrainingGroundsBuilder.Build();

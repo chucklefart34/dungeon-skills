@@ -13,12 +13,15 @@ namespace DungeonSkills.Player
         public string Verb = "Use";
         [TextArea] public string Message;
         public float Radius = 2.6f;
+        /// <summary>Optional action; when set it runs instead of showing <see cref="Message"/>.</summary>
+        public System.Action OnInteract;
 
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
 
         public virtual void Interact(PlayerInteractor player)
         {
+            if (OnInteract != null) { OnInteract(); return; }
             if (!string.IsNullOrEmpty(Message) && Hud.Instance != null) Hud.Instance.Toast(Message);
         }
     }

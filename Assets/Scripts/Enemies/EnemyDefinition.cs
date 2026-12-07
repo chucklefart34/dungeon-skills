@@ -1,3 +1,4 @@
+using DungeonSkills.Items;
 using DungeonSkills.Visual;
 using UnityEngine;
 
@@ -45,5 +46,8 @@ namespace DungeonSkills.Enemies
         public float Height = 1f;
         public float BarHeight = 1.4f;
         public PaletteColor BurstColor = PaletteColor.Slime;
+
+        [Header("Rewards")]
+        public LootTable Loot = new LootTable();
     }
 }

@@ -82,8 +82,8 @@ namespace DungeonSkills.World
 
             var stash = SceneUtil.MeshObject("Stash", PropFactory.Chest(), statics, new Vector3(-6.5f, 0f, 2.5f), 120f, 1.15f);
             AddCollider(stash, new Vector3(0f, 0.45f, 0f), new Vector3(1.2f, 0.9f, 0.8f));
-            AddInteractable(stash, "Stash", "Open",
-                "Your stash is empty.\nLoot you extract from dungeons is stored here.");
+            var stashUse = AddInteractable(stash, "Stash", "Open", null);
+            stashUse.OnInteract = () => { if (UI.InventoryPanel.Instance != null) UI.InventoryPanel.Instance.OpenStash(); };
 
             var stall = SceneUtil.MeshObject("Merchant", PropFactory.MerchantStall(), statics, new Vector3(7f, 0f, 4f), -120f);
             AddCollider(stall, new Vector3(0f, 0.5f, 0.75f), new Vector3(2.9f, 1f, 0.6f));
@@ -219,7 +219,7 @@ namespace DungeonSkills.World
 
         static void AddCollider(GameObject go, Vector3 center, Vector3 size) => SceneUtil.AddBox(go, center, size);
 
-        static void AddInteractable(GameObject host, string name, string verb, string message, float radius = 2.6f, Vector3? offset = null)
+        static Interactable AddInteractable(GameObject host, string name, string verb, string message, float radius = 2.6f, Vector3? offset = null)
         {
             var go = new GameObject("Interact_" + name);
             go.transform.SetParent(host.transform, false);
@@ -229,6 +229,7 @@ namespace DungeonSkills.World
             it.Verb = verb;
             it.Message = message;
             it.Radius = radius;
+            return it;
         }
     }
 }

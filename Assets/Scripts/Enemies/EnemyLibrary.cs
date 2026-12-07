@@ -28,6 +28,7 @@ namespace DungeonSkills.Enemies
             d.Height = 0.9f;
             d.BarHeight = 1.25f;
             d.BurstColor = PaletteColor.Slime;
+            d.Loot = new Items.LootTable().Item("slime_gel", 0.75f, 1, 2).Item("slime_core", 0.1f).Coins(1, 3);
         }));
 
         public static EnemyDefinition CrystalBeetle => _beetle != null ? _beetle : (_beetle = Make(d =>
@@ -50,6 +51,7 @@ namespace DungeonSkills.Enemies
             d.Height = 1f;
             d.BarHeight = 1.5f;
             d.BurstColor = PaletteColor.Crystal;
+            d.Loot = new Items.LootTable().Item("crystal_shard", 0.7f, 1, 2).Item("prismatic_shard", 0.05f).Coins(2, 5);
         }));
 
         static EnemyDefinition Make(System.Action<EnemyDefinition> setup)

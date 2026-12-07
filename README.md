@@ -14,6 +14,7 @@ Assets/Scripts/
   World/       Lighting/environment, hub + training grounds builders, boundaries
   Combat/      Health/damage, projectiles, hit flash, hit-stop, shard bursts
   Enemies/     EnemyDefinition data, shared AI, models, spawner, training dummy
+  Items/       Item definitions, inventories (Run Bag / Pouch / Stash), loot tables, pickups, icons
   Player/      Movement, procedural avatar, interaction
   CameraRig/   Isometric follow camera
   Input/       GameInput: keyboard, gamepad and touch -> game intents
@@ -35,8 +36,8 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 | 1 | Project setup, CI builds (Windows + iOS) | Done |
 | 2 | Player movement, isometric camera, touch + keyboard input | Done |
 | 3 | Hub greybox (portal, stash, merchant, forge) | Done (props work, interactions show placeholder messages) |
-| 4 | Combat: attack, dodge, health, 2 enemy types | Done (in testing) |
-| 5 | Inventory: Run Bag + Stash | Not started |
+| 4 | Combat: attack, dodge, health, 2 enemy types | Done |
+| 5 | Inventory: Run Bag + Stash | Done (in testing) |
 | 6 | First dungeon: modular room kit + seeded layout | Not started |
 | 7 | Mining nodes, chests, loot drops with rarity | Not started |
 | 8 | Entry cost, extraction point, death rule | Not started |
@@ -50,6 +51,7 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 | Attack (3-hit combo) | Left click / J (aims at mouse) | X / RT | ATTACK button (auto-aim) |
 | Dodge roll (invincible) | Space / Shift / K | B / LB | DODGE button |
 | Use | E | A | USE button |
+| Bag | I / Tab | Y | BAG button (top right) |
 | Zoom | Mouse wheel / +- | | |
 
 ### Combat notes
@@ -58,12 +60,20 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 - The Training Grounds (east of the hub, across the bridge) have dummies and respawning enemies.
 - If you get knocked out, you respawn at the hub. Health regenerates when you haven't been hit for 5 seconds.
 
+### Inventory
+- **Run Bag (12 slots):** what you're carrying. In a dungeon it's lost if you're knocked out before extracting. That rule arrives with milestone 8. For now nothing is lost.
+- **Secure Pouch (2 slots):** never lost.
+- **Stash (40 slots):** at the hub chest. Tap an item to move it between bag and stash, or use Deposit All.
+- Loot flies to you automatically when you walk near it. Rare and better items have a coloured light beam.
+- Items so far: Slime Gel, Slime Core (uncommon), Crystal Shard, Prismatic Shard (rare). They'll be crafting materials in Phase 2.
+
 ### Design decisions
 - **Death rule:** lose the Run Bag, keep equipped gear, plus a 1–2 slot secure pouch that is never lost.
 - **Camera:** fixed 45° yaw, 42° pitch, 30° FOV perspective, scroll zoom on PC.
 - **Platforms:** landscape only on iOS (15.0+). Resizable window on PC.
 
 ### Known issues / TODO
+- Nothing is saved yet. Coins and stash reset when you quit (save/load is milestone 10).
 - Pinch-to-zoom on mobile is not implemented yet.
 - Walls that fade when they block the camera are needed for dungeons (milestone 6).
 - Script `.meta` files aren't committed yet. Unity generates them on first open, so commit them after that.

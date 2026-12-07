@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DungeonSkills.CameraRig;
 using DungeonSkills.Combat;
 using DungeonSkills.Input;
+using DungeonSkills.Items;
 using DungeonSkills.Player;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -43,6 +44,18 @@ namespace DungeonSkills.UI
         readonly List<FloatingNumber> _numbers = new List<FloatingNumber>();
         readonly Stack<Text> _numberPool = new Stack<Text>();
         readonly List<EnemyBar> _bars = new List<EnemyBar>();
+
+        Text _coinText, _bagText;
+        RectTransform _feedRoot;
+
+        class FeedLine
+        {
+            public Text Text;
+            public float Age;
+            public Color Color;
+        }
+
+        readonly List<FeedLine> _feed = new List<FeedLine>();
 
         public static Hud Create()
         {
@@ -107,7 +120,7 @@ namespace DungeonSkills.UI
 
             var hint = UiFactory.MakeRect("Hint", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -122f), new Vector2(1400f, 40f));
             _hint = UiFactory.Label(hint, "HintText",
-                "WASD: move   Left click / J: attack   Space / Shift: dodge   E: use   Wheel: zoom   F2: touch controls",
+                "WASD: move   Left click / J: attack   Space / Shift: dodge   E: use   I / Tab: bag   Wheel: zoom   F2: touch controls",
                 22, TextAnchor.UpperLeft, new Color(1f, 1f, 1f, 0.7f));
 
             var prompt = UiFactory.MakeRect("Prompt", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(1000f, 60f));
@@ -133,7 +146,61 @@ namespace DungeonSkills.UI
             _useButton = TouchButton("UseButton", new Vector2(-230f, 430f), 160f, new Color(1f, 0.85f, 0.4f, 0.85f), "USE", GameInput.PressInteract);
             _useLabel = _useButton.GetComponentInChildren<Text>();
 
+            // Coins + bag button (top right).
+            var coins = UiFactory.MakeRect("Coins", safe, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -24f), new Vector2(300f, 56f));
+            var coinIcon = UiFactory.MakeRect("CoinIcon", coins, new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), Vector2.zero, new Vector2(48f, 48f));
+            UiFactory.MakeImage(coinIcon, "CoinIcon", Color.white, ItemIcons.CoinIcon);
+            var coinTextRt = UiFactory.Stretch("CoinText", coins);
+            coinTextRt.offsetMax = new Vector2(-60f, 0f);
+            _coinText = UiFactory.Label(coinTextRt, "CoinText", "0", 36, TextAnchor.MiddleRight, new Color(1f, 0.86f, 0.4f));
+
+            var bag = UiFactory.MakeRect("BagButton", safe, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -92f), new Vector2(220f, 70f));
+            var bagImg = UiFactory.MakeImage(bag, "BagButton", new Color(0.2f, 0.17f, 0.26f, 0.88f), null, true);
+            var bagButton = bag.gameObject.AddComponent<Button>();
+            bagButton.targetGraphic = bagImg;
+            bagButton.onClick.AddListener(() => { if (InventoryPanel.Instance != null) InventoryPanel.Instance.Toggle(); });
+            _bagText = UiFactory.Label(bag, "BagText", "BAG 0/12", 30, TextAnchor.MiddleCenter, Color.white);
+
+            // Pickup feed (left side, above the joystick area).
+            _feedRoot = UiFactory.MakeRect("PickupFeed", safe, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0f), new Vector2(36f, -40f), new Vector2(600f, 300f));
+
             SetTouchControls(Application.isMobilePlatform);
+
+            // Menus go last so they draw on top of everything.
+            InventoryPanel.Create(canvas);
+        }
+
+        /// <summary>Short "+2 Slime Gel" lines that fade out.</summary>
+        public void PickupFeed(string text, Color color)
+        {
+            var rt = UiFactory.MakeRect("Line", _feedRoot, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(0f, 0f), Vector2.zero, new Vector2(600f, 40f));
+            var t = UiFactory.Label(rt, "LineText", text, 30, TextAnchor.MiddleLeft, color);
+            _feed.Insert(0, new FeedLine { Text = t, Color = color });
+            if (_feed.Count > 6)
+            {
+                Destroy(_feed[_feed.Count - 1].Text.transform.parent.gameObject);
+                _feed.RemoveAt(_feed.Count - 1);
+            }
+        }
+
+        void UpdateFeed()
+        {
+            for (int i = _feed.Count - 1; i >= 0; i--)
+            {
+                var line = _feed[i];
+                line.Age += Time.unscaledDeltaTime;
+                var rt = (RectTransform)line.Text.transform.parent;
+                if (line.Age > 3.5f)
+                {
+                    Destroy(rt.gameObject);
+                    _feed.RemoveAt(i);
+                    continue;
+                }
+                rt.anchoredPosition = Vector2.Lerp(rt.anchoredPosition, new Vector2(0f, i * 42f), 1f - Mathf.Exp(-15f * Time.unscaledDeltaTime));
+                var c = line.Color;
+                c.a = line.Age > 2.8f ? 1f - (line.Age - 2.8f) / 0.7f : 1f;
+                line.Text.color = c;
+            }
         }
 
         GameObject TouchButton(string name, Vector2 pos, float size, Color color, string label, UnityEngine.Events.UnityAction onPress)
@@ -158,6 +225,17 @@ namespace DungeonSkills.UI
         void Update()
         {
             if (GameInput.ToggleTouchControlsPressed) SetTouchControls(!_touchControls);
+            var panel = InventoryPanel.Instance;
+            if (panel != null && !panel.IsOpen && panel.ClosedFrame != Time.frameCount && GameInput.ToggleInventoryPressed) panel.OpenBag();
+
+            var profile = PlayerProfile.Current;
+            if (profile != null)
+            {
+                _coinText.text = profile.Coins.ToString();
+                _bagText.text = $"BAG {profile.RunBag.UsedSlots}/{profile.RunBag.Size}";
+                _bagText.color = profile.RunBag.UsedSlots >= profile.RunBag.Size ? new Color(1f, 0.5f, 0.45f) : Color.white;
+            }
+            UpdateFeed();
 
             if (_toastTime > 0f)
             {
