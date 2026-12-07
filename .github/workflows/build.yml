@@ -33,10 +33,21 @@ jobs:
             Library-win-${{ hashFiles('Packages/manifest.json') }}-
             Library-win-
 
+      - name: Resolve Unity changeset
+        shell: bash
+        run: |
+          set -eo pipefail
+          JSON=$(curl -fsSL "https://services.api.unity.com/unity/editor/release/v1/releases?version=${UNITY_VERSION}&limit=1")
+          REV=$(echo "$JSON" | jq -r '.results[0].shortRevision // empty')
+          echo "Changeset: $REV"
+          test -n "$REV"
+          printf 'm_EditorVersion: %s\nm_EditorVersionWithRevision: %s (%s)\n' "$UNITY_VERSION" "$UNITY_VERSION" "$REV" > ProjectSettings/ProjectVersion.txt
+          cat ProjectSettings/ProjectVersion.txt
+
       - name: Install Unity
         uses: buildalon/unity-setup@v2
         with:
-          unity-version: ${{ env.UNITY_VERSION }}
+          version-file: ProjectSettings/ProjectVersion.txt
           build-targets: StandaloneWindows64
 
       - name: Activate Unity license
@@ -96,10 +107,21 @@ jobs:
             Library-ios-${{ hashFiles('Packages/manifest.json') }}-
             Library-ios-
 
+      - name: Resolve Unity changeset
+        shell: bash
+        run: |
+          set -eo pipefail
+          JSON=$(curl -fsSL "https://services.api.unity.com/unity/editor/release/v1/releases?version=${UNITY_VERSION}&limit=1")
+          REV=$(echo "$JSON" | jq -r '.results[0].shortRevision // empty')
+          echo "Changeset: $REV"
+          test -n "$REV"
+          printf 'm_EditorVersion: %s\nm_EditorVersionWithRevision: %s (%s)\n' "$UNITY_VERSION" "$UNITY_VERSION" "$REV" > ProjectSettings/ProjectVersion.txt
+          cat ProjectSettings/ProjectVersion.txt
+
       - name: Install Unity
         uses: buildalon/unity-setup@v2
         with:
-          unity-version: ${{ env.UNITY_VERSION }}
+          version-file: ProjectSettings/ProjectVersion.txt
           build-targets: iOS
 
       - name: Activate Unity license
