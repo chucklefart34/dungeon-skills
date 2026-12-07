@@ -134,6 +134,50 @@ namespace DungeonSkills.Items
             return moved;
         }
 
+        /// <summary>Puts a stack directly into a slot (used when loading a save).</summary>
+        public void Set(int index, ItemStack stack)
+        {
+            if (index < 0 || index >= _slots.Length) return;
+            _slots[index] = stack;
+            Changed?.Invoke();
+        }
+
+        public int Count(ItemDefinition item)
+        {
+            int n = 0;
+            foreach (var s in _slots) if (s != null && s.Item == item) n += s.Count;
+            return n;
+        }
+
+        /// <summary>Removes up to <paramref name="count"/> of an item. Returns how many were removed.</summary>
+        public int Remove(ItemDefinition item, int count)
+        {
+            int removed = 0;
+            for (int i = _slots.Length - 1; i >= 0 && removed < count; i--)
+            {
+                var s = _slots[i];
+                if (s == null || s.Item != item) continue;
+                int take = Math.Min(count - removed, s.Count);
+                s.Count -= take;
+                removed += take;
+                if (s.Count <= 0) _slots[i] = null;
+            }
+            if (removed > 0) Changed?.Invoke();
+            return removed;
+        }
+
+        /// <summary>Removes the given amount from one slot. Returns how many were removed.</summary>
+        public int RemoveFromSlot(int index, int count)
+        {
+            var s = _slots[index];
+            if (s == null) return 0;
+            int take = Math.Min(count, s.Count);
+            s.Count -= take;
+            if (s.Count <= 0) _slots[index] = null;
+            Changed?.Invoke();
+            return take;
+        }
+
         /// <summary>Removes everything and returns what was removed.</summary>
         public List<ItemStack> TakeAll()
         {

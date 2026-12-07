@@ -46,6 +46,8 @@ namespace DungeonSkills.Player
 
             var torso = new MeshBuilder();
             torso.Prism(new Vector3(0f, 0.58f, 0f), 0.3f, 0.36f, 0.55f, 4, PaletteColor.ClothBlue, PaletteColor.ClothBlueDark, 45f, true);
+            _torsoArmor = SceneUtil.MeshObject("Armour", ArmorMesh(PaletteColor.ClothBlue), _body, Vector3.zero);
+            _torsoArmor.SetActive(false);
             torso.Box(new Vector3(0f, 0.66f, 0f), new Vector3(0.56f, 0.1f, 0.46f), PaletteColor.Leather);
             torso.Box(new Vector3(0f, 0.66f, 0.235f), new Vector3(0.12f, 0.1f, 0.03f), PaletteColor.Gold);
             torso.Box(new Vector3(0f, 1.1f, 0f), new Vector3(0.6f, 0.12f, 0.5f), PaletteColor.ClothBlueDark);
@@ -73,12 +75,7 @@ namespace DungeonSkills.Player
             HandSocketR.SetParent(_armR, false);
             HandSocketR.localPosition = new Vector3(0f, -0.48f, 0.02f);
             HandSocketR.localRotation = SocketRest;
-            var sword = new MeshBuilder();
-            sword.Box(new Vector3(0f, 0.3f, 0f), new Vector3(0.1f, 0.75f, 0.03f), PaletteColor.Metal);
-            sword.Prism(new Vector3(0f, 0.675f, 0f), 0.07f, 0f, 0.12f, 4, PaletteColor.Metal, null, 45f);
-            sword.Box(new Vector3(0f, -0.1f, 0f), new Vector3(0.3f, 0.06f, 0.06f), PaletteColor.Gold);
-            sword.Box(new Vector3(0f, -0.25f, 0f), new Vector3(0.06f, 0.24f, 0.06f), PaletteColor.Leather);
-            _sword = SceneUtil.MeshObject("Sword", sword.ToMesh("Sword"), HandSocketR, new Vector3(0f, 0.2f, 0f));
+            _sword = SceneUtil.MeshObject("Sword", SwordMesh(PaletteColor.StoneLight), HandSocketR, new Vector3(0f, 0.2f, 0f));
 
             // Pickaxe, shown while mining.
             var pick = new MeshBuilder();
@@ -94,7 +91,38 @@ namespace DungeonSkills.Player
             _pickaxe.SetActive(false);
         }
 
-        GameObject _sword, _pickaxe;
+        GameObject _sword, _pickaxe, _torsoArmor;
+
+        static Mesh SwordMesh(PaletteColor blade)
+        {
+            var sword = new MeshBuilder();
+            sword.Box(new Vector3(0f, 0.3f, 0f), new Vector3(0.1f, 0.75f, 0.03f), blade);
+            sword.Prism(new Vector3(0f, 0.675f, 0f), 0.07f, 0f, 0.12f, 4, blade, null, 45f);
+            sword.Box(new Vector3(0f, -0.1f, 0f), new Vector3(0.3f, 0.06f, 0.06f), PaletteColor.Gold);
+            sword.Box(new Vector3(0f, -0.25f, 0f), new Vector3(0.06f, 0.24f, 0.06f), PaletteColor.Leather);
+            return sword.ToMesh("Sword");
+        }
+
+        /// <summary>A chest plate worn over the tunic once armour is upgraded.</summary>
+        static Mesh ArmorMesh(PaletteColor color)
+        {
+            var b = new MeshBuilder();
+            b.Prism(new Vector3(0f, 0.72f, 0f), 0.34f, 0.4f, 0.38f, 4, color, color, 45f, true);
+            b.Box(new Vector3(-0.32f, 1.1f, 0f), new Vector3(0.22f, 0.12f, 0.36f), color);
+            b.Box(new Vector3(0.32f, 1.1f, 0f), new Vector3(0.22f, 0.12f, 0.36f), color);
+            return b.ToMesh("Armour");
+        }
+
+        /// <summary>Updates the visible gear: blade colour, and a chest plate for armour tiers above 0.</summary>
+        public void SetGear(PaletteColor blade, PaletteColor armor, bool showArmor)
+        {
+            if (_sword != null) _sword.GetComponent<MeshFilter>().sharedMesh = SwordMesh(blade);
+            if (_torsoArmor != null)
+            {
+                _torsoArmor.SetActive(showArmor);
+                if (showArmor) _torsoArmor.GetComponent<MeshFilter>().sharedMesh = ArmorMesh(armor);
+            }
+        }
 
         /// <summary>Swap between the sword and the pickaxe.</summary>
         public void SetTool(bool pickaxe)

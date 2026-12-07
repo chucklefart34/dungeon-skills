@@ -51,13 +51,13 @@ namespace DungeonSkills.World
             var stall = SceneUtil.MeshObject("Merchant", PropFactory.MerchantStall(), statics, new Vector3(7f, 0f, 4f), -120f);
             AddCollider(stall, new Vector3(0f, 0.5f, 0.75f), new Vector3(2.9f, 1f, 0.6f));
             AddCollider(stall, new Vector3(0f, 1.2f, -0.3f), new Vector3(2.9f, 2.4f, 1.6f));
-            AddInteractable(stall, "Merchant", "Talk to",
-                "\"Bring me ore and monster parts from the dungeon,\nand I'll pay you in coins!\"", 3.2f, new Vector3(0f, 0f, 1.3f));
+            var shopUse = AddInteractable(stall, "Merchant", "Trade with", null, 3.2f, new Vector3(0f, 0f, 1.3f));
+            shopUse.OnInteract = () => { if (UI.ShopPanel.Instance != null) UI.ShopPanel.Instance.Open(); };
 
             var forge = SceneUtil.MeshObject("Forge", PropFactory.Forge(), statics, new Vector3(-6f, 0f, -6f), 35f, 1.3f);
             AddCollider(forge, new Vector3(0f, 0.5f, 0f), new Vector3(1.1f, 1f, 0.6f));
             AddInteractable(forge, "Forge", "Use",
-                "The forge is cold for now.\nCrafting arrives with the progression update.");
+                "The forge is cold for now. Crafting arrives in Phase 2.\nUntil then, the Merchant can upgrade your gear.");
 
             foreach (var p in new[] { new Vector3(-2.6f, 0f, 7f), new Vector3(2.6f, 0f, 7f), new Vector3(-3.5f, 0f, -2f), new Vector3(3.5f, 0f, -2f) })
             {

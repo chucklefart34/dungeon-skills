@@ -30,6 +30,14 @@ namespace DungeonSkills.Items
         public int RunCoins { get; private set; }
         public event Action CoinsChanged;
 
+        /// <summary>Used by the save system.</summary>
+        public void LoadCoins(int coins, int runCoins)
+        {
+            Coins = Math.Max(0, coins);
+            RunCoins = Math.Max(0, runCoins);
+            CoinsChanged?.Invoke();
+        }
+
         public void AddRunCoins(int amount)
         {
             RunCoins = Math.Max(0, RunCoins + amount);
@@ -51,6 +59,51 @@ namespace DungeonSkills.Items
             if (amount == 0) return;
             Coins = Math.Max(0, Coins + amount);
             CoinsChanged?.Invoke();
+        }
+
+        /// <summary>Current tier of each upgrade track (index = <see cref="Upgrades.Tracks"/> order).</summary>
+        public int[] UpgradeTiers { get; } = new int[Upgrades.Tracks.Length];
+        public event Action UpgradesChanged;
+
+        public int Tier(UpgradeTrack track) => UpgradeTiers[track.Index];
+
+        /// <summary>Owned amount of an item across Stash, Run Bag and Pouch.</summary>
+        public int Owned(ItemDefinition item) => Stash.Count(item) + RunBag.Count(item) + Pouch.Count(item);
+
+        /// <summary>Takes items from the Stash first, then the Run Bag, then the Pouch.</summary>
+        public bool TakeItems(ItemDefinition item, int count)
+        {
+            if (Owned(item) < count) return false;
+            int left = count;
+            left -= Stash.Remove(item, left);
+            if (left > 0) left -= RunBag.Remove(item, left);
+            if (left > 0) Pouch.Remove(item, left);
+            return true;
+        }
+
+        public bool CanAfford(UpgradeTier tier)
+        {
+            if (Coins < tier.Coins) return false;
+            foreach (var m in tier.Materials)
+                if (Owned(ItemDatabase.Get(m.ItemId)) < m.Count) return false;
+            return true;
+        }
+
+        public bool TryBuyUpgrade(UpgradeTrack track)
+        {
+            var next = track.Next(Tier(track));
+            if (next == null || !CanAfford(next)) return false;
+            foreach (var m in next.Materials) TakeItems(ItemDatabase.Get(m.ItemId), m.Count);
+            TrySpend(next.Coins);
+            UpgradeTiers[track.Index]++;
+            UpgradesChanged?.Invoke();
+            return true;
+        }
+
+        public void SetTier(UpgradeTrack track, int tier)
+        {
+            UpgradeTiers[track.Index] = Math.Max(0, Math.Min(tier, track.Tiers.Length - 1));
+            UpgradesChanged?.Invoke();
         }
 
         public bool TrySpend(int amount)

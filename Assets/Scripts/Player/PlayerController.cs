@@ -1,6 +1,7 @@
 using DungeonSkills.CameraRig;
 using DungeonSkills.Combat;
 using DungeonSkills.Input;
+using DungeonSkills.Items;
 using DungeonSkills.Mining;
 using DungeonSkills.UI;
 using DungeonSkills.Visual;
@@ -82,6 +83,22 @@ namespace DungeonSkills.Player
             pc.Mining = go.AddComponent<PlayerMining>();
             go.AddComponent<PlayerInteractor>();
             return pc;
+        }
+
+        /// <summary>Recalculates stats and visible gear from the profile's upgrade tiers.</summary>
+        public void ApplyUpgrades(PlayerProfile profile)
+        {
+            if (profile == null) return;
+            var sword = Upgrades.Sword.Current(profile.Tier(Upgrades.Sword));
+            var pick = Upgrades.Pickaxe.Current(profile.Tier(Upgrades.Pickaxe));
+            int armorTier = profile.Tier(Upgrades.Armor);
+            var armor = Upgrades.Armor.Current(armorTier);
+
+            Stats.Damage = sword.Value;
+            Stats.MaxHealth = armor.Value;
+            Health.SetMax(Stats.MaxHealth, true);
+            if (Mining != null) Mining.SwingTime = pick.Value;
+            Avatar.SetGear(sword.Color, armor.Color, armorTier > 0);
         }
 
         void Awake()

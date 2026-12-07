@@ -42,9 +42,9 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 | 5 | Inventory: Run Bag + Stash | Done |
 | 6 | First dungeon: modular room kit + seeded layout | Done |
 | 7 | Mining nodes, chests, loot drops with rarity | Done |
-| 8 | Entry cost, extraction point, death rule | Done (in testing) |
-| 9 | Sell loot, buy upgrade (close the loop) | Not started |
-| 10 | Save/load, tuning, device testing | Not started |
+| 8 | Entry cost, extraction point, death rule | Done |
+| 9 | Sell loot, buy upgrade (close the loop) | Done (in testing) |
+| 10 | Save/load, tuning, device testing | Done (in testing) |
 
 ### Controls
 | | PC | Gamepad | Touch |
@@ -85,12 +85,26 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 - **Copper Deposit** (3 hits): copper ore. **Iron Deposit** (4 hits, depth 2+): iron ore. **Gold Vein** (5 hits, depth 3+, rare): gold nuggets. **Crystal Cluster** (3 hits, mostly in crystal rooms): crystal shards, with a chance of prismatic.
 - **Chests:** wooden chests appear in about a third of rooms. The Crystal Heart always has an ornate chest with guaranteed rare loot.
 
+### Merchant & upgrades
+- **Selling:** tap any item in your bag, pouch or stash, then choose Sell 1 or Sell all.
+- **Upgrades:** permanent tiers bought with coins plus materials. Materials come from the Stash first, then the bag.
+
+| Track | Tier 1 | Tier 2 | Tier 3 |
+|---|---|---|---|
+| Sword (damage 12) | Copper Sword: 17 dmg, 40c + 8 copper ore | Iron Sword: 24 dmg, 120c + 8 iron ore + 3 crystal shards | Prismatic Blade: 34 dmg, 300c + 6 iron + 4 gold + 2 prismatic |
+| Pickaxe (0.55 s/swing) | Copper: 0.45 s, 30c + 6 copper ore | Iron: 0.36 s, 100c + 6 iron + 4 crystal shards | Gilded: 0.28 s, 250c + 3 gold + 1 prismatic |
+| Armour (100 HP) | Slime-Leather Vest: 130 HP, 40c + 10 slime gel | Crystal-Studded Vest: 165 HP, 120c + 2 slime cores + 6 crystal shards | Iron Plate: 210 HP, 260c + 10 iron + 3 slime cores |
+
+### Saving
+- Coins, stash, bag, pouch and upgrade tiers save automatically about a second after any change, and when the app is paused or closed.
+- Save file: `save.json` in Unity's persistent data folder (Windows: `%USERPROFILE%\AppData\LocalLow\chucklefart34\Dungeon Skills`).
+- Closing the game mid-dungeon counts as leaving early on the next launch.
+
 ### Design decisions
 - **Death rule:** lose the Run Bag, keep equipped gear, plus a 1–2 slot secure pouch that is never lost.
 - **Camera:** fixed 45° yaw, 42° pitch, 30° FOV perspective, scroll zoom on PC.
 - **Platforms:** landscape only on iOS (15.0+). Resizable window on PC.
 
 ### Known issues / TODO
-- Nothing is saved yet. Coins and stash reset when you quit (save/load is milestone 10).
 - Pinch-to-zoom on mobile is not implemented yet.
 - Script `.meta` files aren't committed yet. Unity generates them on first open, so commit them after that.

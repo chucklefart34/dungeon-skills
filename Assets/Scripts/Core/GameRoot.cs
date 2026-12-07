@@ -42,6 +42,7 @@ namespace DungeonSkills.Core
         Transform _hubRoot, _trainingRoot;
         DungeonRun _run;
         DungeonMinimap _minimap;
+        Autosaver _autosaver;
         bool _transitioning;
 
         void Awake()
@@ -56,13 +57,35 @@ namespace DungeonSkills.Core
             foreach (var cam in FindObjectsByType<Camera>()) cam.gameObject.SetActive(false);
             foreach (var light in FindObjectsByType<Light>()) light.gameObject.SetActive(false);
 
-            PlayerProfile.Current = new PlayerProfile();
+            var profile = new PlayerProfile();
+            PlayerProfile.Current = profile;
+            bool hadSave = SaveSystem.Load(profile, out bool interruptedRun);
+            _autosaver = gameObject.AddComponent<Autosaver>();
+            _autosaver.Init(profile);
             WorldEnvironment.Setup();
             _hubRoot = HubBuilder.Build();
             _trainingRoot = TrainingGroundsBuilder.Build();
             Player = PlayerController.Create(HubBuilder.SpawnPoint);
             IsoCameraRig.Create(Player.transform);
+            Player.ApplyUpgrades(profile);
             Hud.Create();
+
+            if (interruptedRun)
+            {
+                // The game was closed mid-run: treat it like leaving early.
+                var lost = profile.RunBag.LoseHalf();
+                int coins = profile.BankRunCoins(0.5f);
+                profile.InRun = false;
+                _autosaver.SaveNow();
+                ModalDialog.Instance.Show("RUN INTERRUPTED",
+                    "The game closed while you were in a dungeon, so it counts as leaving early.\n" +
+                    $"You kept half of each stack and <color=#ffd36b>{coins} coins</color>.\nLost:\n" + ModalDialog.ItemLines(lost),
+                    () => { }, new ModalDialog.Choice("OK", ModalDialog.Primary, () => { }));
+            }
+            else if (!hadSave)
+            {
+                Hud.Instance.Toast("Welcome, adventurer!\nTrain on the island to the east, then enter the Crystal Mines through the portal.", 6f);
+            }
         }
 
         /// <summary>Shows the entry screen (cost and rules) for a dungeon.</summary>
@@ -112,6 +135,7 @@ namespace DungeonSkills.Core
 
                 _run = DungeonRun.Begin(def, Random.Range(1, int.MaxValue), DungeonOrigin);
                 PlayerProfile.Current.InRun = true;
+                _autosaver.MarkDirty();
                 WorldEnvironment.Apply(def.Environment);
                 Player.Health.Revive();
                 Player.Teleport(_run.SpawnPoint);
@@ -178,6 +202,7 @@ namespace DungeonSkills.Core
                 }
             }
             profile.InRun = false;
+            _autosaver.MarkDirty();
 
             Hud.Instance.FadeThrough(() =>
             {

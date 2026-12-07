@@ -178,6 +178,7 @@ namespace DungeonSkills.UI
 
             // Menus go last so they draw on top of everything.
             InventoryPanel.Create(canvas);
+            ShopPanel.Create(canvas);
             ModalDialog.Create(canvas);
 
             var fader = UiFactory.Stretch("Fader", canvas);
