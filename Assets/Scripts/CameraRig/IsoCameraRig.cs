@@ -26,6 +26,10 @@ namespace DungeonSkills.CameraRig
         Vector3 _focus;
         Vector3 _velocity;
         Camera _camera;
+        float _trauma;
+
+        /// <summary>Screen shake. 0.2 = light tap, 0.5 = heavy hit. Stacks up to 1.</summary>
+        public void Shake(float amount) => _trauma = Mathf.Clamp01(_trauma + amount);
 
         public Camera Camera => _camera;
 
@@ -72,7 +76,15 @@ namespace DungeonSkills.CameraRig
         void Apply()
         {
             var rot = Quaternion.Euler(Pitch, Yaw, 0f);
-            transform.SetPositionAndRotation(_focus - rot * Vector3.forward * _distance, rot);
+            Vector3 shake = Vector3.zero;
+            if (_trauma > 0f)
+            {
+                float s = _trauma * _trauma * 0.6f;
+                float t = Time.unscaledTime * 40f;
+                shake = rot * new Vector3((Mathf.PerlinNoise(t, 0f) - 0.5f) * s, (Mathf.PerlinNoise(0f, t) - 0.5f) * s, 0f);
+                _trauma = Mathf.Max(0f, _trauma - Time.unscaledDeltaTime * 2.2f);
+            }
+            transform.SetPositionAndRotation(_focus - rot * Vector3.forward * _distance + shake, rot);
             if (_camera != null) _camera.fieldOfView = FieldOfView;
         }
     }

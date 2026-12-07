@@ -59,7 +59,8 @@ namespace DungeonSkills.World
             var rng = new System.Random(1337);
 
             BuildTerrain(statics);
-            BuildBoundary(root);
+            // Opening on the east side for the bridge to the Training Grounds.
+            Boundary.Ring(root, Vector3.zero, IslandRadius - 1.2f, 24, 0f);
 
             // --- Landmarks ---
             var portalPos = new Vector3(0f, 0f, 11f);
@@ -84,7 +85,7 @@ namespace DungeonSkills.World
             AddInteractable(stash, "Stash", "Open",
                 "Your stash is empty.\nLoot you extract from dungeons is stored here.");
 
-            var stall = SceneUtil.MeshObject("Merchant", PropFactory.MerchantStall(), statics, new Vector3(7f, 0f, 2f), -110f);
+            var stall = SceneUtil.MeshObject("Merchant", PropFactory.MerchantStall(), statics, new Vector3(7f, 0f, 4f), -120f);
             AddCollider(stall, new Vector3(0f, 0.5f, 0.75f), new Vector3(2.9f, 1f, 0.6f));
             AddCollider(stall, new Vector3(0f, 1.2f, -0.3f), new Vector3(2.9f, 2.4f, 1.6f));
             AddInteractable(stall, "Merchant", "Talk to",
@@ -105,7 +106,7 @@ namespace DungeonSkills.World
             var sign = SceneUtil.MeshObject("Signpost", PropFactory.Signpost(), statics, new Vector3(1.6f, 0f, -6.5f), 200f);
             AddCollider(sign, new Vector3(0f, 0.7f, 0f), new Vector3(0.3f, 1.4f, 0.3f));
             AddInteractable(sign, "Signpost", "Read",
-                "WELCOME TO THE HUB\nNorth: Dungeon Portal   West: Stash & Forge   East: Merchant", 2.2f);
+                "WELCOME TO THE HUB\nNorth: Dungeon Portal   West: Stash & Forge\nEast: Merchant, then the bridge to the Training Grounds", 2.2f);
 
             // --- Stone path from spawn to the portal ---
             for (int i = 0; i < 9; i++)
@@ -114,6 +115,13 @@ namespace DungeonSkills.World
                 float x = (float)(rng.NextDouble() - 0.5) * 0.5f;
                 SceneUtil.MeshObject("PathStone", PropFactory.PathStone(i % 4), statics, new Vector3(x - 0.5f, 0.02f, z), (float)rng.NextDouble() * 360f, 1f, null, false);
                 SceneUtil.MeshObject("PathStone", PropFactory.PathStone((i + 2) % 4), statics, new Vector3(x + 0.6f, 0.02f, z + 0.8f), (float)rng.NextDouble() * 360f, 0.85f, null, false);
+            }
+
+            for (int i = 0; i < 8; i++)
+            {
+                float x = 3.5f + i * 1.9f;
+                float z = (float)(rng.NextDouble() - 0.5) * 0.6f - 0.5f;
+                SceneUtil.MeshObject("PathStone", PropFactory.PathStone(i % 4), statics, new Vector3(x, 0.02f, z), (float)rng.NextDouble() * 360f, 0.9f, null, false);
             }
 
             ScatterNature(statics, rng);
@@ -143,36 +151,18 @@ namespace DungeonSkills.World
             SceneUtil.MeshObject("Water", water.ToMesh("Water"), parent, new Vector3(0f, -1.05f, 0f), 0f, 1f, null, false);
         }
 
-        static void BuildBoundary(Transform parent)
-        {
-            var walls = new GameObject("Boundary");
-            walls.transform.SetParent(parent, false);
-            const int segments = 24;
-            float r = IslandRadius - 1.2f;
-            float segLen = 2f * Mathf.PI * r / segments + 0.5f;
-            for (int i = 0; i < segments; i++)
-            {
-                float a = i / (float)segments * Mathf.PI * 2f;
-                var wall = new GameObject("Wall");
-                wall.transform.SetParent(walls.transform, false);
-                wall.transform.localPosition = new Vector3(Mathf.Cos(a) * (r + 0.5f), 1.5f, Mathf.Sin(a) * (r + 0.5f));
-                wall.transform.localRotation = Quaternion.LookRotation(new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)));
-                var box = wall.AddComponent<BoxCollider>();
-                box.size = new Vector3(segLen, 3f, 1f);
-            }
-        }
-
         static void ScatterNature(Transform parent, System.Random rng)
         {
             // Keep-out zones around the landmarks and the path.
             var keepOut = new[]
             {
-                new Vector4(0f, 0f, 11f, 4.5f), new Vector4(-6.5f, 0f, 2.5f, 2.5f), new Vector4(7f, 0f, 2f, 3.5f),
+                new Vector4(0f, 0f, 11f, 4.5f), new Vector4(-6.5f, 0f, 2.5f, 2.5f), new Vector4(7f, 0f, 4f, 3.5f),
                 new Vector4(-6f, 0f, -6f, 2.5f), new Vector4(0f, 0f, -4f, 4f), new Vector4(0f, 0f, 3f, 3f)
             };
             bool Blocked(Vector3 p, float pad)
             {
                 if (Mathf.Abs(p.x) < 1.8f + pad && p.z > -6f && p.z < 11f) return true;
+                if (p.x > 9f && Mathf.Abs(p.z) < 2.5f + pad) return true; // path to the bridge
                 foreach (var k in keepOut)
                     if (new Vector2(p.x - k.x, p.z - k.z).magnitude < k.w + pad) return true;
                 return false;

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
@@ -6,19 +7,27 @@ using UnityEngine.InputSystem;
 namespace DungeonSkills.Input
 {
     /// <summary>
-    /// One place that turns keyboard, gamepad and on-screen touch controls into game intents.
-    /// Gameplay code only ever asks GameInput, never a device directly, so PC and mobile
-    /// share the same gameplay code. Works with either Unity input backend.
+    /// One place that turns keyboard, mouse, gamepad and on-screen touch controls into game
+    /// intents. Gameplay code only ever asks GameInput, never a device directly, so PC and
+    /// mobile share the same gameplay code. Works with either Unity input backend.
+    ///
+    /// PC:      WASD/arrows move, Left click / J attack, Space / Shift / K dodge, E use
+    /// Gamepad: left stick move, X attack, B dodge, A use
+    /// Touch:   joystick + Attack / Dodge / Use buttons
     /// </summary>
     public static class GameInput
     {
         /// <summary>Set by the on-screen joystick (-1..1 on each axis).</summary>
         public static Vector2 VirtualStick;
 
-        static bool _uiInteract;
+        /// <summary>True while the on-screen touch controls are shown. Disables mouse aiming/clicking.</summary>
+        public static bool TouchControlsActive;
 
-        /// <summary>Called by the on-screen Interact button.</summary>
+        static bool _uiInteract, _uiAttack, _uiDodge;
+
         public static void PressInteract() => _uiInteract = true;
+        public static void PressAttack() => _uiAttack = true;
+        public static void PressDodge() => _uiDodge = true;
 
         public static Vector2 Move
         {
@@ -51,23 +60,83 @@ namespace DungeonSkills.Input
             }
         }
 
-        /// <summary>True once per press. Only one system (the player's interactor) should call this each frame.</summary>
+        /// <summary>True once per press. Only the player's interactor should call this.</summary>
         public static bool ConsumeInteract()
         {
             bool pressed = _uiInteract;
             _uiInteract = false;
 #if ENABLE_INPUT_SYSTEM
             var k = Keyboard.current;
-            if (k != null && (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)) pressed = true;
+            if (k != null && k.eKey.wasPressedThisFrame) pressed = true;
             var g = Gamepad.current;
             if (g != null && g.buttonSouth.wasPressedThisFrame) pressed = true;
 #elif ENABLE_LEGACY_INPUT_MANAGER
-            if (UnityEngine.Input.GetKeyDown(KeyCode.E) || UnityEngine.Input.GetKeyDown(KeyCode.Space)) pressed = true;
+            if (UnityEngine.Input.GetKeyDown(KeyCode.E)) pressed = true;
 #endif
             return pressed;
         }
 
-        /// <summary>-1, 0 or +1 per frame (mouse wheel notches).</summary>
+        /// <summary>True once per attack press. Only PlayerCombat should call this.</summary>
+        public static bool ConsumeAttack()
+        {
+            bool pressed = _uiAttack;
+            _uiAttack = false;
+#if ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            if (k != null && k.jKey.wasPressedThisFrame) pressed = true;
+            var m = Mouse.current;
+            if (m != null && !TouchControlsActive && m.leftButton.wasPressedThisFrame && !PointerOverUI()) pressed = true;
+            var g = Gamepad.current;
+            if (g != null && (g.buttonWest.wasPressedThisFrame || g.rightTrigger.wasPressedThisFrame)) pressed = true;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            if (UnityEngine.Input.GetKeyDown(KeyCode.J)) pressed = true;
+            if (!TouchControlsActive && UnityEngine.Input.GetMouseButtonDown(0) && !PointerOverUI()) pressed = true;
+#endif
+            return pressed;
+        }
+
+        /// <summary>True once per dodge press. Only PlayerController should call this.</summary>
+        public static bool ConsumeDodge()
+        {
+            bool pressed = _uiDodge;
+            _uiDodge = false;
+#if ENABLE_INPUT_SYSTEM
+            var k = Keyboard.current;
+            if (k != null && (k.spaceKey.wasPressedThisFrame || k.leftShiftKey.wasPressedThisFrame || k.kKey.wasPressedThisFrame)) pressed = true;
+            var g = Gamepad.current;
+            if (g != null && (g.buttonEast.wasPressedThisFrame || g.leftShoulder.wasPressedThisFrame)) pressed = true;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            if (UnityEngine.Input.GetKeyDown(KeyCode.Space) || UnityEngine.Input.GetKeyDown(KeyCode.LeftShift) || UnityEngine.Input.GetKeyDown(KeyCode.K)) pressed = true;
+#endif
+            return pressed;
+        }
+
+        /// <summary>Mouse position for aiming, when a mouse is the active pointer.</summary>
+        public static bool TryGetMousePosition(out Vector2 position)
+        {
+            position = default;
+            if (TouchControlsActive) return false;
+#if ENABLE_INPUT_SYSTEM
+            var m = Mouse.current;
+            if (m == null) return false;
+            position = m.position.ReadValue();
+            return true;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+            if (!UnityEngine.Input.mousePresent) return false;
+            position = UnityEngine.Input.mousePosition;
+            return true;
+#else
+            return false;
+#endif
+        }
+
+        static bool PointerOverUI()
+        {
+            var es = EventSystem.current;
+            return es != null && es.IsPointerOverGameObject();
+        }
+
+        /// <summary>-1, 0 or +1 per frame (mouse wheel notches, +/- keys).</summary>
         public static float ZoomStep
         {
             get

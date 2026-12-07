@@ -37,6 +37,7 @@ namespace DungeonSkills.Core
 
             WorldEnvironment.Setup();
             HubBuilder.Build();
+            TrainingGroundsBuilder.Build();
             Player = PlayerController.Create(HubBuilder.SpawnPoint);
             IsoCameraRig.Create(Player.transform);
             Hud.Create();

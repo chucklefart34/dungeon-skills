@@ -5,8 +5,12 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
-      only_ios:
-        description: Skip the Windows build (for testing the iOS build)
+      windows:
+        description: Build Windows
+        type: boolean
+        default: true
+      ios:
+        description: Build iOS (slower, ~30 min extra)
         type: boolean
         default: false
 
@@ -24,7 +28,8 @@ env:
 jobs:
   windows:
     name: Windows build
-    if: ${{ !inputs.only_ios }}
+    # Pushes always build Windows; manual runs build it unless unticked.
+    if: ${{ github.event_name == 'push' || inputs.windows }}
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -99,7 +104,8 @@ jobs:
     name: iOS build
     # Runs after Windows so only one Unity Personal seat is used by CI at a time.
     needs: windows
-    if: ${{ !cancelled() && (needs.windows.result == 'success' || needs.windows.result == 'skipped') }}
+    # Only on manual runs with 'ios' ticked.
+    if: ${{ !cancelled() && inputs.ios && (needs.windows.result == 'success' || needs.windows.result == 'skipped') }}
     runs-on: macos-15
     timeout-minutes: 120
     steps:
@@ -205,14 +211,17 @@ jobs:
   release:
     name: Publish release
     needs: [windows, ios]
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') && contains(needs.*.result, 'success') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
+        if: ${{ needs.windows.result == 'success' }}
         with:
           name: windows
           path: out
       - uses: actions/download-artifact@v4
+        if: ${{ needs.ios.result == 'success' }}
         with:
           name: ios
           path: out
@@ -222,7 +231,8 @@ jobs:
         run: |
           ls -la out
           MSG=$(git log -1 --pretty=%s)
-          gh release create "build-${BUILD_NUMBER}" out/DungeonSkills-Windows.zip out/DungeonSkills-iOS.ipa \
-            --title "Build ${BUILD_NUMBER}" \
+          PLATFORMS=$(ls out | sed -e 's/DungeonSkills-//' -e 's/\..*//' | paste -sd ' ' -)
+          gh release create "build-${BUILD_NUMBER}" out/* \
+            --title "Build ${BUILD_NUMBER} (${PLATFORMS})" \
             --notes "Commit ${GITHUB_SHA::7}: ${MSG}" \
             --latest
