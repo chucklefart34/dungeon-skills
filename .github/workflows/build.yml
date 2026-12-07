@@ -12,13 +12,15 @@ concurrency:
   group: build
   cancel-in-progress: true
 
+env:
+  UNITY_VERSION: 6000.6.12f1
+  BUILD_NUMBER: ${{ github.run_number }}
+
 jobs:
-  build:
-    name: Build iOS + Windows
-    runs-on: macos-latest
-    timeout-minutes: 150
-    env:
-      BUILD_NUMBER: ${{ github.run_number }}
+  windows:
+    name: Windows build
+    runs-on: windows-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -26,16 +28,16 @@ jobs:
         uses: actions/cache@v4
         with:
           path: Library
-          key: Library-macos-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}-${{ github.sha }}
+          key: Library-win-${{ hashFiles('Packages/manifest.json') }}-${{ github.sha }}
           restore-keys: |
-            Library-macos-${{ hashFiles('Packages/manifest.json', 'ProjectSettings/ProjectVersion.txt') }}-
-            Library-macos-
+            Library-win-${{ hashFiles('Packages/manifest.json') }}-
+            Library-win-
 
       - name: Install Unity
         uses: buildalon/unity-setup@v2
         with:
-          version-file: ProjectSettings/ProjectVersion.txt
-          build-targets: iOS, StandaloneWindows64
+          unity-version: ${{ env.UNITY_VERSION }}
+          build-targets: StandaloneWindows64
 
       - name: Activate Unity license
         uses: buildalon/activate-unity-license@v3
@@ -45,14 +47,70 @@ jobs:
           password: ${{ secrets.UNITY_PASSWORD }}
           return-license: always
 
-      - name: Build Windows
+      - name: Build
         uses: buildalon/unity-action@v3
         with:
           build-target: StandaloneWindows64
           log-name: windows-build
           args: -quit -batchmode -nographics -executeMethod DungeonSkills.EditorTools.BuildScript.BuildWindows
 
-      - name: Build iOS (Xcode project)
+      - name: Zip
+        shell: pwsh
+        run: |
+          Get-ChildItem Builds/Windows -Directory -Filter "*DoNotShip*" | Remove-Item -Recurse -Force
+          New-Item -ItemType Directory -Force out | Out-Null
+          Compress-Archive -Path Builds/Windows/* -DestinationPath out/DungeonSkills-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: out/DungeonSkills-Windows.zip
+          retention-days: 3
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-windows
+          path: |
+            **/*.log
+            !Library/**
+          if-no-files-found: ignore
+          retention-days: 7
+
+  ios:
+    name: iOS build
+    # Runs after Windows so only one Unity Personal seat is used by CI at a time.
+    needs: windows
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-ios-${{ hashFiles('Packages/manifest.json') }}-${{ github.sha }}
+          restore-keys: |
+            Library-ios-${{ hashFiles('Packages/manifest.json') }}-
+            Library-ios-
+
+      - name: Install Unity
+        uses: buildalon/unity-setup@v2
+        with:
+          unity-version: ${{ env.UNITY_VERSION }}
+          build-targets: iOS
+
+      - name: Activate Unity license
+        uses: buildalon/activate-unity-license@v3
+        with:
+          license: personal
+          username: ${{ secrets.UNITY_EMAIL }}
+          password: ${{ secrets.UNITY_PASSWORD }}
+          return-license: always
+
+      - name: Build Xcode project
         uses: buildalon/unity-action@v3
         with:
           build-target: iOS
@@ -73,29 +131,44 @@ jobs:
           cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
           (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/out/DungeonSkills-iOS.ipa" Payload)
 
-      - name: Zip Windows build
-        run: |
-          mkdir -p out
-          cd Builds/Windows
-          zip -qry ../../out/DungeonSkills-Windows.zip . -x "*DoNotShip*"
-
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          MSG=$(git log -1 --pretty=%s)
-          gh release create "build-${BUILD_NUMBER}" out/* \
-            --title "Build ${BUILD_NUMBER}" \
-            --notes "Commit ${GITHUB_SHA::7}: ${MSG}" \
-            --latest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: out/DungeonSkills-iOS.ipa
+          retention-days: 3
 
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: unity-logs
+          name: logs-ios
           path: |
             **/*.log
             !Library/**
           if-no-files-found: ignore
           retention-days: 7
+
+  release:
+    name: Publish release
+    needs: [windows, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows
+          path: out
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios
+          path: out
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la out
+          MSG=$(git log -1 --pretty=%s)
+          gh release create "build-${BUILD_NUMBER}" out/DungeonSkills-Windows.zip out/DungeonSkills-iOS.ipa \
+            --title "Build ${BUILD_NUMBER}" \
+            --notes "Commit ${GITHUB_SHA::7}: ${MSG}" \
+            --latest
