@@ -416,6 +416,13 @@ namespace DungeonSkills.UI
             if (!_useButton.activeSelf) _useButton.SetActive(true);
         }
 
+        /// <summary>Free text in the prompt slot (e.g. mining progress). Hides the Use button.</summary>
+        public void SetPromptText(string text)
+        {
+            _prompt.text = text;
+            if (_useButton.activeSelf) _useButton.SetActive(false);
+        }
+
         public void Toast(string message, float seconds = 3.5f)
         {
             _toast.text = message;

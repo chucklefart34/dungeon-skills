@@ -15,6 +15,7 @@ Assets/Scripts/
   Combat/      Health/damage, projectiles, hit flash, hit-stop, shard bursts
   Enemies/     EnemyDefinition data, shared AI, models, spawner, training dummy
   Dungeon/     Dungeon definitions, seeded layout generator, modular room builder, run tracking
+  Mining/      Ore deposits, pickaxe mining, treasure chests
   Items/       Item definitions, inventories (Run Bag / Pouch / Stash), loot tables, pickups, icons
   Player/      Movement, procedural avatar, interaction
   CameraRig/   Isometric follow camera
@@ -39,8 +40,8 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 | 3 | Hub greybox (portal, stash, merchant, forge) | Done (props work, interactions show placeholder messages) |
 | 4 | Combat: attack, dodge, health, 2 enemy types | Done |
 | 5 | Inventory: Run Bag + Stash | Done |
-| 6 | First dungeon: modular room kit + seeded layout | Done (in testing) |
-| 7 | Mining nodes, chests, loot drops with rarity | Not started |
+| 6 | First dungeon: modular room kit + seeded layout | Done |
+| 7 | Mining nodes, chests, loot drops with rarity | Done (in testing) |
 | 8 | Entry cost, extraction point, death rule | Not started |
 | 9 | Sell loot, buy upgrade (close the loop) | Not started |
 | 10 | Save/load, tuning, device testing | Not started |
@@ -66,7 +67,7 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 - **Secure Pouch (2 slots):** never lost.
 - **Stash (40 slots):** at the hub chest. Tap an item to move it between bag and stash, or use Deposit All.
 - Loot flies to you automatically when you walk near it. Rare and better items have a coloured light beam.
-- Items so far: Slime Gel, Slime Core (uncommon), Crystal Shard, Prismatic Shard (rare). They'll be crafting materials in Phase 2.
+- Items so far: Slime Gel, Slime Core, Crystal Shard, Prismatic Shard, Copper Ore, Iron Ore, Gold Nugget. They'll be crafting materials in Phase 2.
 
 ### Dungeons
 - **Crystal Mines:** enter through the hub portal. Each run generates 7–9 rooms from a random seed, including branches, a couple of loops, and the deepest room as the Crystal Heart.
@@ -74,6 +75,11 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 - **Camera-friendly walls:** north and east walls are full height, while south and west walls are cut to knee height, so walls never hide the player.
 - **Minimap** (top right) shows explored rooms and the doors leading to unexplored ones.
 - **Leaving:** use the exit portal in the start room. If you're knocked out, you're carried back to the hub. You keep your loot either way for now. Entry costs, extraction and the death penalty come in milestone 8.
+
+### Mining & chests
+- Press **Use** next to a deposit and the player swings a pickaxe until it breaks. Moving, attacking, dodging or getting hit stops mining.
+- **Copper Deposit** (3 hits): copper ore. **Iron Deposit** (4 hits, depth 2+): iron ore. **Gold Vein** (5 hits, depth 3+, rare): gold nuggets. **Crystal Cluster** (3 hits, mostly in crystal rooms): crystal shards, with a chance of prismatic.
+- **Chests:** wooden chests appear in about a third of rooms. The Crystal Heart always has an ornate chest with guaranteed rare loot.
 
 ### Design decisions
 - **Death rule:** lose the Run Bag, keep equipped gear, plus a 1–2 slot secure pouch that is never lost.

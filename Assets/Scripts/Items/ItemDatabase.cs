@@ -16,6 +16,9 @@ namespace DungeonSkills.Items
         public static ItemDefinition SlimeCore => Get("slime_core");
         public static ItemDefinition CrystalShard => Get("crystal_shard");
         public static ItemDefinition PrismaticShard => Get("prismatic_shard");
+        public static ItemDefinition CopperOre => Get("copper_ore");
+        public static ItemDefinition IronOre => Get("iron_ore");
+        public static ItemDefinition GoldNugget => Get("gold_nugget");
 
         public static IEnumerable<ItemDefinition> All
         {
@@ -45,6 +48,12 @@ namespace DungeonSkills.Items
                 "A sharp sliver from a crystal beetle's back. Used to make better tools.");
             Add("prismatic_shard", "Prismatic Shard", Rarity.Rare, IconShape.Gem, PaletteColor.Portal, PaletteColor.Crystal, 40,
                 "Shimmers with every colour. Prized by enchanters and smiths.");
+            Add("copper_ore", "Copper Ore", Rarity.Common, IconShape.Chunk, PaletteColor.Stone, PaletteColor.Copper, 3,
+                "Mined from copper deposits. Smelts into copper bars for your first tools and weapons.");
+            Add("iron_ore", "Iron Ore", Rarity.Uncommon, IconShape.Chunk, PaletteColor.StoneDark, PaletteColor.IronOre, 7,
+                "Found deeper in the mines. Smelts into iron for sturdier gear.");
+            Add("gold_nugget", "Gold Nugget", Rarity.Rare, IconShape.Chunk, PaletteColor.Gold, PaletteColor.FlowerYellow, 30,
+                "Pure gold. Merchants pay well, and enchanters have a use for it too.");
         }
 
         static void Add(string id, string name, Rarity rarity, IconShape shape, PaletteColor color, PaletteColor accent, int value, string description)

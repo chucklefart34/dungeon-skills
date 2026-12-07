@@ -78,7 +78,29 @@ namespace DungeonSkills.Player
             sword.Prism(new Vector3(0f, 0.675f, 0f), 0.07f, 0f, 0.12f, 4, PaletteColor.Metal, null, 45f);
             sword.Box(new Vector3(0f, -0.1f, 0f), new Vector3(0.3f, 0.06f, 0.06f), PaletteColor.Gold);
             sword.Box(new Vector3(0f, -0.25f, 0f), new Vector3(0.06f, 0.24f, 0.06f), PaletteColor.Leather);
-            SceneUtil.MeshObject("Sword", sword.ToMesh("Sword"), HandSocketR, new Vector3(0f, 0.2f, 0f));
+            _sword = SceneUtil.MeshObject("Sword", sword.ToMesh("Sword"), HandSocketR, new Vector3(0f, 0.2f, 0f));
+
+            // Pickaxe, shown while mining.
+            var pick = new MeshBuilder();
+            pick.Box(new Vector3(0f, 0.2f, 0f), new Vector3(0.07f, 0.8f, 0.07f), PaletteColor.Wood);
+            pick.Box(new Vector3(0f, 0.58f, 0f), new Vector3(0.12f, 0.12f, 0.14f), PaletteColor.MetalDark);
+            // Two curved-looking spikes pointing left and right (+Y of the prism rotated onto ±X).
+            pick.SetTransform(new Vector3(0.05f, 0.58f, 0f), Quaternion.Euler(0f, 0f, -80f));
+            pick.Prism(Vector3.zero, 0.06f, 0f, 0.36f, 4, PaletteColor.Metal, null, 45f);
+            pick.SetTransform(new Vector3(-0.05f, 0.58f, 0f), Quaternion.Euler(0f, 0f, 80f));
+            pick.Prism(Vector3.zero, 0.06f, 0f, 0.3f, 4, PaletteColor.Metal, null, 45f);
+            pick.ResetTransform();
+            _pickaxe = SceneUtil.MeshObject("Pickaxe", pick.ToMesh("Pickaxe"), HandSocketR, new Vector3(0f, 0.05f, 0f));
+            _pickaxe.SetActive(false);
+        }
+
+        GameObject _sword, _pickaxe;
+
+        /// <summary>Swap between the sword and the pickaxe.</summary>
+        public void SetTool(bool pickaxe)
+        {
+            if (_sword != null) _sword.SetActive(!pickaxe);
+            if (_pickaxe != null) _pickaxe.SetActive(pickaxe);
         }
 
         static Mesh ArmMesh()

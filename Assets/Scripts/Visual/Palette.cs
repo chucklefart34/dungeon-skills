@@ -17,7 +17,8 @@ namespace DungeonSkills.Visual
         Cream, Leather, Metal, MetalDark, Gold, Crystal,
         CrystalDeep, Portal, PortalDeep, Black, White, FlowerRed,
         FlowerYellow, FlowerPurple, Ember, Moss, Slime,
-        SlimeDark, Shell, ShellDark, Hurt
+        SlimeDark, Shell, ShellDark, Hurt, Copper,
+        IronOre
     }
 
     public static class Palette
@@ -34,7 +35,8 @@ namespace DungeonSkills.Visual
             "#EFE3C2", "#7A4B2D", "#CBD3DB", "#7E8892", "#EBBB33", "#72E6FF",
             "#3A8FD9", "#A06EFF", "#5C3BD3", "#1D1D24", "#F6F5EF", "#E25B5B",
             "#F3D24C", "#B47BE0", "#FF8A3D", "#6E8F3A", "#7BD860",
-            "#3F9E4A", "#4C3B6E", "#2D2446", "#FF5A5A"
+            "#3F9E4A", "#4C3B6E", "#2D2446", "#FF5A5A", "#D2783C",
+            "#E0CDB4"
         };
 
         static Texture2D _texture;

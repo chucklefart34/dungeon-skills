@@ -92,8 +92,8 @@ namespace DungeonSkills.Dungeon
             int rubble = rng.Next(1, 4);
             for (int i = 0; i < rubble; i++)
             {
-                float rx = (float)(rng.NextDouble() * 2.5 + 3) * (rng.Next(2) == 0 ? -1f : 1f);
-                float rz = (float)(rng.NextDouble() * 2.5 + 3) * (rng.Next(2) == 0 ? -1f : 1f);
+                float rx = (float)(rng.NextDouble() * 1.4 + 2.8) * (rng.Next(2) == 0 ? -1f : 1f);
+                float rz = (float)(rng.NextDouble() * 1.4 + 2.8) * (rng.Next(2) == 0 ? -1f : 1f);
                 var p = new Vector3(rx, 0f, rz);
                 float s = 0.5f + (float)rng.NextDouble() * 0.5f;
                 b.Blob(p + Vector3.up * 0.3f * s, new Vector3(0.9f, 0.6f, 0.8f) * s, def.Wall, rng.Next(), 0.3f);

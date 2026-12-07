@@ -1,0 +1,182 @@
+using System.Collections.Generic;
+using DungeonSkills.CameraRig;
+using DungeonSkills.Combat;
+using DungeonSkills.Items;
+using DungeonSkills.Player;
+using DungeonSkills.Visual;
+using UnityEngine;
+
+namespace DungeonSkills.Mining
+{
+    /// <summary>One kind of minable deposit. Later, the Mining skill will make these faster and luckier.</summary>
+    public class OreNodeDefinition
+    {
+        public string Id;
+        public string DisplayName;
+        public int Hits = 3;
+        public int MinDepth;
+        public PaletteColor Rock = PaletteColor.Stone;
+        public PaletteColor Ore = PaletteColor.Copper;
+        public bool Crystal;   // glowing crystal node instead of rock + ore chunks
+        public LootTable Loot;
+
+        public static readonly OreNodeDefinition Copper = new OreNodeDefinition
+        {
+            Id = "copper", DisplayName = "Copper Deposit", Hits = 3, Ore = PaletteColor.Copper,
+            Loot = new LootTable().Item("copper_ore", 1f, 2, 3).Item("gold_nugget", 0.04f)
+        };
+
+        public static readonly OreNodeDefinition Iron = new OreNodeDefinition
+        {
+            Id = "iron", DisplayName = "Iron Deposit", Hits = 4, MinDepth = 2, Rock = PaletteColor.StoneDark, Ore = PaletteColor.IronOre,
+            Loot = new LootTable().Item("iron_ore", 1f, 2, 3).Item("copper_ore", 0.4f, 1, 2).Item("gold_nugget", 0.06f)
+        };
+
+        public static readonly OreNodeDefinition Gold = new OreNodeDefinition
+        {
+            Id = "gold", DisplayName = "Gold Vein", Hits = 5, MinDepth = 3, Rock = PaletteColor.StoneDark, Ore = PaletteColor.Gold,
+            Loot = new LootTable().Item("gold_nugget", 1f, 1, 2).Item("iron_ore", 0.5f, 1, 2)
+        };
+
+        public static readonly OreNodeDefinition CrystalCluster = new OreNodeDefinition
+        {
+            Id = "crystal", DisplayName = "Crystal Cluster", Hits = 3, Crystal = true, Ore = PaletteColor.Crystal,
+            Loot = new LootTable().Item("crystal_shard", 1f, 2, 3).Item("prismatic_shard", 0.08f)
+        };
+    }
+
+    /// <summary>
+    /// A minable rock in the world. Walk up and press Use: the player swings a pickaxe until
+    /// it breaks, then the ore spills out as loot.
+    /// </summary>
+    public class OreNode : MonoBehaviour
+    {
+        static readonly System.Random Rng = new System.Random();
+        static readonly Dictionary<string, Mesh> Meshes = new Dictionary<string, Mesh>();
+
+        public OreNodeDefinition Def { get; private set; }
+        public bool Broken { get; private set; }
+        public int HitsTaken => Def.Hits - _hitsLeft;
+
+        int _hitsLeft;
+        Transform _visual;
+        float _shake;
+
+        public static OreNode Spawn(OreNodeDefinition def, Transform parent, Vector3 worldPos, int variant)
+        {
+            var go = new GameObject(def.DisplayName);
+            go.transform.SetParent(parent, false);
+            go.transform.position = worldPos;
+            go.transform.rotation = Quaternion.Euler(0f, variant * 73f % 360f, 0f);
+
+            var node = go.AddComponent<OreNode>();
+            node.Def = def;
+            node._hitsLeft = def.Hits;
+            node._visual = new GameObject("Visual").transform;
+            node._visual.SetParent(go.transform, false);
+            SceneUtil.MeshObject("Rock", RockMesh(def, variant % 3), node._visual, Vector3.zero);
+            SceneUtil.MeshObject("Ore", OreMesh(def, variant % 3), node._visual, Vector3.zero, 0f, 1f, def.Crystal ? LowPolyMaterials.Glow : null, !def.Crystal);
+            go.AddComponent<FlashController>();
+
+            var col = go.AddComponent<CapsuleCollider>();
+            col.radius = 0.75f;
+            col.height = 1.6f;
+            col.center = new Vector3(0f, 0.6f, 0f);
+
+            var use = go.AddComponent<Interactable>();
+            use.DisplayName = def.DisplayName;
+            use.Verb = "Mine";
+            use.Radius = 2.3f;
+            use.OnInteract = () =>
+            {
+                var player = PlayerController.Instance;
+                if (player != null && player.Mining != null) player.Mining.Begin(node);
+            };
+            return node;
+        }
+
+        /// <summary>One pickaxe strike. Returns true when the node breaks.</summary>
+        public bool Hit()
+        {
+            if (Broken) return true;
+            _hitsLeft--;
+            _shake = 0.25f;
+            GetComponent<FlashController>().Flash(0.06f);
+            Shard.Burst(transform.position + Vector3.up * 0.7f, Def.Crystal ? Def.Ore : Def.Rock, 4, 3f, 0.6f);
+            if (IsoCameraRig.Instance != null) IsoCameraRig.Instance.Shake(0.12f);
+            HitStop.Do(0.03f);
+            if (_hitsLeft > 0) return false;
+
+            Broken = true;
+            Shard.Burst(transform.position + Vector3.up * 0.6f, Def.Ore, 10, 5f);
+            Shard.Burst(transform.position + Vector3.up * 0.4f, Def.Rock, 8, 4f);
+            LootPickup.Drop(Def.Loot, transform.position, Rng);
+            Destroy(gameObject);
+            return true;
+        }
+
+        void Update()
+        {
+            if (_shake <= 0f) return;
+            _shake -= Time.deltaTime;
+            float k = Mathf.Max(0f, _shake) * 4f;
+            _visual.localPosition = new Vector3(Mathf.Sin(Time.time * 70f) * 0.06f * k, 0f, Mathf.Cos(Time.time * 55f) * 0.04f * k);
+            _visual.localScale = Vector3.one * (1f + 0.08f * k);
+        }
+
+        // ------------------------------------------------------------ Models
+
+        static Mesh RockMesh(OreNodeDefinition def, int variant)
+        {
+            string key = "rock_" + def.Id + variant;
+            if (Meshes.TryGetValue(key, out var m) && m != null) return m;
+            var b = new MeshBuilder();
+            if (def.Crystal)
+            {
+                b.Blob(new Vector3(0f, 0.2f, 0f), new Vector3(0.85f, 0.35f, 0.8f), PaletteColor.StoneDark, 700 + variant, 0.25f);
+            }
+            else
+            {
+                b.Blob(new Vector3(0f, 0.55f, 0f), new Vector3(0.85f, 0.65f, 0.8f), def.Rock, 710 + variant, 0.28f);
+                b.Blob(new Vector3(0.45f, 0.25f, 0.35f), new Vector3(0.4f, 0.3f, 0.38f), def.Rock, 720 + variant, 0.3f);
+            }
+            m = b.ToMesh(key);
+            Meshes[key] = m;
+            return m;
+        }
+
+        static Mesh OreMesh(OreNodeDefinition def, int variant)
+        {
+            string key = "ore_" + def.Id + variant;
+            if (Meshes.TryGetValue(key, out var m) && m != null) return m;
+            var b = new MeshBuilder();
+            var rng = new System.Random(800 + variant);
+            if (def.Crystal)
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    float yaw = i * 72f + (float)rng.NextDouble() * 30f;
+                    float tilt = i == 0 ? 0f : 25f + (float)rng.NextDouble() * 15f;
+                    float h = i == 0 ? 1.6f : 0.8f + (float)rng.NextDouble() * 0.5f;
+                    b.SetTransform(new Vector3(0f, 0.3f, 0f), Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(tilt, 0f, 0f));
+                    b.Crystal(new Vector3(0f, h * 0.35f, 0f), 0.14f + h * 0.08f, h, i % 2 == 0 ? def.Ore : PaletteColor.CrystalDeep, 5);
+                }
+                b.ResetTransform();
+            }
+            else
+            {
+                for (int i = 0; i < 6; i++)
+                {
+                    float yaw = (float)rng.NextDouble() * 360f;
+                    float y = 0.35f + (float)rng.NextDouble() * 0.6f;
+                    var dir = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+                    var p = dir * (0.62f + (float)rng.NextDouble() * 0.12f) + Vector3.up * y;
+                    b.Blob(p, Vector3.one * (0.13f + (float)rng.NextDouble() * 0.08f), def.Ore, rng.Next(), 0.25f);
+                }
+            }
+            m = b.ToMesh(key);
+            Meshes[key] = m;
+            return m;
+        }
+    }
+}

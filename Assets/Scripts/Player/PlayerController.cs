@@ -1,6 +1,7 @@
 using DungeonSkills.CameraRig;
 using DungeonSkills.Combat;
 using DungeonSkills.Input;
+using DungeonSkills.Mining;
 using DungeonSkills.UI;
 using DungeonSkills.Visual;
 using UnityEngine;
@@ -31,6 +32,7 @@ namespace DungeonSkills.Player
         public Health Health { get; private set; }
         public PlayerAvatar Avatar { get; private set; }
         public PlayerCombat Combat { get; private set; }
+        public PlayerMining Mining { get; private set; }
 
         /// <summary>Set by combat to slow movement while swinging.</summary>
         public float MoveMultiplier { get; set; } = 1f;
@@ -77,6 +79,7 @@ namespace DungeonSkills.Player
             pc.Health.Died += pc.OnDied;
 
             pc.Combat = go.AddComponent<PlayerCombat>();
+            pc.Mining = go.AddComponent<PlayerMining>();
             go.AddComponent<PlayerInteractor>();
             return pc;
         }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DungeonSkills.Enemies;
+using DungeonSkills.Mining;
 using DungeonSkills.Player;
 using DungeonSkills.UI;
 using DungeonSkills.Visual;
@@ -98,10 +99,11 @@ namespace DungeonSkills.Dungeon
                 }
                 _alive[room] = count;
                 EnemiesRemaining += count;
-                if (count == 0) continue;
 
                 Vector3 c = DungeonBuilder.RoomCenter(Origin, room.Cell);
                 var parent = _roomRoots.TryGetValue(room.Cell, out var t) ? t : transform;
+                PlaceResources(room, c, parent, rng);
+                if (count == 0) continue;
                 bool hasCenterFormation = room.Type == RoomType.Crystal || room.Type == RoomType.End;
                 for (int i = 0; i < count; i++)
                 {
@@ -109,7 +111,7 @@ namespace DungeonSkills.Dungeon
                     int guard = 0;
                     do
                     {
-                        p = new Vector3((float)(rng.NextDouble() * 2 - 1) * 5f, 0.1f, (float)(rng.NextDouble() * 2 - 1) * 5f);
+                        p = new Vector3((float)(rng.NextDouble() * 2 - 1) * 4.2f, 0.1f, (float)(rng.NextDouble() * 2 - 1) * 4.2f);
                     } while (hasCenterFormation && p.magnitude < 3.2f && guard++ < 20);
 
                     var def = PickEnemy(rng);
@@ -118,6 +120,56 @@ namespace DungeonSkills.Dungeon
                     var r = room;
                     enemy.Killed += _ => OnEnemyKilled(r);
                 }
+            }
+        }
+
+        // Spots around the edge of a room, clear of the door lanes and the centre.
+        static readonly Vector3[] EdgeSpots =
+        {
+            new Vector3(-5.2f, 0f, -5.2f), new Vector3(5.2f, 0f, -5.2f), new Vector3(-5.2f, 0f, 5.2f), new Vector3(5.2f, 0f, 5.2f),
+            new Vector3(-5.5f, 0f, -3.6f), new Vector3(5.5f, 0f, -3.6f), new Vector3(-5.5f, 0f, 3.6f), new Vector3(5.5f, 0f, 3.6f),
+            new Vector3(-3.6f, 0f, -5.5f), new Vector3(3.6f, 0f, -5.5f), new Vector3(-3.6f, 0f, 5.5f), new Vector3(3.6f, 0f, 5.5f)
+        };
+
+        void PlaceResources(RoomNode room, Vector3 c, Transform parent, System.Random rng)
+        {
+            var spots = new List<Vector3>(EdgeSpots);
+            Vector3 Take()
+            {
+                int i = rng.Next(spots.Count);
+                var p = spots[i];
+                spots.RemoveAt(i);
+                return p;
+            }
+
+            int nodes;
+            switch (room.Type)
+            {
+                case RoomType.Start: nodes = 1; break;
+                case RoomType.Crystal: nodes = 3; break;
+                case RoomType.End: nodes = 3; break;
+                default: nodes = rng.Next(1, 4); break;
+            }
+            for (int i = 0; i < nodes && spots.Count > 0; i++)
+            {
+                OreNodeDefinition def;
+                double roll = rng.NextDouble();
+                if (room.Type == RoomType.Start) def = OreNodeDefinition.Copper;
+                else if (room.Type == RoomType.Crystal && i < 2) def = OreNodeDefinition.CrystalCluster;
+                else if (room.Depth >= OreNodeDefinition.Gold.MinDepth && roll < 0.12) def = OreNodeDefinition.Gold;
+                else if (room.Depth >= OreNodeDefinition.Iron.MinDepth && roll < 0.5) def = OreNodeDefinition.Iron;
+                else if (roll > 0.85) def = OreNodeDefinition.CrystalCluster;
+                else def = OreNodeDefinition.Copper;
+                OreNode.Spawn(def, parent, c + Take(), rng.Next(1000));
+            }
+
+            bool chest = room.Type == RoomType.End || ((room.Type == RoomType.Combat || room.Type == RoomType.Crystal) && rng.NextDouble() < 0.35);
+            if (chest && spots.Count > 0)
+            {
+                Vector3 p = Take();
+                // Face the chest toward the middle of the room.
+                float yaw = Mathf.Atan2(-p.x, -p.z) * Mathf.Rad2Deg;
+                TreasureChest.Spawn(parent, c + p, yaw, room.Type == RoomType.End);
             }
         }
 
