@@ -93,7 +93,7 @@ jobs:
     name: iOS build
     # Runs after Windows so only one Unity Personal seat is used by CI at a time.
     needs: windows
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
