@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      only_ios:
+        description: Skip the Windows build (for testing the iOS build)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -19,6 +24,7 @@ env:
 jobs:
   windows:
     name: Windows build
+    if: ${{ !inputs.only_ios }}
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -93,6 +99,7 @@ jobs:
     name: iOS build
     # Runs after Windows so only one Unity Personal seat is used by CI at a time.
     needs: windows
+    if: ${{ !cancelled() && (needs.windows.result == 'success' || needs.windows.result == 'skipped') }}
     runs-on: macos-15
     timeout-minutes: 120
     steps:
@@ -118,11 +125,26 @@ jobs:
           printf 'm_EditorVersion: %s\nm_EditorVersionWithRevision: %s (%s)\n' "$UNITY_VERSION" "$UNITY_VERSION" "$REV" > ProjectSettings/ProjectVersion.txt
           cat ProjectSettings/ProjectVersion.txt
 
-      - name: Install Unity
-        uses: buildalon/unity-setup@v2
-        with:
-          version-file: ProjectSettings/ProjectVersion.txt
-          build-targets: iOS
+      - name: Install Unity (direct, without Unity Hub)
+        run: |
+          set -eo pipefail
+          JSON=$(curl -fsSL "https://services.api.unity.com/unity/editor/release/v1/releases?version=${UNITY_VERSION}&limit=1")
+          REV=$(echo "$JSON" | jq -r '.results[0].shortRevision')
+          MAC=$(echo "$JSON" | jq -c '[.results[0].downloads[] | select(.platform=="MAC_OS" and .architecture=="ARM64")][0]')
+          EDITOR_URL=$(echo "$MAC" | jq -r '.url // empty')
+          IOS_URL=$(echo "$MAC" | jq -r '[.modules[]? | select(.id=="ios")][0].url // empty')
+          [ -n "$EDITOR_URL" ] || EDITOR_URL="https://download.unity3d.com/download_unity/${REV}/MacEditorInstallerArm64/Unity-${UNITY_VERSION}.pkg"
+          [ -n "$IOS_URL" ] || IOS_URL="https://download.unity3d.com/download_unity/${REV}/MacEditorTargetInstaller/UnitySetup-iOS-Support-for-Editor-${UNITY_VERSION}.pkg"
+          echo "Editor: $EDITOR_URL"
+          echo "iOS module: $IOS_URL"
+          curl -fsSL -o "$RUNNER_TEMP/editor.pkg" "$EDITOR_URL"
+          sudo installer -pkg "$RUNNER_TEMP/editor.pkg" -target /
+          curl -fsSL -o "$RUNNER_TEMP/ios.pkg" "$IOS_URL"
+          sudo installer -pkg "$RUNNER_TEMP/ios.pkg" -target /
+          rm -f "$RUNNER_TEMP/editor.pkg" "$RUNNER_TEMP/ios.pkg"
+          ls /Applications/Unity/PlaybackEngines || true
+          echo "UNITY_EDITOR_PATH=/Applications/Unity/Unity.app/Contents/MacOS/Unity" >> "$GITHUB_ENV"
+          echo "UNITY_PROJECT_PATH=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
 
       - name: Activate Unity license
         uses: buildalon/activate-unity-license@v3
