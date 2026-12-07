@@ -13,6 +13,10 @@ on:
         description: Build iOS (slower, ~30 min extra)
         type: boolean
         default: false
+      ios_runner:
+        description: Mac runner for iOS (macos-15-intel, macos-15, macos-14)
+        type: string
+        default: macos-15-intel
 
 permissions:
   contents: write
@@ -106,7 +110,7 @@ jobs:
     needs: windows
     # Only on manual runs with 'ios' ticked.
     if: ${{ !cancelled() && inputs.ios && (needs.windows.result == 'success' || needs.windows.result == 'skipped') }}
-    runs-on: macos-15
+    runs-on: ${{ inputs.ios_runner || 'macos-15-intel' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -136,10 +140,12 @@ jobs:
           set -eo pipefail
           JSON=$(curl -fsSL "https://services.api.unity.com/unity/editor/release/v1/releases?version=${UNITY_VERSION}&limit=1")
           REV=$(echo "$JSON" | jq -r '.results[0].shortRevision')
-          MAC=$(echo "$JSON" | jq -c '[.results[0].downloads[] | select(.platform=="MAC_OS" and .architecture=="ARM64")][0]')
+          if [ "$(uname -m)" = "arm64" ]; then ARCH=ARM64; EDITOR_DIR=MacEditorInstallerArm64; else ARCH=X86_64; EDITOR_DIR=MacEditorInstaller; fi
+          echo "Runner architecture: $ARCH"
+          MAC=$(echo "$JSON" | jq -c --arg a "$ARCH" '[.results[0].downloads[] | select(.platform=="MAC_OS" and .architecture==$a)][0]')
           EDITOR_URL=$(echo "$MAC" | jq -r '.url // empty')
           IOS_URL=$(echo "$MAC" | jq -r '[.modules[]? | select(.id=="ios")][0].url // empty')
-          [ -n "$EDITOR_URL" ] || EDITOR_URL="https://download.unity3d.com/download_unity/${REV}/MacEditorInstallerArm64/Unity-${UNITY_VERSION}.pkg"
+          [ -n "$EDITOR_URL" ] || EDITOR_URL="https://download.unity3d.com/download_unity/${REV}/${EDITOR_DIR}/Unity-${UNITY_VERSION}.pkg"
           [ -n "$IOS_URL" ] || IOS_URL="https://download.unity3d.com/download_unity/${REV}/MacEditorTargetInstaller/UnitySetup-iOS-Support-for-Editor-${UNITY_VERSION}.pkg"
           echo "Editor: $EDITOR_URL"
           echo "iOS module: $IOS_URL"
