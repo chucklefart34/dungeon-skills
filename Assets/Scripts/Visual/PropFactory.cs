@@ -180,11 +180,13 @@ namespace DungeonSkills.Visual
             return b.ToMesh("PortalArch");
         });
 
-        public static Mesh PortalPane() => Cached("portalpane", () =>
+        public static Mesh PortalPane() => PortalPane(PaletteColor.Portal);
+
+        public static Mesh PortalPane(PaletteColor color) => Cached("portalpane" + color, () =>
         {
             var b = new MeshBuilder();
             float w = 1.15f, y0 = 0.32f, y1 = 3.35f;
-            b.DoubleQuad(new Vector3(-w, y0, 0f), new Vector3(w, y0, 0f), new Vector3(w, y1, 0f), new Vector3(-w, y1, 0f), PaletteColor.Portal);
+            b.DoubleQuad(new Vector3(-w, y0, 0f), new Vector3(w, y0, 0f), new Vector3(w, y1, 0f), new Vector3(-w, y1, 0f), color);
             return b.ToMesh("PortalPane");
         });
 

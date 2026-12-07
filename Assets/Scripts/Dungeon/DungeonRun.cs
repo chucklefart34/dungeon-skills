@@ -25,6 +25,7 @@ namespace DungeonSkills.Dungeon
         public int EnemiesRemaining { get; private set; }
         public int RoomsDiscovered { get; private set; }
         public int RoomsCleared { get; private set; }
+        public bool ExtractionOpen { get; private set; }
 
         readonly Dictionary<RoomNode, int> _alive = new Dictionary<RoomNode, int>();
         readonly Dictionary<Vector2Int, Transform> _roomRoots = new Dictionary<Vector2Int, Transform>();
@@ -75,13 +76,12 @@ namespace DungeonSkills.Dungeon
             use.transform.SetParent(pane.transform, false);
             use.transform.localPosition = new Vector3(0f, 0f, 1.4f);
             var it = use.AddComponent<Interactable>();
-            it.DisplayName = "Exit Portal";
-            it.Verb = "Leave through";
+            it.DisplayName = "Exit Portal (leave early)";
+            it.Verb = "Use";
             it.Radius = 2.8f;
             it.OnInteract = () =>
             {
-                if (Core.GameRoot.Instance != null)
-                    Core.GameRoot.Instance.LeaveDungeon("You return to the hub with everything you found.");
+                if (Core.GameRoot.Instance != null) Core.GameRoot.Instance.RequestEarlyExit();
             };
         }
 
@@ -173,6 +173,46 @@ namespace DungeonSkills.Dungeon
             }
         }
 
+        /// <summary>The Crystal Heart is cleared: a portal opens that takes you (and all your loot) home.</summary>
+        void OpenExtraction()
+        {
+            if (ExtractionOpen) return;
+            ExtractionOpen = true;
+            Vector3 c = DungeonBuilder.RoomCenter(Origin, Layout.End.Cell);
+            var parent = _roomRoots.TryGetValue(Layout.End.Cell, out var t) ? t : transform;
+            var pos = c + new Vector3(0f, 0f, -4.3f);
+
+            var arch = SceneUtil.MeshObject("ExtractionPortal", PropFactory.PortalArch(), parent, Vector3.zero, 0f, 0.8f);
+            arch.transform.position = pos;
+            SceneUtil.AddBox(arch, new Vector3(-1.55f, 1.8f, 0f), new Vector3(0.9f, 3.6f, 0.9f));
+            SceneUtil.AddBox(arch, new Vector3(1.55f, 1.8f, 0f), new Vector3(0.9f, 3.6f, 0.9f));
+            var pane = SceneUtil.MeshObject("ExtractionPane", PropFactory.PortalPane(PaletteColor.Gold), parent, Vector3.zero, 0f, 0.8f, LowPolyMaterials.Glow, false);
+            pane.transform.position = pos;
+            var light = new GameObject("ExtractionLight").AddComponent<Light>();
+            light.transform.SetParent(parent, false);
+            light.transform.position = pos + new Vector3(0f, 2f, 1.2f);
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.8f, 0.4f);
+            light.range = 9f;
+            light.intensity = 2.5f;
+            Combat.Shard.Burst(pos + Vector3.up * 1.5f, PaletteColor.Gold, 16, 6f);
+
+            var use = new GameObject("Interact_Extract");
+            use.transform.SetParent(pane.transform, false);
+            use.transform.localPosition = new Vector3(0f, 0f, 1.4f);
+            var it = use.AddComponent<Interactable>();
+            it.DisplayName = "Extraction Portal";
+            it.Verb = "Extract through";
+            it.Radius = 3f;
+            it.OnInteract = () =>
+            {
+                if (Core.GameRoot.Instance != null) Core.GameRoot.Instance.LeaveDungeon(Core.RunOutcome.Extracted);
+            };
+
+            if (Hud.Instance != null)
+                Hud.Instance.Toast("The Crystal Heart is cleared!\nThe extraction portal has opened. Step through to keep all your loot.", 4f);
+        }
+
         EnemyDefinition PickEnemy(System.Random rng)
         {
             float total = 0f;
@@ -194,6 +234,7 @@ namespace DungeonSkills.Dungeon
             {
                 RoomsCleared++;
                 if (Hud.Instance != null) Hud.Instance.PickupFeed("Room cleared!", new Color(0.6f, 1f, 0.7f));
+                if (room == Layout.End) OpenExtraction();
             }
         }
 
@@ -212,13 +253,14 @@ namespace DungeonSkills.Dungeon
                         room.Discovered = true;
                         RoomsDiscovered++;
                         if (room.Type == RoomType.End && Hud.Instance != null)
-                            Hud.Instance.Toast("The Crystal Heart\nThe deepest chamber. Bosses and extraction arrive in upcoming updates.", 4f);
+                            Hud.Instance.Toast("The Crystal Heart\nDefeat every enemy here to open the extraction portal.", 4f);
                     }
                 }
             }
 
             if (Hud.Instance != null)
-                Hud.Instance.SetAreaLabel($"{Def.DisplayName.ToUpperInvariant()}   Rooms {RoomsDiscovered}/{Layout.Rooms.Count}   Enemies left {EnemiesRemaining}");
+                Hud.Instance.SetAreaLabel($"{Def.DisplayName.ToUpperInvariant()}   Rooms {RoomsDiscovered}/{Layout.Rooms.Count}   Enemies {EnemiesRemaining}\n" +
+                    (ExtractionOpen ? "<color=#ffd36b>Extraction portal OPEN in the Crystal Heart</color>" : "<color=#b8c4dd>Clear the Crystal Heart to open extraction</color>"));
         }
     }
 }

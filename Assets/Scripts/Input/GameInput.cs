@@ -26,6 +26,9 @@ namespace DungeonSkills.Input
         /// <summary>True while a menu (inventory, stash...) is open: gameplay input is ignored.</summary>
         public static bool UIBlocking;
 
+        /// <summary>Frame a menu was last closed on, so the key that closed it doesn't also trigger gameplay.</summary>
+        public static int UIClosedFrame = -1;
+
         static bool _uiInteract, _uiAttack, _uiDodge;
 
         public static void PressInteract() => _uiInteract = true;

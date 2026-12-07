@@ -22,6 +22,8 @@ namespace DungeonSkills.Core
         }
     }
 
+    public enum RunOutcome { Extracted, LeftEarly, KnockedOut }
+
     /// <summary>
     /// Owns the top-level game flow: builds the hub, and moves the player between the hub
     /// and dungeon runs (with a fade, lighting change and HUD changes).
@@ -63,7 +65,41 @@ namespace DungeonSkills.Core
             Hud.Create();
         }
 
-        public void EnterDungeon(DungeonDefinition def)
+        /// <summary>Shows the entry screen (cost and rules) for a dungeon.</summary>
+        public void RequestEnterDungeon(DungeonDefinition def)
+        {
+            if (_run != null || _transitioning || ModalDialog.Instance == null) return;
+            var profile = PlayerProfile.Current;
+            int cost = def.EntryCost;
+            bool canAfford = profile.Coins >= cost;
+            string bagWarning = profile.RunBag.IsEmpty
+                ? ""
+                : $"\n<color=#ff9b8a>Your Run Bag already holds {profile.RunBag.UsedSlots} stacks. They'll be at risk too. Store them in the Stash first?</color>";
+            string body =
+                $"Entry cost: <color=#ffd36b>{cost} coins</color>   (you have {profile.Coins})\n\n" +
+                "- Defeat everything in the <b>Crystal Heart</b> (deepest room) to open the <b>extraction portal</b> and keep all your loot.\n" +
+                "- Leave early through the start portal and you keep only <b>half</b> of each stack and half your coins.\n" +
+                "- Get knocked out and you lose your whole <b>Run Bag</b> and the coins you found. Your <b>Secure Pouch</b> is always safe." +
+                bagWarning;
+
+            if (canAfford)
+            {
+                ModalDialog.Instance.Show(def.DisplayName.ToUpperInvariant(), body, () => { },
+                    new ModalDialog.Choice($"Enter ({cost} coins)", ModalDialog.Primary, () =>
+                    {
+                        if (PlayerProfile.Current.TrySpend(cost)) EnterDungeon(def);
+                    }),
+                    new ModalDialog.Choice("Not yet", ModalDialog.Secondary, () => { }));
+            }
+            else
+            {
+                ModalDialog.Instance.Show(def.DisplayName.ToUpperInvariant(),
+                    body + $"\n\n<color=#ff9b8a>You need {cost - profile.Coins} more coins. Defeat enemies in the Training Grounds to earn some.</color>",
+                    () => { }, new ModalDialog.Choice("OK", ModalDialog.Secondary, () => { }));
+            }
+        }
+
+        void EnterDungeon(DungeonDefinition def)
         {
             if (_run != null || _transitioning || Hud.Instance == null) return;
             _transitioning = true;
@@ -75,19 +111,74 @@ namespace DungeonSkills.Core
                 ClearLoot();
 
                 _run = DungeonRun.Begin(def, Random.Range(1, int.MaxValue), DungeonOrigin);
+                PlayerProfile.Current.InRun = true;
                 WorldEnvironment.Apply(def.Environment);
                 Player.Health.Revive();
                 Player.Teleport(_run.SpawnPoint);
-                Player.OnRespawn = () => LeaveDungeon("You were carried out of the mines.");
+                Player.OnRespawn = () => LeaveDungeon(RunOutcome.KnockedOut);
                 _minimap = DungeonMinimap.Create(Hud.Instance.SafeRoot, _run);
                 _transitioning = false;
             });
         }
 
-        public void LeaveDungeon(string message)
+        public void RequestEarlyExit()
+        {
+            if (_run == null || ModalDialog.Instance == null) return;
+            var bag = PlayerProfile.Current.RunBag;
+            ModalDialog.Instance.Show("LEAVE EARLY?",
+                "The extraction portal opens when the <b>Crystal Heart</b> is cleared.\n" +
+                "Leave now and every stack in your Run Bag is <color=#ff9b8a>cut in half</color> (single items are lost), along with half the coins you found.\n\n" +
+                $"Currently carrying {bag.UsedSlots} stacks worth {bag.TotalValue} coins, plus {PlayerProfile.Current.RunCoins} coins.",
+                () => { },
+                new ModalDialog.Choice("Leave early", ModalDialog.Danger, () => LeaveDungeon(RunOutcome.LeftEarly)),
+                new ModalDialog.Choice("Keep exploring", ModalDialog.Secondary, () => { }));
+        }
+
+        /// <summary>Ends the run: applies the outcome's rules, returns to the hub, and shows a summary.</summary>
+        public void LeaveDungeon(RunOutcome outcome)
         {
             if (_run == null || _transitioning || Hud.Instance == null) return;
             _transitioning = true;
+
+            var profile = PlayerProfile.Current;
+            string title, body;
+            switch (outcome)
+            {
+                case RunOutcome.Extracted:
+                {
+                    var kept = profile.RunBag.Snapshot();
+                    int coins = profile.BankRunCoins(1f);
+                    title = "EXTRACTED!";
+                    body = "You made it out with everything:\n" + ModalDialog.ItemLines(kept) +
+                           $"\n  <color=#ffd36b>+{coins} coins</color>\n\nStore your loot in the <b>Stash</b> so it's safe on your next run.";
+                    break;
+                }
+                case RunOutcome.LeftEarly:
+                {
+                    var lost = profile.RunBag.LoseHalf();
+                    var kept = profile.RunBag.Snapshot();
+                    int found = profile.RunCoins;
+                    int coins = profile.BankRunCoins(0.5f);
+                    title = "LEFT EARLY";
+                    body = "Kept:\n" + ModalDialog.ItemLines(kept) + $"\n  <color=#ffd36b>+{coins} coins</color>" +
+                           "\nLost:\n" + ModalDialog.ItemLines(lost) + $"\n  <color=#ff9b8a>{found - coins} coins</color>";
+                    break;
+                }
+                default:
+                {
+                    var lost = profile.RunBag.TakeAll();
+                    int found = profile.RunCoins;
+                    profile.BankRunCoins(0f);
+                    var pouch = profile.Pouch.Snapshot();
+                    title = "KNOCKED OUT";
+                    body = "You were carried out of the mines and lost your Run Bag:\n" + ModalDialog.ItemLines(lost) +
+                           $"\n  <color=#ff9b8a>{found} coins</color>" +
+                           "\nYour Secure Pouch kept:\n" + ModalDialog.ItemLines(pouch);
+                    break;
+                }
+            }
+            profile.InRun = false;
+
             Hud.Instance.FadeThrough(() =>
             {
                 ClearLoot();
@@ -102,8 +193,9 @@ namespace DungeonSkills.Core
                 Player.Health.Revive();
                 Player.Teleport(HubReturnPoint);
                 Hud.Instance.SetAreaLabel("");
-                if (!string.IsNullOrEmpty(message)) Hud.Instance.Toast(message, 3f);
                 _transitioning = false;
+                if (ModalDialog.Instance != null)
+                    ModalDialog.Instance.Show(title, body, () => { }, new ModalDialog.Choice("Continue", ModalDialog.Primary, () => { }));
             });
         }
 

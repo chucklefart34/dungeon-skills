@@ -134,6 +134,44 @@ namespace DungeonSkills.Items
             return moved;
         }
 
+        /// <summary>Removes everything and returns what was removed.</summary>
+        public List<ItemStack> TakeAll()
+        {
+            var taken = new List<ItemStack>();
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (_slots[i] == null) continue;
+                taken.Add(_slots[i]);
+                _slots[i] = null;
+            }
+            if (taken.Count > 0) Changed?.Invoke();
+            return taken;
+        }
+
+        /// <summary>Every stack loses half (rounded up; a single item is lost). Returns what was lost.</summary>
+        public List<ItemStack> LoseHalf()
+        {
+            var lost = new List<ItemStack>();
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                var s = _slots[i];
+                if (s == null) continue;
+                int keep = s.Count / 2;
+                lost.Add(new ItemStack(s.Item, s.Count - keep));
+                if (keep == 0) _slots[i] = null;
+                else s.Count = keep;
+            }
+            if (lost.Count > 0) Changed?.Invoke();
+            return lost;
+        }
+
+        public List<ItemStack> Snapshot()
+        {
+            var list = new List<ItemStack>();
+            foreach (var s in _slots) if (s != null) list.Add(new ItemStack(s.Item, s.Count));
+            return list;
+        }
+
         public IEnumerable<ItemStack> Stacks
         {
             get

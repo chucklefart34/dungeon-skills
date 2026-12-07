@@ -109,7 +109,7 @@ namespace DungeonSkills.UI
             safe.gameObject.AddComponent<SafeArea>();
             _safe = safe;
 
-            var area = UiFactory.MakeRect("AreaLabel", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(1000f, 44f));
+            var area = UiFactory.MakeRect("AreaLabel", safe, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(1100f, 90f));
             _areaLabel = UiFactory.Label(area, "AreaText", "", 28, TextAnchor.UpperCenter, new Color(0.85f, 0.9f, 1f));
 
             var title = UiFactory.MakeRect("Title", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -24f), new Vector2(900f, 50f));
@@ -161,6 +161,8 @@ namespace DungeonSkills.UI
             var coinTextRt = UiFactory.Stretch("CoinText", coins);
             coinTextRt.offsetMax = new Vector2(-60f, 0f);
             _coinText = UiFactory.Label(coinTextRt, "CoinText", "0", 36, TextAnchor.MiddleRight, new Color(1f, 0.86f, 0.4f));
+            _coinText.supportRichText = true;
+            _coinText.horizontalOverflow = HorizontalWrapMode.Overflow;
 
             var bag = UiFactory.MakeRect("BagButton", safe, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-36f, -92f), new Vector2(220f, 70f));
             var bagImg = UiFactory.MakeImage(bag, "BagButton", new Color(0.2f, 0.17f, 0.26f, 0.88f), null, true);
@@ -176,6 +178,7 @@ namespace DungeonSkills.UI
 
             // Menus go last so they draw on top of everything.
             InventoryPanel.Create(canvas);
+            ModalDialog.Create(canvas);
 
             var fader = UiFactory.Stretch("Fader", canvas);
             _fader = UiFactory.MakeImage(fader, "Fader", new Color(0f, 0f, 0f, 0f));
@@ -265,12 +268,12 @@ namespace DungeonSkills.UI
         {
             if (GameInput.ToggleTouchControlsPressed) SetTouchControls(!_touchControls);
             var panel = InventoryPanel.Instance;
-            if (panel != null && !panel.IsOpen && panel.ClosedFrame != Time.frameCount && GameInput.ToggleInventoryPressed) panel.OpenBag();
+            if (panel != null && !panel.IsOpen && GameInput.UIClosedFrame != Time.frameCount && !GameInput.UIBlocking && GameInput.ToggleInventoryPressed) panel.OpenBag();
 
             var profile = PlayerProfile.Current;
             if (profile != null)
             {
-                _coinText.text = profile.Coins.ToString();
+                _coinText.text = profile.RunCoins > 0 ? $"{profile.Coins} <color=#9fe8ff>+{profile.RunCoins}</color>" : profile.Coins.ToString();
                 _bagText.text = $"BAG {profile.RunBag.UsedSlots}/{profile.RunBag.Size}";
                 _bagText.color = profile.RunBag.UsedSlots >= profile.RunBag.Size ? new Color(1f, 0.5f, 0.45f) : Color.white;
             }

@@ -44,8 +44,7 @@ namespace DungeonSkills.Player
             if (Hud.Instance != null) Hud.Instance.SetPrompt(best);
 
             bool pressed = GameInput.ConsumeInteract();
-            var panel = InventoryPanel.Instance;
-            if (panel != null && panel.ClosedFrame == Time.frameCount) pressed = false;
+            if (GameInput.UIClosedFrame == Time.frameCount || GameInput.UIBlocking) pressed = false;
             if (pressed && best != null) best.Interact(this);
         }
     }

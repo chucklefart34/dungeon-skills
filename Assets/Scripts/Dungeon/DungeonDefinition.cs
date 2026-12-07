@@ -15,6 +15,7 @@ namespace DungeonSkills.Dungeon
         public string Id;
         public string DisplayName;
         public int MinRooms = 7, MaxRooms = 9;
+        public int EntryCost = 15;
 
         // Room kit colours.
         public PaletteColor Floor = PaletteColor.StoneDark;

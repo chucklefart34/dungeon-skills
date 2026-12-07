@@ -41,7 +41,7 @@ namespace DungeonSkills.World
             glowLight.range = 7f;
             glowLight.intensity = 2.2f;
             var portalUse = AddInteractable(pane, "Crystal Mines", "Enter", null, 3.2f, new Vector3(0f, 0f, 1.2f));
-            portalUse.OnInteract = () => { if (Core.GameRoot.Instance != null) Core.GameRoot.Instance.EnterDungeon(Dungeon.DungeonLibrary.CrystalMines); };
+            portalUse.OnInteract = () => { if (Core.GameRoot.Instance != null) Core.GameRoot.Instance.RequestEnterDungeon(Dungeon.DungeonLibrary.CrystalMines); };
 
             var stash = SceneUtil.MeshObject("Stash", PropFactory.Chest(), statics, new Vector3(-6.5f, 0f, 2.5f), 120f, 1.15f);
             AddCollider(stash, new Vector3(0f, 0.45f, 0f), new Vector3(1.2f, 0.9f, 0.8f));

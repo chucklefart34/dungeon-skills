@@ -130,7 +130,8 @@ namespace DungeonSkills.Items
             if (profile == null) return;
             if (_coins > 0)
             {
-                profile.AddCoins(_coins);
+                if (profile.InRun) profile.AddRunCoins(_coins);
+                else profile.AddCoins(_coins);
                 if (Hud.Instance != null) Hud.Instance.PickupFeed($"+{_coins} coins", new Color(1f, 0.82f, 0.3f));
                 Destroy(gameObject);
                 return;

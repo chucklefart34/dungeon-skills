@@ -41,8 +41,8 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 | 4 | Combat: attack, dodge, health, 2 enemy types | Done |
 | 5 | Inventory: Run Bag + Stash | Done |
 | 6 | First dungeon: modular room kit + seeded layout | Done |
-| 7 | Mining nodes, chests, loot drops with rarity | Done (in testing) |
-| 8 | Entry cost, extraction point, death rule | Not started |
+| 7 | Mining nodes, chests, loot drops with rarity | Done |
+| 8 | Entry cost, extraction point, death rule | Done (in testing) |
 | 9 | Sell loot, buy upgrade (close the loop) | Not started |
 | 10 | Save/load, tuning, device testing | Not started |
 
@@ -63,7 +63,7 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 - If you get knocked out, you respawn at the hub. Health regenerates when you haven't been hit for 5 seconds.
 
 ### Inventory
-- **Run Bag (12 slots):** what you're carrying. In a dungeon it's lost if you're knocked out before extracting. That rule arrives with milestone 8. For now nothing is lost.
+- **Run Bag (12 slots):** what you're carrying. In a dungeon it's lost if you're knocked out before extracting.
 - **Secure Pouch (2 slots):** never lost.
 - **Stash (40 slots):** at the hub chest. Tap an item to move it between bag and stash, or use Deposit All.
 - Loot flies to you automatically when you walk near it. Rare and better items have a coloured light beam.
@@ -74,7 +74,11 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 - **Room kit:** every room has the same 14 m footprint on an 18 m grid, joined by short corridors. Combat rooms, crystal rooms and the end room have different props and enemy counts. Enemy count scales with depth.
 - **Camera-friendly walls:** north and east walls are full height, while south and west walls are cut to knee height, so walls never hide the player.
 - **Minimap** (top right) shows explored rooms and the doors leading to unexplored ones.
-- **Leaving:** use the exit portal in the start room. If you're knocked out, you're carried back to the hub. You keep your loot either way for now. Entry costs, extraction and the death penalty come in milestone 8.
+- **Entry:** costs 15 coins. You start with 50.
+- **Extraction:** clear the Crystal Heart to open a golden extraction portal. Step through it to keep everything.
+- **Leaving early:** the start portal still works, but every Run Bag stack is cut in half (single items are lost), along with half the coins you found.
+- **Knocked out:** you lose your whole Run Bag and the coins you found. The Secure Pouch is always kept.
+- Coins found in a run show as **+X** next to your coins until you extract. Items already in your bag when you enter are at risk too.
 
 ### Mining & chests
 - Press **Use** next to a deposit and the player swings a pickaxe until it breaks. Moving, attacking, dodging or getting hit stops mining.

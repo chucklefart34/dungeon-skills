@@ -178,6 +178,7 @@ namespace DungeonSkills.UI
         public void Close()
         {
             ClosedFrame = Time.frameCount;
+            GameInput.UIClosedFrame = Time.frameCount;
             _root.SetActive(false);
             GameInput.UIBlocking = false;
             foreach (var g in new[] { _bagGrid, _pouchGrid, _sBagGrid, _sPouchGrid, _stashGrid }) g.Bind(null);
