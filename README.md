@@ -118,12 +118,14 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 ## Phase 2/3 (in progress)
 
 ### Skills
+Skills cap at **level 50**. XP to the next level is 60 + 45 × level^1.75.
+
 | Skill | Train by | Per level | Unlocks |
 |---|---|---|---|
-| Combat | Defeating enemies | +3% damage, +0.5% crit | |
-| Mining | Breaking deposits | 2% faster mining, +6% chance of extra ore | Iron at 2, Gold at 5 |
-| Treasure Hunting | Opening chests | +6% coins, +4% rare-drop chance (in dungeons) | |
-| Dungeoneering | Clearing rooms and extracting | +2% XP in all skills, +3% extraction coins | Hard at 3, Nightmare at 6 |
+| Combat | Defeating enemies | +2% damage, +0.3% crit | |
+| Mining | Breaking deposits | 1% faster mining (max 50%), +4% chance of extra ore | Iron at 3, Gold at 8, Glacite at 14, Aurora at 20 |
+| Treasure Hunting | Opening chests | +4% coins, +2.5% rare-drop chance (in dungeons) | |
+| Dungeoneering | Clearing rooms and extracting | +1.5% XP in all skills, +2% extraction coins | Hard at 5, Frozen Depths at 8, Nightmare at 12, +1 max Heat every 4 levels |
 
 ### Run setup (before each dungeon)
 - **Focus:** Balanced, Combat (more enemies, few deposits), Mining (4–5 deposits per room, iron and gold show up earlier, fewer enemies) or Treasure (chests in most rooms plus a guarded 3-chest vault). The focused skill gets +50% XP.
@@ -136,8 +138,39 @@ Clone the repo and open the folder in Unity Hub with 6000.6.12f1. On first open,
 Slime, Cave Bat (fast swooper), Glowcap (3-spore volley), Crystal Beetle (sniper) and Stone Golem (slow and tanky, from depth 2).
 - **Elite: Gemheart Golem.** It can guard the Crystal Heart (10% / 20% / 35% chance by difficulty). It never staggers, alternates a telegraphed red ground slam with a 5-shard volley, and has a boss health bar. It always drops a Gemheart, and has a 15% base chance to drop **Heartsplitter** (legendary: 52 damage, +20% crit, and the third combo hit releases a crystal shockwave).
 
+### Frozen Depths (second dungeon)
+Pick the dungeon at the top of the run setup screen. The Frozen Depths unlock at **Dungeoneering 8**. Rooms are 8–11 icy caves with blue fog, and ×2.2 coins and ×2 XP on top of difficulty and Heat.
+- **Enemies:** Frost Slime, Ice Bat, Snow Wolf (fast lunges), Frost Sprite (3-icicle volleys) and Ice Golem (heavy). **Elite: Glacier Titan**: 2,600 HP, a 7-icicle volley and a wide slam. It always drops a Frozen Heart, and can drop Titan's Maul, the Frozen Heart Amulet, Glacier Titan armour or a Titan Egg.
+- **Ores:** Iron, **Glacite** (Mining 14), **Aurora Veins** (Mining 20) and Ice Clusters.
+- **Gear:** Frostguard, Wolfpelt, Aurora and Glacier Titan sets. Weapons are Icicle Dagger, Wolfclaw, Frostbite Saber, Glacial Greataxe, Titan's Maul and Aurora Blade. There are also new charms and the Glacite and Aurora pickaxes.
+- **Frostbite** (new weapon ability): melee hits slow enemies by 40% for 2 seconds.
+
+### Collections & Bestiary (B)
+- **Collections:** every material you pick up counts. Each material has 5 tiers (rarer materials need fewer). Every tier gives a permanent stat bonus tied to that material (copper gives Mining Speed, iron gives Defense, gold gives Magic Find...) plus coins.
+- Rare Forge recipes need collection **I** of their first material. Epic and Legendary recipes need **II**.
+- **Bestiary:** dungeon kills per enemy. Tiers are 10/50/200/1000/5000 kills (elites 1/5/20/60/150), and each tier gives +1 Strength and +3 Health. Tier I reveals the enemy's full drop table with exact chances.
+
+### Pets (P)
+Rare **pet eggs** drop from enemies, ores, chests, Heat 5+ runs, the Glacier Titan and Gold scratch cards. Hatch them in the Pets menu and equip one. It follows you, earns 50% of all the skill XP you gain, and gives stats that grow up to level 50. A duplicate egg feeds the pet you already have.
+
+| Pet | Egg from | Bonus |
+|---|---|---|
+| Slimey | Slimes, Frost Slimes | Health, Defense |
+| Flapjack | Bats | Speed, Attack Speed |
+| Pebble | Ores (Crystal, Glacite, Aurora), Ice Golems | Mining Speed, Fortune |
+| Goldie | Ornate chests, Gold scratch cards | Magic Find, Crit Chance |
+| Frostpaw | Frozen Depths chests | Crit Damage, Speed |
+| Cinders | Heat 5+ runs | Strength, Crit Damage |
+| Tiny Titan | Glacier Titan | Defense, Health, Strength |
+
+### Arcade (hub, south-east)
+- **Gem Clicker:** click the gem for chips. Buy producers (Miner Mole up to Void Engine), Golden Touch (×2 clicks) and Overclock (×1.5 everything). Producers keep running while the Arcade is closed, and run at half speed for up to 8 hours while the game is closed.
+- **Scratch-offs:** Bronze (250), Silver (10K) and Gold (400K) cards. Scratch the 3×3 grid, and three matching symbols pay ×2 to ×100. Three eggs on a Gold card win a Golden Egg.
+- **Exchange:** 2,000 chips = 1 coin, or keep chips for upgrades and cards.
+- **Rebirth:** after 10M chips earned in one life, reset the Arcade for Prestige Shards (+10% production each, forever).
+
 ### Heat (risk vs reward)
-An extra dial on the run setup screen, on top of difficulty. Each Heat level adds one **random curse** and boosts rewards: loot ×(1 + 0.12/level), rare chance ×(1 + 0.15/level), coins ×(1 + 0.15/level), XP ×(1 + 0.1/level). It also adds 8 coins per level to the entry cost. Max Heat is 3 plus your Dungeoneering level (cap 10). You see the curses before you enter, and can reroll them for 10 coins per Heat level. Raising Heat keeps the curses you already have and adds one.
+An extra dial on the run setup screen, on top of difficulty. Each Heat level adds one **random curse** and boosts rewards: loot ×(1 + 0.12/level), rare chance ×(1 + 0.15/level), coins ×(1 + 0.15/level), XP ×(1 + 0.1/level). It also adds 8 coins per level to the entry cost. Max Heat is 1, plus 1 every 4 Dungeoneering levels (Heat 10 at level 36). You see the curses before you enter, and can reroll them for 10 coins per Heat level. Raising Heat keeps the curses you already have and adds one.
 - **Curses:** Swarming (+1 enemy per room), Brutal (+20% enemy damage), Thick-skinned (+25% enemy health), Fragile (-15% max health), Weakened (-10% damage), Frenzied (enemies 25% faster), Sluggish (-12% move speed), Clumsy (+60% dodge cooldown), Withering (no regen), Elite Surge (+30% elite chance), Volatile (enemies explode after dying), Darkness (thick fog) and Bloodthirst (enemies heal when they hit you). The first five can stack up to 3 times.
 - **Heat drops:** Heat 1+ adds Cinder Shards plus Cinder armour, Ember Fang and Ember Heart. Heat 5+ adds Infernal Embers and Cinderblade. Heat 8+ adds Hellstone, Hellfire Edge and Hellfire Sigil. Infernal gear is crafted from these.
 - Your best extracted Heat is saved.
