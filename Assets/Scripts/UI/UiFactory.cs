@@ -340,6 +340,16 @@ namespace DungeonSkills.UI
             return (rt, bg);
         }
 
+        /// <summary>Shrinks text to fit its box (down to <paramref name="minSize"/>) instead of spilling over other elements.</summary>
+        public static Text Fit(Text t, int minSize)
+        {
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = minSize;
+            t.resizeTextMaxSize = t.fontSize;
+            return t;
+        }
+
         /// <summary>Text anchored to a top-left position.</summary>
         public static Text TextAt(Transform parent, string text, Vector2 topLeft, Vector2 size, int fontSize, Color color, TextAnchor anchor = TextAnchor.UpperLeft)
         {

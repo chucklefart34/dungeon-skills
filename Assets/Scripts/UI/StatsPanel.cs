@@ -62,7 +62,7 @@ namespace DungeonSkills.UI
                 UiFactory.TextAt(rowRt, $"<color=#{StatBlock.Hex(t)}>{StatBlock.Name(t)}</color>", new Vector2(74f, -6f), new Vector2(300f, 34f), 26, Color.white);
                 var row = new Row { Stat = t };
                 row.Value = UiFactory.TextAt(rowRt, "", new Vector2(560f, -8f), new Vector2(262f, 50f), 34, Color.white, TextAnchor.UpperRight);
-                row.Breakdown = UiFactory.TextAt(rowRt, "", new Vector2(74f, -38f), new Vector2(740f, 30f), 18, Theme.Muted);
+                row.Breakdown = UiFactory.Fit(UiFactory.TextAt(rowRt, "", new Vector2(74f, -36f), new Vector2(750f, 30f), 18, Theme.Muted), 11);
                 _rows.Add(row);
                 y -= 74f;
             }

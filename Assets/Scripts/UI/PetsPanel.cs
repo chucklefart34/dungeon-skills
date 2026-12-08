@@ -58,7 +58,7 @@ namespace DungeonSkills.UI
             var detail = UiFactory.Card(w, "Detail", new Vector2(1106f, -100f), new Vector2(568f, 836f));
             _detailIcon = UiFactory.Icon(detail, null, new Vector2(0f, 1f), new Vector2(80f, -80f), 120f);
             _detailTitle = UiFactory.TextAt(detail, "", new Vector2(156f, -30f), new Vector2(400f, 110f), 30, Color.white);
-            _detailBody = UiFactory.TextAt(detail, "", new Vector2(26f, -160f), new Vector2(516f, 520f), 22, Color.white);
+            _detailBody = UiFactory.Fit(UiFactory.TextAt(detail, "", new Vector2(26f, -160f), new Vector2(516f, 520f), 22, Color.white), 14);
             _equipButton = UiFactory.Button(detail, "Equip", new Vector2(0.5f, 0f), new Vector2(0f, 40f), new Vector2(440f, 86f), Theme.Good, OnEquip, out _equipLabel,
                 ItemIcons.Ui(UiIcon.Pet), 30);
 

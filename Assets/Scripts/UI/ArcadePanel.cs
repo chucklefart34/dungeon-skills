@@ -101,7 +101,7 @@ namespace DungeonSkills.UI
                 var b = UiFactory.Button(w, label, new Vector2(0f, 1f), new Vector2(26f, -100f - i * 92f), new Vector2(260f, 80f), Theme.CardLight, () => SetTab(tab), out _, ItemIcons.Ui(icon), 26);
                 _tabs.Add((tab, b.GetComponent<Image>()));
             }
-            _rate = UiFactory.TextAt(w, "", new Vector2(26f, -400f), new Vector2(260f, 520f), 20, Theme.Muted);
+            _rate = UiFactory.Fit(UiFactory.TextAt(w, "", new Vector2(26f, -400f), new Vector2(260f, 520f), 20, Theme.Muted), 12);
 
             BuildClicker(w);
             BuildScratch(w);

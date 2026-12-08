@@ -53,7 +53,7 @@ namespace DungeonSkills.UI
                 () => SetTab(false), out _, ItemIcons.Ui(UiIcon.Book), 26).GetComponent<Image>();
             _tabBestiary = UiFactory.Button(w, "Bestiary", new Vector2(0f, 1f), new Vector2(26f, -192f), new Vector2(250f, 80f), Theme.CardLight,
                 () => SetTab(true), out _, ItemIcons.Ui(UiIcon.Combat), 26).GetComponent<Image>();
-            _summary = UiFactory.TextAt(w, "", new Vector2(26f, -290f), new Vector2(250f, 640f), 20, Theme.Muted);
+            _summary = UiFactory.Fit(UiFactory.TextAt(w, "", new Vector2(26f, -290f), new Vector2(250f, 640f), 20, Theme.Muted), 12);
 
             var listCard = UiFactory.Card(w, "List", new Vector2(300f, -100f), new Vector2(720f, 836f));
             _list = UiFactory.ScrollList(listCard, new Vector2(10f, 10f));

@@ -114,8 +114,10 @@ namespace DungeonSkills.UI
             _detailIcon.preserveAspect = true;
             _detailName = SmallLabel(dc, "", new Vector2(150f, -28f), new Vector2(510f, 50f), 32, Color.white);
             _detailInfo = SmallLabel(dc, "", new Vector2(150f, -74f), new Vector2(510f, 70f), 22, muted);
+            UiFactory.Fit(_detailInfo, 14);
             _detailInfo.supportRichText = true;
             _detailDesc = SmallLabel(dc, "", new Vector2(24f, -150f), new Vector2(630f, 420f), 24, Color.white);
+            UiFactory.Fit(_detailDesc, 14);
             _detailDesc.supportRichText = true;
             _equipButton = MakeButton(d, "Equip", new Vector2(24f, -590f), new Vector2(632f, 72f), new Color(0.55f, 0.42f, 0.18f), OnEquipPressed, out _equipLabel);
             _moveButton = MakeButton(dc, "Move to Pouch", new Vector2(24f, -680f), new Vector2(380f, 72f), new Color(0.3f, 0.45f, 0.75f), OnMovePressed, out _moveLabel);

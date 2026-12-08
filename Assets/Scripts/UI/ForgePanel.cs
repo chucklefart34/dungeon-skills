@@ -117,13 +117,17 @@ namespace DungeonSkills.UI
             UiFactory.MakeImage(frameInner, "IconInner", new Color(0.12f, 0.1f, 0.15f, 1f));
             _dIcon = UiFactory.Icon(frameRt, null, new Vector2(0.5f, 0.5f), Vector2.zero, 120f);
             _dName = UiFactory.TextAt(detail, "", new Vector2(200f, -34f), new Vector2(570f, 50f), 38, Color.white);
-            _dType = UiFactory.TextAt(detail, "", new Vector2(200f, -90f), new Vector2(570f, 90f), 22, Theme.Muted);
-            UiFactory.TextAt(detail, "STATS BY QUALITY", new Vector2(28f, -204f), new Vector2(740f, 30f), 22, Theme.Muted);
-            _dStats = UiFactory.TextAt(detail, "", new Vector2(28f, -238f), new Vector2(740f, 280f), 24, Color.white);
-            UiFactory.TextAt(detail, "COST", new Vector2(28f, -500f), new Vector2(740f, 30f), 22, Theme.Muted);
-            _dMats = UiFactory.TextAt(detail, "", new Vector2(28f, -534f), new Vector2(740f, 160f), 26, Color.white);
-            _dNote = UiFactory.TextAt(detail, "", new Vector2(28f, -690f), new Vector2(740f, 40f), 22, Theme.Muted);
-            _dButton = UiFactory.Button(detail, "Forge", new Vector2(0.5f, 0f), new Vector2(0f, 64f), new Vector2(560f, 92f), Theme.Good, OnForge, out _dButtonLabel,
+            _dType = UiFactory.TextAt(detail, "", new Vector2(200f, -90f), new Vector2(570f, 96f), 22, Theme.Muted);
+            FitText(_dType, 14);
+            UiFactory.TextAt(detail, "STATS BY QUALITY", new Vector2(28f, -198f), new Vector2(740f, 30f), 22, Theme.Muted);
+            _dStats = UiFactory.TextAt(detail, "", new Vector2(28f, -230f), new Vector2(740f, 236f), 24, Color.white);
+            FitText(_dStats, 15);
+            UiFactory.TextAt(detail, "COST", new Vector2(28f, -472f), new Vector2(740f, 30f), 22, Theme.Muted);
+            _dMats = UiFactory.TextAt(detail, "", new Vector2(28f, -504f), new Vector2(740f, 148f), 26, Color.white);
+            FitText(_dMats, 16);
+            _dNote = UiFactory.TextAt(detail, "", new Vector2(28f, -656f), new Vector2(740f, 54f), 21, Theme.Muted);
+            FitText(_dNote, 14);
+            _dButton = UiFactory.Button(detail, "Forge", new Vector2(0.5f, 0f), new Vector2(0f, 22f), new Vector2(560f, 92f), Theme.Good, OnForge, out _dButtonLabel,
                 ItemIcons.Ui(UiIcon.Craft), 34);
 
             // ---------------- Reforge tab.
@@ -146,6 +150,15 @@ namespace DungeonSkills.UI
             _rhythm = RhythmForge.Create(root);
             SetTab(Tab.Weapons);
             _root.SetActive(false);
+        }
+
+        /// <summary>Shrinks text to fit its box instead of spilling over other elements.</summary>
+        static void FitText(Text t, int minSize)
+        {
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = minSize;
+            t.resizeTextMaxSize = t.fontSize;
         }
 
         /// <summary>A vertical scrolling list inside a card. Returns the content rect to add rows to.</summary>

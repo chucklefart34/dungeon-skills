@@ -103,6 +103,7 @@ namespace DungeonSkills.UI
 
             _summary = Label(w, "", new Vector2(40f, -808f), new Vector2(880f, 150f), 22, Color.white);
             _summary.supportRichText = true;
+            UiFactory.Fit(_summary, 14);
 
             var enter = Button(w, "Enter", new Vector2(-40f, 30f), new Vector2(420f, 90f), new Color(0.3f, 0.55f, 0.35f), OnEnter, out _enterLabel, new Vector2(1f, 0f));
             _enterImage = enter.GetComponent<Image>();
@@ -121,6 +122,7 @@ namespace DungeonSkills.UI
             textRt.offsetMin = new Vector2(18f, 12f);
             textRt.offsetMax = new Vector2(-18f, -12f);
             var t = UiFactory.Label(textRt, "Text", "", 24, TextAnchor.UpperLeft, Color.white);
+            UiFactory.Fit(t, 14);
             t.supportRichText = true;
             return (img, t);
         }
