@@ -50,7 +50,9 @@ namespace DungeonSkills.Items
             }
             if (extras != null)
             {
-                foreach (var s in extras.Roll(rng, out _, mods, 0f)) SpawnRolled(s, position, rng);
+                var extraStacks = extras.Roll(rng, out int extraCoins, mods, 0f);
+                foreach (var s in extraStacks) SpawnRolled(s, position, rng);
+                if (extraCoins > 0) SpawnCoins(extraCoins, position);
             }
         }
 

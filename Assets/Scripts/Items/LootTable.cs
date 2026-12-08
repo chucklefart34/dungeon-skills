@@ -32,6 +32,8 @@ namespace DungeonSkills.Items
             var t = new LootTable();
             t.Entries.AddRange(a.Entries);
             t.Entries.AddRange(b.Entries);
+            t.CoinsMin = a.CoinsMin + b.CoinsMin;
+            t.CoinsMax = a.CoinsMax + b.CoinsMax;
             return t;
         }
 
@@ -53,16 +55,18 @@ namespace DungeonSkills.Items
             float rareMult = (mods != null ? mods.RareChanceMult : 1f) * (1f + LootModifiers.PlayerMagicFind / 100f);
             foreach (var e in Entries)
             {
+                var item = ItemDatabase.Get(e.ItemId);
+                if (item == null) continue;
                 float chance = e.Chance;
                 if (chance < 1f)
                 {
                     chance *= chanceMult;
                     if (e.Chance < 0.2f) chance *= rareMult;
+                    // Dungeons drop far fewer items (guaranteed drops are unaffected).
+                    if (mods != null) chance *= item.IsGear || item.Category == ItemCategory.PetEgg ? mods.GearDropMult : mods.DropMult;
                     chance = Math.Min(chance, 1f);
                 }
                 if (rng.NextDouble() > chance) continue;
-                var item = ItemDatabase.Get(e.ItemId);
-                if (item == null) continue;
                 int count = rng.Next(e.Min, Math.Max(e.Min, e.Max) + 1);
                 float f = fortune;
                 while (f > 0f && item.MaxStack > 1)
@@ -94,6 +98,10 @@ namespace DungeonSkills.Items
         /// <summary>Extra multiplier for rare entries (base chance under 20%).</summary>
         public float RareChanceMult = 1f;
         public float CoinMult = 1f;
+        /// <summary>Scales non-guaranteed material drops (dungeons drop far fewer items).</summary>
+        public float DropMult = 1f;
+        /// <summary>Scales non-guaranteed gear and egg drops.</summary>
+        public float GearDropMult = 1f;
         /// <summary>Exclusive drops added to every enemy kill.</summary>
         public LootTable EnemyExtras;
         /// <summary>Exclusive drops added to every chest.</summary>

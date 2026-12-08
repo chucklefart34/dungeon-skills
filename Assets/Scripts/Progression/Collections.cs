@@ -49,6 +49,7 @@ namespace DungeonSkills.Progression
             { "aurora_crystal", (StatType.MagicFind, 1f) },
             { "permafrost_core", (StatType.Health, 10f) },
             { "frozen_heart", (StatType.Strength, 4f) },
+            { "apex_core", (StatType.Strength, 8f) },
         };
 
         public static IEnumerable<ItemDefinition> Materials

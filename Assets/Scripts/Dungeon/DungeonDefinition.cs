@@ -51,6 +51,21 @@ namespace DungeonSkills.Dungeon
         public string FinalRoomName = "Crystal Heart";
         public PaletteColor PortalColor = PaletteColor.Portal;
 
+        /// <summary>
+        /// The Apex: Frozen Depths on Nightmare at Heat 10. Enemies get another x4 health and x3
+        /// damage on top of everything else, but every kill drops an Apex Core and a pile of coins.
+        /// </summary>
+        public static bool IsApex(DungeonDefinition def, RunConfig config) =>
+            def != null && def.Id == "frozen_depths" && config != null && config.Difficulty == Difficulty.Nightmare &&
+            config.Heat != null && config.Heat.Level >= HeatState.MaxHeat;
+
+        public const float ApexHealthMult = 4f, ApexDamageMult = 3f, ApexExtractMult = 5f;
+
+        public static LootTable ApexLoot => new LootTable()
+            .Item("apex_core", 1f).Item("aurora_crystal", 1f, 3, 6).Item("frozen_heart", 0.25f)
+            .Item("absolute_zero", 0.02f).Item("apex_crown", 0.02f).Item("pet_egg_titan", 0.03f)
+            .Coins(2500, 5000);
+
         public bool Unlocked(PlayerProfile p) => p != null && p.SkillLevel(Progression.SkillType.Dungeoneering) >= RequiredDungeoneering;
     }
 
@@ -128,10 +143,10 @@ namespace DungeonSkills.Dungeon
             EnemyWeights = new[] { 0.25f, 0.2f, 0.25f, 0.18f, 0.14f },
             EnemyMinDepth = new[] { 0, 0, 1, 1, 2 },
             Elite = EnemyLibrary.GlacierTitan,
-            EnemyHealthMult = 1f,
-            EnemyDamageMult = 1f,
-            CoinMult = 2.2f,
-            XpMult = 2f,
+            EnemyHealthMult = 3.5f,
+            EnemyDamageMult = 2.5f,
+            CoinMult = 3f,
+            XpMult = 3f,
             OreCommon = OreNodeDefinition.Iron,
             OreMid = OreNodeDefinition.Glacite,
             OreRare = OreNodeDefinition.Aurora,
@@ -141,7 +156,7 @@ namespace DungeonSkills.Dungeon
             RequiredDungeoneering = Progression.SkillInfo.FrozenDepthsLevel,
             FinalRoomName = "Frozen Throne",
             PortalColor = PaletteColor.Frost,
-            Blurb = "Wolves, frost sprites and ice golems. Much tougher, double XP. Glacite and Aurora ores."
+            Blurb = "Exceptionally hard: enemies have x3.5 health and x2.5 damage. x3 coins and XP. Glacite and Aurora ores."
         });
 
         public static readonly DungeonDefinition[] All = { CrystalMines, FrozenDepths };

@@ -32,6 +32,8 @@ namespace DungeonSkills.Dungeon
         public RunConfig Config { get; private set; }
         public RoomNode VaultRoom { get; private set; }
         public bool HasBoss { get; private set; }
+        /// <summary>Frozen Depths + Nightmare + Heat 10.</summary>
+        public bool IsApex { get; private set; }
         public bool BossDefeated { get; private set; }
 
         readonly Dictionary<RoomNode, int> _alive = new Dictionary<RoomNode, int>();
@@ -74,13 +76,16 @@ namespace DungeonSkills.Dungeon
             float coin = animal != null ? animal.CoinFind : 1f;
             var heat = Config.Heat ?? new HeatState();
             HeatState.Current = heat;
+            IsApex = DungeonDefinition.IsApex(Def, Config);
             Enemy.SpeedMult = heat.EnemySpeedMult;
             LootModifiers.Current = new LootModifiers
             {
                 ChanceMult = diff.LootChanceMult * heat.LootMult,
                 RareChanceMult = SkillInfo.TreasureMagicFind(treasure) * rare * heat.RareMult,
                 CoinMult = diff.CoinMult * SkillInfo.TreasureCoinMult(treasure) * coin * heat.CoinMult * Def.CoinMult,
-                EnemyExtras = LootTable.Merge(diff.EnemyExtras, heat.EnemyExtras),
+                DropMult = 0.35f,
+                GearDropMult = 0.6f,
+                EnemyExtras = LootTable.Merge(LootTable.Merge(diff.EnemyExtras, heat.EnemyExtras), IsApex ? DungeonDefinition.ApexLoot : null),
                 ChestExtras = LootTable.Merge(diff.ChestExtras, heat.ChestExtras)
             };
             RunContext.Current = new RunContext { Focus = Config.FocusData.Skill, DifficultyXpMult = diff.XpMult * heat.XpMult * Def.XpMult };
@@ -193,8 +198,9 @@ namespace DungeonSkills.Dungeon
         {
             var diff = Config.DifficultyData;
             var heat = Config.Heat;
-            var enemy = Enemy.Spawn(def, pos, parent, diff.HealthMult * Def.EnemyHealthMult * (heat != null ? heat.EnemyHealthMult : 1f),
-                diff.DamageMult * Def.EnemyDamageMult * (heat != null ? heat.EnemyDamageMult : 1f));
+            var enemy = Enemy.Spawn(def, pos, parent,
+                diff.HealthMult * Def.EnemyHealthMult * (heat != null ? heat.EnemyHealthMult : 1f) * (IsApex ? DungeonDefinition.ApexHealthMult : 1f),
+                diff.DamageMult * Def.EnemyDamageMult * (heat != null ? heat.EnemyDamageMult : 1f) * (IsApex ? DungeonDefinition.ApexDamageMult : 1f));
             enemy.LeashRadius = def.IsBoss ? 8f : 6.5f;
             _alive[room] = (_alive.TryGetValue(room, out var n) ? n : 0) + 1;
             EnemiesRemaining++;

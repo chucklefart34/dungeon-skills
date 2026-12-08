@@ -47,14 +47,14 @@ namespace DungeonSkills.Items
 
         public void AddRunCoins(int amount)
         {
-            RunCoins = Math.Max(0, RunCoins + amount);
+            RunCoins = (int)Math.Max(0L, Math.Min(int.MaxValue, (long)RunCoins + amount));
             CoinsChanged?.Invoke();
         }
 
         /// <summary>Moves a fraction of the run coins into your wallet and clears the rest. Returns coins banked.</summary>
         public int BankRunCoins(float fraction)
         {
-            int banked = (int)Math.Floor(RunCoins * fraction);
+            int banked = (int)Math.Min(int.MaxValue, Math.Floor((double)RunCoins * fraction));
             RunCoins = 0;
             AddCoins(banked);
             CoinsChanged?.Invoke();
@@ -64,7 +64,7 @@ namespace DungeonSkills.Items
         public void AddCoins(int amount)
         {
             if (amount == 0) return;
-            Coins = Math.Max(0, Coins + amount);
+            Coins = (int)Math.Max(0L, Math.Min(int.MaxValue, (long)Coins + amount));
             CoinsChanged?.Invoke();
         }
 

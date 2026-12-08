@@ -80,6 +80,8 @@ namespace DungeonSkills.Items
             Add("permafrost_core", "Permafrost Core", Rarity.Epic, IconShape.Orb, PaletteColor.IceDeep, PaletteColor.Frost, 220, "The frozen heart of an Ice Golem.");
             Add("frozen_heart", "Frozen Heart", Rarity.Legendary, IconShape.Orb, PaletteColor.Frost, PaletteColor.IceDeep, 900, "Dropped by the Glacier Titan. Powers the best frost gear.");
 
+            Add("apex_core", "Apex Core", Rarity.Legendary, IconShape.Orb, PaletteColor.Black, PaletteColor.Frost, 5000,
+                "Proof you killed something at the Apex (Frozen Depths, Nightmare, Heat 10). Every kill there drops one.");
             Add("gemheart", "Gemheart", Rarity.Epic, IconShape.Gem, PaletteColor.Hurt, PaletteColor.Gold, 150,
                 "The core of a Gemheart Golem. Required for the finest forge work.");
 
@@ -168,6 +170,9 @@ namespace DungeonSkills.Items
                 new StatBlock { Damage = 88, Strength = 60, Defense = 30, AttackSpeed = -20 }, "Drops from the Glacier Titan.", WeaponSpecial.Execute);
             Weapon("aurora_blade", "Aurora Blade", Rarity.Legendary, "SWORD", PaletteColor.IceDeep, PaletteColor.Portal, 1800, 1.25f,
                 new StatBlock { Damage = 80, CritChance = 20, CritDamage = 80 }, "Forged from the northern lights.", WeaponSpecial.Frostbite);
+
+            Weapon("absolute_zero", "Absolute Zero", Rarity.Legendary, "GREATSWORD", PaletteColor.Black, PaletteColor.Frost, 25000, 1.5f,
+                new StatBlock { Damage = 150, Strength = 70, CritChance = 25, CritDamage = 120 }, "Drops only at the Apex. Nothing survives the cold.", WeaponSpecial.Frostbite);
 
             // ---------------- Pickaxes (tool slot)
             Gear("old_pickaxe", "Old Pickaxe", Rarity.Common, EquipSlot.Tool, "PICKAXE", null, IconShape.Pickaxe, PaletteColor.Wood, PaletteColor.MetalDark, 5,
@@ -296,6 +301,8 @@ namespace DungeonSkills.Items
             Charm("wolf_tooth_necklace", "Wolf Tooth Necklace", Rarity.Rare, IconShape.Charm, PaletteColor.Cream, PaletteColor.WolfGrey, 200, new StatBlock { Strength = 15, CritChance = 4 }, "Proof of the hunt.");
             Charm("aurora_charm", "Aurora Charm", Rarity.Epic, IconShape.Gem, PaletteColor.Portal, PaletteColor.Frost, 450, new StatBlock { MagicFind = 10, CritDamage = 20 }, "Dances with light.");
             Charm("frozen_heart_amulet", "Frozen Heart Amulet", Rarity.Legendary, IconShape.Charm, PaletteColor.Frost, PaletteColor.IceDeep, 1500, new StatBlock { Health = 80, Defense = 40, Strength = 20 }, "Drops from the Glacier Titan.");
+            Charm("apex_crown", "Apex Crown", Rarity.Legendary, IconShape.Ring, PaletteColor.Black, PaletteColor.Frost, 25000,
+                new StatBlock { Strength = 50, CritDamage = 50, CritChance = 10, MagicFind = 20, Health = 100 }, "Drops only at the Apex. Worn by whoever is still standing.");
             Charm("abyssal_eye", "Abyssal Eye", Rarity.Legendary, IconShape.Ring, PaletteColor.Black, PaletteColor.Portal, 900, new StatBlock { MagicFind = 15, CritChance = 5 }, "Drops only on Nightmare. It's watching.");
         }
 
@@ -303,7 +310,7 @@ namespace DungeonSkills.Items
         {
             var d = Add(id, name, rarity, IconShape.Egg, color, accent, 50 * (1 + (int)rarity * (int)rarity), description + " Hatch it in the Pets menu (P).");
             d.Category = ItemCategory.PetEgg;
-            d.MaxStack = 16;
+            d.MaxStack = 1000;
         }
 
         static string SpecialText(WeaponSpecial s)
@@ -368,7 +375,7 @@ namespace DungeonSkills.Items
             d.Accent = accent;
             d.SellValue = value;
             d.Description = description;
-            d.MaxStack = 64;
+            d.MaxStack = 1000;
             _items[id] = d;
             return d;
         }

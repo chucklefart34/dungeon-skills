@@ -25,7 +25,7 @@ namespace DungeonSkills.Items
         [TextArea] public string Description;
         public Rarity Rarity;
         public ItemCategory Category;
-        public int MaxStack = 64;
+        public int MaxStack = 1000;
         public int SellValue = 1;
 
         [Header("Gear (Category = Equipment)")]

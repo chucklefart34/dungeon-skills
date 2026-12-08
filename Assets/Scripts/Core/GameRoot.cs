@@ -171,7 +171,9 @@ namespace DungeonSkills.Core
                 Player.Teleport(_run.SpawnPoint);
                 Player.OnRespawn = () => LeaveDungeon(RunOutcome.KnockedOut);
                 _minimap = DungeonMinimap.Create(Hud.Instance.SafeRoot, _run);
-                if (config.Heat != null && config.Heat.Level > 0)
+                if (_run.IsApex)
+                    Hud.Instance.Toast("<color=#ff4a4a><b>THE APEX</b></color>\n<size=26>Every kill is worth a fortune. Good luck.</size>", 5f);
+                else if (config.Heat != null && config.Heat.Level > 0)
                     Hud.Instance.Toast($"<color=#ff8a5c><b>HEAT {config.Heat.Level}</b></color>\n<size=26>{config.Heat.CurseNames()}</size>\n<size=22>Press C to see every curse.</size>", 5f);
                 _transitioning = false;
             });
@@ -207,7 +209,7 @@ namespace DungeonSkills.Core
             Progression.SkillRewards.Grant(Progression.SkillType.Dungeoneering, dungXp);
             int xpGained = profile.SkillXp[(int)Progression.SkillType.Dungeoneering] - xpBefore;
             string xpLine = $"\n\n<color=#b9a8ff>+{xpGained} Dungeoneering XP</color>";
-            float extractBonus = Progression.SkillInfo.DungeoneeringExtractBonus(dungLevelBefore);
+            float extractBonus = Progression.SkillInfo.DungeoneeringExtractBonus(dungLevelBefore) * (_run.IsApex ? DungeonDefinition.ApexExtractMult : 1f);
 
             string title, body;
             switch (outcome)
@@ -216,7 +218,7 @@ namespace DungeonSkills.Core
                 {
                     var kept = profile.RunBag.Snapshot();
                     int coins = profile.BankRunCoins(extractBonus);
-                    title = "EXTRACTED!";
+                    title = _run.IsApex ? "YOU SURVIVED THE APEX!" : "EXTRACTED!";
                     body = "You made it out with everything:\n" + ModalDialog.ItemLines(kept) +
                            $"\n  <color=#ffd36b>+{coins} coins</color>\n\nStore your loot in the <b>Stash</b> so it's safe on your next run.";
                     break;

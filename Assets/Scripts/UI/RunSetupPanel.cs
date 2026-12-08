@@ -282,7 +282,10 @@ namespace DungeonSkills.UI
                 img.color = dd == _def ? new Color(0.45f, 0.38f, 0.7f) : unlocked ? Theme.CardLight : Theme.Disabled;
                 txt.text = unlocked ? dd.DisplayName : $"{dd.DisplayName} <size=18>(Dung {dd.RequiredDungeoneering})</size>";
             }
-            _summary.text = $"<color=#b9c8ff>{_def.Blurb}</color>\n" +
+            bool apex = DungeonDefinition.IsApex(_def, _config);
+            _summary.text = (apex
+                    ? "<color=#ff4a4a><b>THE APEX.</b> Enemies get another x4 health and x3 damage. Almost nobody survives.</color> <color=#ffd36b>Every kill drops an Apex Core and a fortune in coins; extracting pays x5.</color>\n"
+                    : $"<color=#b9c8ff>{_def.Blurb}</color>\n") +
                 $"Clear the <b>{_def.FinalRoomName}</b> to extract with everything. Leaving early keeps half. Knocked out = lose the Run Bag.{bagWarning}\n" +
                 $"You have <color=#ffd36b>{p.Coins} coins</color>." +
                 (cost == 0 && d.EntryCost > 0 ? "  <color=#9be38a>Short on coins: this Normal run is free.</color>" : "") +

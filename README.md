@@ -145,6 +145,12 @@ Pick the dungeon at the top of the run setup screen. The Frozen Depths unlock at
 - **Gear:** Frostguard, Wolfpelt, Aurora and Glacier Titan sets. Weapons are Icicle Dagger, Wolfclaw, Frostbite Saber, Glacial Greataxe, Titan's Maul and Aurora Blade. There are also new charms and the Glacite and Aurora pickaxes.
 - **Frostbite** (new weapon ability): melee hits slow enemies by 40% for 2 seconds.
 
+### Drops, stacks and the Apex
+- Item stacks hold **1,000**.
+- Dungeons drop far fewer items: non-guaranteed material drops from enemies and chests are ×0.35, and gear/egg drops are ×0.6. Guaranteed drops and ore nodes are unaffected.
+- **Frozen Depths is exceptionally hard:** enemies have ×3.5 health and ×2.5 damage (on top of difficulty and Heat), but give ×3 coins and XP.
+- **The Apex** is the Frozen Depths on **Nightmare at Heat 10**. Enemies get another ×4 health and ×3 damage, so it's built to be close to impossible even in the best gear. Every kill there drops an **Apex Core** (worth 5,000 coins) and 2,500–5,000 coins before multipliers. Kills also have a 2% chance each for **Absolute Zero** (150 damage greatsword) and the **Apex Crown** (charm). Extracting pays ×5 run coins.
+
 ### Collections & Bestiary (B)
 - **Collections:** every material you pick up counts. Each material has 5 tiers (rarer materials need fewer). Every tier gives a permanent stat bonus tied to that material (copper gives Mining Speed, iron gives Defense, gold gives Magic Find...) plus coins.
 - Rare Forge recipes need collection **I** of their first material. Epic and Legendary recipes need **II**.
