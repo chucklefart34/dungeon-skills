@@ -5,12 +5,12 @@ namespace DungeonSkills.Items
 {
     public enum Rarity { Common, Uncommon, Rare, Epic, Legendary }
 
-    public enum ItemCategory { Material, Consumable, Equipment, Key }
+    public enum ItemCategory { Material, Consumable, Equipment, Key, PetEgg }
 
     /// <summary>Which procedural icon / pickup model to use until real art exists.</summary>
-    public enum IconShape { Blob, Gem, Orb, Coin, Chunk, Ingot, Wing, Spore, Blade, Helmet, Chestplate, Boot, Ring, Charm, Pickaxe }
+    public enum IconShape { Blob, Gem, Orb, Coin, Chunk, Ingot, Wing, Spore, Blade, Helmet, Chestplate, Boot, Ring, Charm, Pickaxe, Egg }
 
-    public enum WeaponSpecial { None, Shockwave, Lifesteal, Burn, Execute }
+    public enum WeaponSpecial { None, Shockwave, Lifesteal, Burn, Execute, Frostbite }
 
     /// <summary>
     /// Static data for one kind of item. Every item should have a clear purpose

@@ -241,6 +241,10 @@ namespace DungeonSkills.Player
                 case Items.WeaponSpecial.Lifesteal:
                     _player.Health.Heal(dealt * 0.06f);
                     break;
+                case Items.WeaponSpecial.Frostbite:
+                    var enemy = target != null ? target.GetComponent<Enemies.Enemy>() : null;
+                    if (enemy != null) enemy.Chill(2f);
+                    break;
                 case Items.WeaponSpecial.Burn:
                     if (target != null && !target.IsDead) Burning.Apply(target, stats.Damage * 0.12f, 3);
                     break;

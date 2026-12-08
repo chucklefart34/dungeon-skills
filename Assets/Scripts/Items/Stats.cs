@@ -43,6 +43,24 @@ namespace DungeonSkills.Items
             }
         }
 
+        public void Set(StatType t, float v)
+        {
+            switch (t)
+            {
+                case StatType.Damage: Damage = v; break;
+                case StatType.Strength: Strength = v; break;
+                case StatType.CritChance: CritChance = v; break;
+                case StatType.CritDamage: CritDamage = v; break;
+                case StatType.Health: Health = v; break;
+                case StatType.Defense: Defense = v; break;
+                case StatType.Speed: Speed = v; break;
+                case StatType.AttackSpeed: AttackSpeed = v; break;
+                case StatType.MagicFind: MagicFind = v; break;
+                case StatType.MiningSpeed: MiningSpeed = v; break;
+                default: MiningFortune = v; break;
+            }
+        }
+
         public void Add(StatBlock o, float scale = 1f)
         {
             if (o == null) return;
@@ -131,6 +149,10 @@ namespace DungeonSkills.Items
             new ArmorSet { Id = "gilded", Name = "Gilded Regalia", BonusText = "Midas: +12 Magic Find, +15% Crit Damage", Bonus = new StatBlock { MagicFind = 12, CritDamage = 15 } },
             new ArmorSet { Id = "ember", Name = "Cinder Armour", BonusText = "Smoldering: +25 Strength, +20% Crit Damage", Bonus = new StatBlock { Strength = 25, CritDamage = 20 } },
             new ArmorSet { Id = "void", Name = "Voidwalker Armour", BonusText = "Void Step: +20 Strength, +40% Crit Damage, +10 Speed", Bonus = new StatBlock { Strength = 20, CritDamage = 40, Speed = 10 } },
+            new ArmorSet { Id = "frost", Name = "Frostguard", BonusText = "Permafrost: +40 Defense, +40 Health", Bonus = new StatBlock { Defense = 40, Health = 40 } },
+            new ArmorSet { Id = "wolf", Name = "Wolfpelt", BonusText = "Pack Hunter: +20 Speed, +10% Crit Chance, +20 Strength", Bonus = new StatBlock { Speed = 20, CritChance = 10, Strength = 20 } },
+            new ArmorSet { Id = "aurora", Name = "Aurora", BonusText = "Northern Lights: +15 Magic Find, +15% Crit Chance, +40% Crit Damage", Bonus = new StatBlock { MagicFind = 15, CritChance = 15, CritDamage = 40 } },
+            new ArmorSet { Id = "glacier", Name = "Glacier Titan", BonusText = "Titan's Will: +80 Defense, +120 Health, +30 Strength", Bonus = new StatBlock { Defense = 80, Health = 120, Strength = 30 } },
             new ArmorSet { Id = "infernal", Name = "Infernal Plate", BonusText = "Hellborn: +50 Strength, +60 Health, +10% Crit Chance", Bonus = new StatBlock { Strength = 50, Health = 60, CritChance = 10 } },
         };
 

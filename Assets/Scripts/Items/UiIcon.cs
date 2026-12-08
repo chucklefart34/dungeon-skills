@@ -5,6 +5,7 @@ namespace DungeonSkills.Items
     {
         Damage, Strength, CritChance, CritDamage, Health, Defense, Speed, AttackSpeed, MagicFind, MiningSpeed, MiningFortune,
         Combat, Mining, Treasure, Dungeoneering,
-        Bag, Skills, Stats, Craft, Star, Lock, Coin, Close, Animal
+        Bag, Skills, Stats, Craft, Star, Lock, Coin, Close, Animal,
+        Book, Pet, Arcade, Chip
     }
 }

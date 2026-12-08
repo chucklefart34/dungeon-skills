@@ -28,6 +28,8 @@ namespace DungeonSkills.UI
         readonly RunConfig _config = new RunConfig();
         int _openedFrame;
         int _heatSeed = Environment.TickCount;
+        DungeonDefinition _lastDef;
+        readonly System.Collections.Generic.List<(DungeonDefinition def, Image img, Text text)> _dungeonTabs = new System.Collections.Generic.List<(DungeonDefinition, Image, Text)>();
         Text _heatText, _heatLimit, _curseText, _rerollLabel;
         GameObject _rerollButton;
 
@@ -72,6 +74,16 @@ namespace DungeonSkills.UI
                     if (DifficultyInfo.Get(diff).Unlocked(PlayerProfile.Current)) { _config.Difficulty = diff; Refresh(); }
                 });
                 _diffButtons.Add((diff, img, text));
+            }
+
+            // Dungeon tabs in the header.
+            for (int i = 0; i < DungeonLibrary.All.Length; i++)
+            {
+                var d = DungeonLibrary.All[i];
+                float x = -90f - (DungeonLibrary.All.Length - 1 - i) * 310f;
+                var tab = UiFactory.Button(w, d.DisplayName, new Vector2(1f, 1f), new Vector2(x, -10f), new Vector2(290f, 56f), Theme.CardLight,
+                    () => SelectDungeon(d), out var tabText, null, 24);
+                _dungeonTabs.Add((d, tab.GetComponent<Image>(), tabText));
             }
 
             // Heat: an extra risk dial with random curses.
@@ -132,11 +144,12 @@ namespace DungeonSkills.UI
 
         public void Open(DungeonDefinition def, Action<RunConfig> onEnter)
         {
-            _def = def;
+            // Remember the last dungeon picked (if still unlocked).
+            _def = _lastDef != null && _lastDef.Unlocked(PlayerProfile.Current) ? _lastDef : def;
             _onEnter = onEnter;
             if (!_config.DifficultyData.Unlocked(PlayerProfile.Current)) _config.Difficulty = Difficulty.Normal;
             if (HeatLevel > HeatState.MaxUnlocked(PlayerProfile.Current)) _config.Heat = null;
-            _title.text = def.DisplayName.ToUpperInvariant() + "  -  RUN SETUP";
+            _title.text = _def.DisplayName.ToUpperInvariant() + "  -  RUN SETUP";
             _openedFrame = Time.frameCount;
             _root.SetActive(true);
             _root.transform.SetAsLastSibling();
@@ -156,7 +169,7 @@ namespace DungeonSkills.UI
             var p = PlayerProfile.Current;
             if (p.Coins < EffectiveCost(_config)) { DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.Error); return; }
             Close();
-            _onEnter?.Invoke(new RunConfig { Focus = _config.Focus, Difficulty = _config.Difficulty, Heat = _config.Heat });
+            _onEnter?.Invoke(new RunConfig { Focus = _config.Focus, Difficulty = _config.Difficulty, Heat = _config.Heat, Dungeon = _def });
             // New curses next time.
             _heatSeed = Guid.NewGuid().GetHashCode();
             if (_config.Heat != null) _config.Heat = HeatState.Roll(_config.Heat.Level, _heatSeed);
@@ -170,6 +183,20 @@ namespace DungeonSkills.UI
             var p = PlayerProfile.Current;
             if (config.Difficulty == Difficulty.Normal && heat == 0 && p != null && p.Coins < cost) return 0;
             return cost;
+        }
+
+        void SelectDungeon(DungeonDefinition d)
+        {
+            var p = PlayerProfile.Current;
+            if (!d.Unlocked(p))
+            {
+                DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.Error);
+                Hud.Instance?.Toast($"The {d.DisplayName} unlocks at Dungeoneering {d.RequiredDungeoneering}.", 2.5f);
+                return;
+            }
+            _def = _lastDef = d;
+            _title.text = _def.DisplayName.ToUpperInvariant() + "  -  RUN SETUP";
+            Refresh();
         }
 
         int HeatLevel => _config.Heat != null ? _config.Heat.Level : 0;
@@ -249,8 +276,14 @@ namespace DungeonSkills.UI
             bool afford = p.Coins >= cost;
             string bagWarning = p.RunBag.IsEmpty ? "" :
                 $"  <color=#ff9b8a>Your bag holds {p.RunBag.UsedSlots} stacks; they're at risk too.</color>";
-            _summary.text =
-                $"Clear the <b>Crystal Heart</b> to extract with everything. Leaving early keeps half. Knocked out = lose the Run Bag.{bagWarning}\n" +
+            foreach (var (dd, img, txt) in _dungeonTabs)
+            {
+                bool unlocked = dd.Unlocked(p);
+                img.color = dd == _def ? new Color(0.45f, 0.38f, 0.7f) : unlocked ? Theme.CardLight : Theme.Disabled;
+                txt.text = unlocked ? dd.DisplayName : $"{dd.DisplayName} <size=18>(Dung {dd.RequiredDungeoneering})</size>";
+            }
+            _summary.text = $"<color=#b9c8ff>{_def.Blurb}</color>\n" +
+                $"Clear the <b>{_def.FinalRoomName}</b> to extract with everything. Leaving early keeps half. Knocked out = lose the Run Bag.{bagWarning}\n" +
                 $"You have <color=#ffd36b>{p.Coins} coins</color>." +
                 (cost == 0 && d.EntryCost > 0 ? "  <color=#9be38a>Short on coins: this Normal run is free.</color>" : "") +
                 (afford ? "" : $"  <color=#ff8f80>You need {cost - p.Coins} more.</color>");

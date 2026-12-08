@@ -33,6 +33,15 @@ namespace DungeonSkills.Enemies
         /// <summary>Global enemy speed multiplier (Heat curse: Frenzied).</summary>
         public static float SpeedMult = 1f;
         float _spawnAge;
+        float _chillUntil;
+
+        /// <summary>Frostbite: slows this enemy by 40% for a while.</summary>
+        public void Chill(float seconds)
+        {
+            bool fresh = Time.time >= _chillUntil;
+            _chillUntil = Mathf.Max(_chillUntil, Time.time + seconds);
+            if (fresh) Shard.Burst(transform.position + Vector3.up * 0.8f, PaletteColor.Frost, 6, 2.5f, 0.6f);
+        }
         static readonly System.Random PracticeRng = new System.Random();
 
         /// <summary>Training Grounds enemies pay a flat practice reward (not affected by any stats).</summary>
@@ -244,7 +253,8 @@ namespace DungeonSkills.Enemies
                     break;
             }
 
-            _velocity = Vector3.MoveTowards(_velocity, desired * SpeedMult, (_state == State.Attack ? 80f : 20f) * dt);
+            float chill = Time.time < _chillUntil ? 0.6f : 1f;
+            _velocity = Vector3.MoveTowards(_velocity, desired * SpeedMult * chill, (_state == State.Attack ? 80f : 20f) * dt);
             if (_state != State.Windup && _velocity.sqrMagnitude > 0.05f) Face(_velocity, dt * 8f);
 
             if (_cc.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
@@ -351,7 +361,7 @@ namespace DungeonSkills.Enemies
             if (body == null) return;
             bool moving = _velocity.sqrMagnitude > 0.2f;
 
-            if (Def.ModelId == "slime")
+            if (Def.ModelId == "slime" || Def.ModelId == "frost_slime")
             {
                 // Hop when moving, squish down during windup, stretch during the lunge.
                 float hop = moving ? Mathf.Abs(Mathf.Sin(_anim * 9f)) : 0f;
@@ -370,7 +380,7 @@ namespace DungeonSkills.Enemies
                 body.localScale = new Vector3(sx, sy, sx);
                 body.localPosition = new Vector3(0f, y, 0f);
             }
-            else if (Def.ModelId == "bat")
+            else if (Def.ModelId == "bat" || Def.ModelId == "ice_bat")
             {
                 float flap = Mathf.Sin(_anim * (_state == State.Attack ? 30f : 18f)) * 45f;
                 if (_model.WingL != null) _model.WingL.localRotation = Quaternion.Euler(0f, 0f, -flap);
@@ -381,9 +391,10 @@ namespace DungeonSkills.Enemies
             }
             else
             {
-                bool heavy = Def.ModelId == "golem" || Def.ModelId == "boss";
+                bool heavy = Def.ModelId == "golem" || Def.ModelId == "boss" || Def.ModelId == "ice_golem" || Def.ModelId == "titan";
+
                 float step = moving ? Mathf.Sin(_anim * (heavy ? 6f : 22f)) * (heavy ? 0.06f : 0.03f) : 0f;
-                body.localPosition = new Vector3(0f, Mathf.Abs(step), 0f);
+                body.localPosition = Def.ModelId == "sprite" ? new Vector3(0f, 0.3f + Mathf.Sin(_anim * 3f) * 0.15f, 0f) : new Vector3(0f, Mathf.Abs(step), 0f);
                 body.localRotation = Quaternion.Euler(heavy && _state == State.Windup ? -12f * Mathf.Clamp01(_stateTime / Def.WindupTime) : 0f, 0f, step * (heavy ? 25f : 60f));
                 if (_model.GlowPart != null)
                 {
@@ -424,6 +435,7 @@ namespace DungeonSkills.Enemies
             var heat = Dungeon.HeatState.Current;
             if (heat != null && heat.Volatile && !Def.IsBoss)
                 DelayedBlast.Spawn(transform.position, 2.4f, Def.Damage * _damageMult * 1.2f, 0.8f);
+            if (!NoLoot && PlayerProfile.Current != null) PlayerProfile.Current.RecordKill(Def);
             if (NoLoot) LootPickup.SpawnCoins(PracticeCoins(), transform.position);
             else LootPickup.Drop(Def.Loot, transform.position, LootRng, 0f, LootModifiers.Current.EnemyExtras, 1f);
             SkillRewards.Grant(SkillType.Combat, Def.Xp);

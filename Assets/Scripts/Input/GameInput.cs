@@ -303,6 +303,56 @@ namespace DungeonSkills.Input
             }
         }
 
+        /// <summary>True while the mouse button or a finger is down (for scratch cards).</summary>
+        public static bool PointerHeld
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var m = Mouse.current;
+                if (m != null && m.leftButton.isPressed) return true;
+                var t = Touchscreen.current;
+                return t != null && t.primaryTouch.press.isPressed;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                return UnityEngine.Input.GetMouseButton(0) || UnityEngine.Input.touchCount > 0;
+#else
+                return false;
+#endif
+            }
+        }
+
+        /// <summary>B opens or closes Collections & Bestiary.</summary>
+        public static bool ToggleCollectionsPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var k = Keyboard.current;
+                return k != null && k.bKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                return UnityEngine.Input.GetKeyDown(KeyCode.B);
+#else
+                return false;
+#endif
+            }
+        }
+
+        /// <summary>P opens or closes the Pets menu.</summary>
+        public static bool TogglePetsPressed
+        {
+            get
+            {
+#if ENABLE_INPUT_SYSTEM
+                var k = Keyboard.current;
+                return k != null && k.pKey.wasPressedThisFrame;
+#elif ENABLE_LEGACY_INPUT_MANAGER
+                return UnityEngine.Input.GetKeyDown(KeyCode.P);
+#else
+                return false;
+#endif
+            }
+        }
+
         /// <summary>C opens or closes the full stats screen.</summary>
         public static bool ToggleStatsPressed
         {

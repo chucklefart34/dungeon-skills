@@ -157,6 +157,7 @@ namespace DungeonSkills.UI
             var set = pc.ActiveSet;
             var setStats = set != null ? set.Bonus : new StatBlock();
             var gear = pc.GearStats;
+            var bonus = p.BonusStats();
 
             string Parts(StatType t, string suffix = "")
             {
@@ -165,6 +166,8 @@ namespace DungeonSkills.UI
                 if (b != 0f) sb.Append($"Gear {Signed(b, suffix)}   ");
                 if (x != 0f) sb.Append($"Prefixes {Signed(x, suffix)}   ");
                 if (z != 0f) sb.Append($"Set {Signed(z, suffix)}   ");
+                float q = bonus.Get(t);
+                if (q != 0f) sb.Append($"Collections/Bestiary/Pet {Signed(q, suffix)}   ");
                 return sb.ToString();
             }
 
@@ -277,6 +280,16 @@ namespace DungeonSkills.UI
                 sb.Append($"   {SkillInfo.Perks(s, lvl)}\n");
             }
             sb.Append('\n');
+
+            sb.Append(Header("COLLECTIONS, BESTIARY & PET"));
+            var coll = Collections.TotalStats(p);
+            var best = Bestiary.TotalStats(p);
+            sb.Append("Collections: ").Append(coll.IsEmpty ? "<color=#8a8698>none yet</color>" : StatBlock.Lines(coll, null, "").Replace("\n", "   ")).Append('\n');
+            sb.Append("Bestiary: ").Append(best.IsEmpty ? "<color=#8a8698>none yet</color>" : StatBlock.Lines(best, null, "").Replace("\n", "   ")).Append('\n');
+            var pet = p.ActivePet;
+            sb.Append(pet != null && pet.Def != null
+                ? $"Pet: <b>{pet.Def.Name}</b> Lv {pet.Level}   {StatBlock.Lines(Pets.Stats(pet.Def, pet.Level), null, "").Replace("\n", "   ")}\n\n"
+                : "Pet: <color=#8a8698>none equipped (P)</color>\n\n");
 
             sb.Append(Header("EQUIPPED"));
             for (int i = 0; i < p.Equipment.Size; i++)

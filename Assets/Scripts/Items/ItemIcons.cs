@@ -137,6 +137,21 @@ namespace DungeonSkills.Items
                     list.Add(new Poly(Ellipse(V(0.5f, 0.46f), 0.1f, 0.1f, 6, 0f), accent));
                     break;
                 }
+                case IconShape.Egg:
+                {
+                    var egg = new List<Vector2>();
+                    for (int i = 0; i < 16; i++)
+                    {
+                        float a = i / 16f * Mathf.PI * 2f;
+                        egg.Add(V(0.5f + Mathf.Cos(a) * 0.3f, 0.48f + Mathf.Sin(a) * (Mathf.Sin(a) > 0f ? 0.4f : 0.34f)));
+                    }
+                    list.Add(new Poly(egg.ToArray(), main));
+                    list.Add(new Poly(Ellipse(V(0.38f, 0.56f), 0.07f, 0.09f, 6, 0f), accent));
+                    list.Add(new Poly(Ellipse(V(0.6f, 0.36f), 0.09f, 0.07f, 6, 0f), accent));
+                    list.Add(new Poly(Ellipse(V(0.62f, 0.68f), 0.05f, 0.05f, 6, 0f), accent));
+                    list.Add(new Poly(Ellipse(V(0.4f, 0.74f), 0.05f, 0.08f, 6, 20f), Light(main, 0.5f)));
+                    break;
+                }
                 case IconShape.Pickaxe:
                 {
                     // Handle (diagonal) and a curved head.
@@ -399,6 +414,25 @@ namespace DungeonSkills.Items
                     list.Add(new Poly(Ellipse(V(0.4f, 0.76f), 0.09f, 0.11f, 8, 0f), C("ffd1a1")));
                     list.Add(new Poly(Ellipse(V(0.6f, 0.76f), 0.09f, 0.11f, 8, 0f), C("ffd1a1")));
                     list.Add(new Poly(Ellipse(V(0.76f, 0.6f), 0.09f, 0.11f, 8, 0f), C("ffd1a1")));
+                    break;
+                case UiIcon.Book:
+                    list.Add(new Poly(new[] { V(0.14f, 0.14f), V(0.5f, 0.2f), V(0.5f, 0.88f), V(0.14f, 0.82f) }, C("6f9bff")));
+                    list.Add(new Poly(new[] { V(0.5f, 0.2f), V(0.86f, 0.14f), V(0.86f, 0.82f), V(0.5f, 0.88f) }, C("4f78d9")));
+                    list.Add(new Poly(new[] { V(0.2f, 0.62f), V(0.44f, 0.66f), V(0.44f, 0.7f), V(0.2f, 0.66f) }, white));
+                    list.Add(new Poly(new[] { V(0.2f, 0.5f), V(0.44f, 0.54f), V(0.44f, 0.58f), V(0.2f, 0.54f) }, white));
+                    list.Add(new Poly(new[] { V(0.56f, 0.66f), V(0.8f, 0.62f), V(0.8f, 0.66f), V(0.56f, 0.7f) }, white));
+                    list.Add(new Poly(new[] { V(0.48f, 0.18f), V(0.52f, 0.18f), V(0.52f, 0.9f), V(0.48f, 0.9f) }, gold));
+                    break;
+                case UiIcon.Pet:
+                    list.AddRange(Shapes(IconShape.Egg, C("f3ead2"), C("7ee07e")));
+                    break;
+                case UiIcon.Arcade:
+                    list.AddRange(Shapes(IconShape.Gem, C("ff6bd5"), cyan));
+                    break;
+                case UiIcon.Chip:
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.5f), 0.4f, 0.4f, 12, 0f), C("b46bff")));
+                    list.Add(new Poly(Ellipse(V(0.5f, 0.5f), 0.28f, 0.28f, 12, 15f), C("e3c6ff")));
+                    list.Add(new Poly(Star(V(0.5f, 0.5f), 0.18f, 0.08f), C("b46bff")));
                     break;
                 default:
                     list.Add(new Poly(Ellipse(V(0.5f, 0.5f), 0.35f, 0.35f, 10, 0f), white));

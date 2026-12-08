@@ -192,6 +192,7 @@ namespace DungeonSkills.Items
             var incoming = new ItemStack(_item, _count, _prefix, _stars);
             int left = profile.RunBag.AddStack(incoming);
             int got = _count - left;
+            if (got > 0) profile.RecordCollect(_item, got);
             if (got > 0) DungeonSkills.Core.Sfx.Play(DungeonSkills.Core.SfxId.Pickup, 0.6f, 1f + Mathf.Min(0.3f, (int)_item.Rarity * 0.06f));
             if (got > 0 && Hud.Instance != null)
                 Hud.Instance.PickupFeed($"+{got} {incoming.NameWithStars}", RarityInfo.UiColor(_item.Rarity), ItemIcons.Get(_item));

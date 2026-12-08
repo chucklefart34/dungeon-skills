@@ -40,7 +40,7 @@ namespace DungeonSkills.World
             glowLight.color = Palette.Get(PaletteColor.Portal);
             glowLight.range = 7f;
             glowLight.intensity = 2.2f;
-            var portalUse = AddInteractable(pane, "Crystal Mines", "Enter", null, 3.2f, new Vector3(0f, 0f, 1.2f));
+            var portalUse = AddInteractable(pane, "Dungeon Portal", "Enter", null, 3.2f, new Vector3(0f, 0f, 1.2f));
             portalUse.OnInteract = () => { if (Core.GameRoot.Instance != null) Core.GameRoot.Instance.RequestEnterDungeon(Dungeon.DungeonLibrary.CrystalMines); };
 
             var stash = SceneUtil.MeshObject("Stash", PropFactory.Chest(), statics, new Vector3(-6.5f, 0f, 2.5f), 120f, 1.15f);
@@ -59,6 +59,19 @@ namespace DungeonSkills.World
             var forgeUse = AddInteractable(forge, "Forge", "Craft", null);
             forgeUse.OnInteract = () => { if (UI.ForgePanel.Instance != null) UI.ForgePanel.Instance.Open(); };
 
+            var arcade = SceneUtil.MeshObject("Arcade", PropFactory.ArcadeMachine(), statics, new Vector3(6.2f, 0f, -6.8f), -40f, 1.1f);
+            AddCollider(arcade, new Vector3(0f, 1f, 0f), new Vector3(1.1f, 2f, 0.9f));
+            SceneUtil.MeshObject("ArcadeScreen", PropFactory.ArcadeScreen(), root, new Vector3(6.2f, 0f, -6.8f), -40f, 1.1f, LowPolyMaterials.Glow, false);
+            var arcadeLight = new GameObject("ArcadeLight").AddComponent<Light>();
+            arcadeLight.transform.SetParent(root, false);
+            arcadeLight.transform.localPosition = new Vector3(5.6f, 1.6f, -6.1f);
+            arcadeLight.type = LightType.Point;
+            arcadeLight.color = new Color(1f, 0.45f, 0.9f);
+            arcadeLight.range = 4.5f;
+            arcadeLight.intensity = 1.6f;
+            var arcadeUse = AddInteractable(arcade, "Arcade", "Play", null, 2.6f, new Vector3(0f, 0f, 0.9f));
+            arcadeUse.OnInteract = () => { if (UI.ArcadePanel.Instance != null) UI.ArcadePanel.Instance.Open(); };
+
             foreach (var p in new[] { new Vector3(-2.6f, 0f, 7f), new Vector3(2.6f, 0f, 7f), new Vector3(-3.5f, 0f, -2f), new Vector3(3.5f, 0f, -2f) })
             {
                 var lantern = SceneUtil.MeshObject("Lantern", PropFactory.Lantern(), statics, p);
@@ -69,7 +82,7 @@ namespace DungeonSkills.World
             var sign = SceneUtil.MeshObject("Signpost", PropFactory.Signpost(), statics, new Vector3(1.6f, 0f, -6.5f), 200f);
             AddCollider(sign, new Vector3(0f, 0.7f, 0f), new Vector3(0.3f, 1.4f, 0.3f));
             AddInteractable(sign, "Signpost", "Read",
-                "WELCOME TO THE HUB\nNorth: Dungeon Portal   West: Stash & Forge (crafting)   South-west: Animal Den\nEast: Merchant, then the bridge to the Training Grounds", 2.2f);
+                "WELCOME TO THE HUB\nNorth: Dungeon Portal   West: Stash & Forge (crafting)   South-west: Animal Den\nSouth-east: Arcade   East: Merchant, then the bridge to the Training Grounds", 2.2f);
 
             var den = SceneUtil.MeshObject("AnimalDen", PropFactory.AnimalDen(), statics, new Vector3(-4.5f, 0f, -10.5f), 25f);
             AddCollider(den, new Vector3(0f, 0.7f, 0f), new Vector3(2.6f, 1.4f, 2.2f));

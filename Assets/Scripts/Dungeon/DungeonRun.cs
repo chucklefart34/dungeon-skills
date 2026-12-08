@@ -79,11 +79,11 @@ namespace DungeonSkills.Dungeon
             {
                 ChanceMult = diff.LootChanceMult * heat.LootMult,
                 RareChanceMult = SkillInfo.TreasureMagicFind(treasure) * rare * heat.RareMult,
-                CoinMult = diff.CoinMult * SkillInfo.TreasureCoinMult(treasure) * coin * heat.CoinMult,
+                CoinMult = diff.CoinMult * SkillInfo.TreasureCoinMult(treasure) * coin * heat.CoinMult * Def.CoinMult,
                 EnemyExtras = LootTable.Merge(diff.EnemyExtras, heat.EnemyExtras),
                 ChestExtras = LootTable.Merge(diff.ChestExtras, heat.ChestExtras)
             };
-            RunContext.Current = new RunContext { Focus = Config.FocusData.Skill, DifficultyXpMult = diff.XpMult * heat.XpMult };
+            RunContext.Current = new RunContext { Focus = Config.FocusData.Skill, DifficultyXpMult = diff.XpMult * heat.XpMult * Def.XpMult };
             Health.AnyDamaged += OnAnyDamaged;
         }
 
@@ -183,7 +183,7 @@ namespace DungeonSkills.Dungeon
                 if (room.Type == RoomType.End && rng.NextDouble() < diff.BossChance + (Config.Heat != null ? Config.Heat.EliteChanceBonus : 0f))
                 {
                     HasBoss = true;
-                    SpawnEnemy(EnemyLibrary.GemheartGolem, room, c + new Vector3(0f, 0.1f, -3.6f), parent);
+                    SpawnEnemy(Def.Elite ?? EnemyLibrary.GemheartGolem, room, c + new Vector3(0f, 0.1f, -3.6f), parent);
                 }
                 if (!_alive.ContainsKey(room)) _alive[room] = 0;
             }
@@ -193,7 +193,8 @@ namespace DungeonSkills.Dungeon
         {
             var diff = Config.DifficultyData;
             var heat = Config.Heat;
-            var enemy = Enemy.Spawn(def, pos, parent, diff.HealthMult * (heat != null ? heat.EnemyHealthMult : 1f), diff.DamageMult * (heat != null ? heat.EnemyDamageMult : 1f));
+            var enemy = Enemy.Spawn(def, pos, parent, diff.HealthMult * Def.EnemyHealthMult * (heat != null ? heat.EnemyHealthMult : 1f),
+                diff.DamageMult * Def.EnemyDamageMult * (heat != null ? heat.EnemyDamageMult : 1f));
             enemy.LeashRadius = def.IsBoss ? 8f : 6.5f;
             _alive[room] = (_alive.TryGetValue(room, out var n) ? n : 0) + 1;
             EnemiesRemaining++;
@@ -234,20 +235,24 @@ namespace DungeonSkills.Dungeon
                 default: nodes = mining ? rng.Next(4, 6) : focus == RunFocus.Combat ? rng.Next(0, 2) : rng.Next(1, 4); break;
             }
             if (room == VaultRoom) nodes = 1;
-            int ironDepth = OreNodeDefinition.Iron.MinDepth - (mining ? 1 : 0);
-            int goldDepth = OreNodeDefinition.Gold.MinDepth - (mining ? 1 : 0);
+            var oreCommon = Def.OreCommon ?? OreNodeDefinition.Copper;
+            var oreMid = Def.OreMid ?? OreNodeDefinition.Iron;
+            var oreRare = Def.OreRare ?? OreNodeDefinition.Gold;
+            var oreCluster = Def.OreCluster ?? OreNodeDefinition.CrystalCluster;
+            int ironDepth = oreMid.MinDepth - (mining ? 1 : 0);
+            int goldDepth = oreRare.MinDepth - (mining ? 1 : 0);
             float goldChance = mining ? 0.22f : 0.12f;
 
             for (int i = 0; i < nodes && spots.Count > 0; i++)
             {
                 OreNodeDefinition def;
                 double roll = rng.NextDouble();
-                if (room.Type == RoomType.Start) def = OreNodeDefinition.Copper;
-                else if (room.Type == RoomType.Crystal && i < 2) def = OreNodeDefinition.CrystalCluster;
-                else if (room.Depth >= goldDepth && roll < goldChance) def = OreNodeDefinition.Gold;
-                else if (room.Depth >= ironDepth && roll < 0.55) def = OreNodeDefinition.Iron;
-                else if (roll > 0.85) def = OreNodeDefinition.CrystalCluster;
-                else def = OreNodeDefinition.Copper;
+                if (room.Type == RoomType.Start) def = oreCommon;
+                else if (room.Type == RoomType.Crystal && i < 2) def = oreCluster;
+                else if (room.Depth >= goldDepth && roll < goldChance) def = oreRare;
+                else if (room.Depth >= ironDepth && roll < 0.55) def = oreMid;
+                else if (roll > 0.85) def = oreCluster;
+                else def = oreCommon;
                 OreNode.Spawn(def, parent, c + Take(), rng.Next(1000));
             }
 
@@ -265,11 +270,11 @@ namespace DungeonSkills.Dungeon
                 Vector3 p = Take();
                 float yaw = Mathf.Atan2(-p.x, -p.z) * Mathf.Rad2Deg;
                 bool isOrnate = ornate || (room == VaultRoom && i == 0) || (focus == RunFocus.Treasure && rng.NextDouble() < 0.12);
-                TreasureChest.Spawn(parent, c + p, yaw, isOrnate);
+                TreasureChest.Spawn(parent, c + p, yaw, isOrnate, isOrnate ? Def.OrnateChest : Def.WoodenChest);
             }
         }
 
-        /// <summary>The Crystal Heart is cleared: a portal opens that takes you (and all your loot) home.</summary>
+        /// <summary>The final room is cleared: a portal opens that takes you (and all your loot) home.</summary>
         void OpenExtraction()
         {
             if (ExtractionOpen) return;
@@ -307,7 +312,7 @@ namespace DungeonSkills.Dungeon
             };
 
             if (Hud.Instance != null)
-                Hud.Instance.Toast("The Crystal Heart is cleared!\nThe extraction portal has opened. Step through to keep all your loot.", 4f);
+                Hud.Instance.Toast($"The {Def.FinalRoomName} is cleared!\nThe extraction portal has opened. Step through to keep all your loot.", 4f);
         }
 
         EnemyDefinition PickEnemy(System.Random rng, int depth)
@@ -353,8 +358,8 @@ namespace DungeonSkills.Dungeon
                         RoomsDiscovered++;
                         if (room.Type == RoomType.End && Hud.Instance != null)
                             Hud.Instance.Toast(HasBoss
-                                ? "The Crystal Heart\n<color=#ff7a6b>An elite guards it: the Gemheart Golem!</color> Watch for its red slam circle."
-                                : "The Crystal Heart\nDefeat every enemy here to open the extraction portal.", 4.5f);
+                                ? $"The {Def.FinalRoomName}\n<color=#ff7a6b>An elite guards it: the {(Def.Elite ?? EnemyLibrary.GemheartGolem).DisplayName}!</color> Watch for its red slam circle."
+                                : $"The {Def.FinalRoomName}\nDefeat every enemy here to open the extraction portal.", 4.5f);
                         else if (room == VaultRoom && Hud.Instance != null)
                             Hud.Instance.Toast("Treasure Vault!\nThree chests, and the guards to match.", 3f);
                     }
@@ -363,7 +368,7 @@ namespace DungeonSkills.Dungeon
 
             if (Hud.Instance != null)
                 Hud.Instance.SetAreaLabel($"{Def.DisplayName.ToUpperInvariant()}  ({Config.DifficultyData.Name}, {Config.FocusData.Name}{(Config.Heat != null && Config.Heat.Level > 0 ? $", <color=#ff8a5c>Heat {Config.Heat.Level}</color>" : "")})   Rooms {RoomsDiscovered}/{Layout.Rooms.Count}   Enemies {EnemiesRemaining}\n" +
-                    (ExtractionOpen ? "<color=#ffd36b>Extraction portal OPEN in the Crystal Heart</color>" : "<color=#b8c4dd>Clear the Crystal Heart to open extraction</color>"));
+                    (ExtractionOpen ? $"<color=#ffd36b>Extraction portal OPEN in the {Def.FinalRoomName}</color>" : $"<color=#b8c4dd>Clear the {Def.FinalRoomName} to open extraction</color>"));
         }
     }
 }

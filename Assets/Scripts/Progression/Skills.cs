@@ -12,14 +12,17 @@ namespace DungeonSkills.Progression
     /// </summary>
     public static class SkillInfo
     {
-        public const int MaxLevel = 25;
+        public const int MaxLevel = 50;
         public static readonly SkillType[] All = { SkillType.Combat, SkillType.Mining, SkillType.Treasure, SkillType.Dungeoneering };
 
         // Unlocks.
-        public const int IronLevel = 2;
-        public const int GoldLevel = 5;
-        public const int HardLevel = 3;
-        public const int NightmareLevel = 6;
+        public const int IronLevel = 3;
+        public const int GoldLevel = 8;
+        public const int GlaciteLevel = 14;
+        public const int AuroraLevel = 20;
+        public const int HardLevel = 5;
+        public const int NightmareLevel = 12;
+        public const int FrozenDepthsLevel = 8;
 
         public static string Name(SkillType s) => s == SkillType.Treasure ? "Treasure Hunting" : s.ToString();
 
@@ -35,7 +38,7 @@ namespace DungeonSkills.Progression
         }
 
         /// <summary>XP needed to go from <paramref name="level"/> to the next level.</summary>
-        public static int XpToNext(int level) => Mathf.RoundToInt(50f + 40f * Mathf.Pow(level, 1.5f));
+        public static int XpToNext(int level) => Mathf.RoundToInt(60f + 45f * Mathf.Pow(level, 1.75f));
 
         public static int LevelFromXp(int totalXp, out int intoLevel, out int needed)
         {
@@ -53,14 +56,14 @@ namespace DungeonSkills.Progression
 
         // ------------------------------------------------------------ Bonuses
 
-        public static float CombatDamageMult(int l) => 1f + 0.03f * l;
-        public static float CombatCritBonus(int l) => 0.005f * l;
-        public static float MiningSpeedMult(int l) => Mathf.Max(0.6f, 1f - 0.02f * l);
-        public static float MiningFortune(int l) => 0.06f * l;
-        public static float TreasureCoinMult(int l) => 1f + 0.06f * l;
-        public static float TreasureMagicFind(int l) => 1f + 0.04f * l;
-        public static float DungeoneeringXpMult(int l) => 1f + 0.02f * l;
-        public static float DungeoneeringExtractBonus(int l) => 1f + 0.03f * l;
+        public static float CombatDamageMult(int l) => 1f + 0.02f * l;
+        public static float CombatCritBonus(int l) => 0.003f * l;
+        public static float MiningSpeedMult(int l) => Mathf.Max(0.5f, 1f - 0.01f * l);
+        public static float MiningFortune(int l) => 0.04f * l;
+        public static float TreasureCoinMult(int l) => 1f + 0.04f * l;
+        public static float TreasureMagicFind(int l) => 1f + 0.025f * l;
+        public static float DungeoneeringXpMult(int l) => 1f + 0.015f * l;
+        public static float DungeoneeringExtractBonus(int l) => 1f + 0.02f * l;
 
         public static string Perks(SkillType s, int l)
         {
@@ -84,11 +87,15 @@ namespace DungeonSkills.Progression
                 case SkillType.Mining:
                     if (l < IronLevel) return $"Level {IronLevel}: mine Iron Deposits";
                     if (l < GoldLevel) return $"Level {GoldLevel}: mine Gold Veins";
+                    if (l < GlaciteLevel) return $"Level {GlaciteLevel}: mine Glacite (Frozen Depths)";
+                    if (l < AuroraLevel) return $"Level {AuroraLevel}: mine Aurora Veins (Frozen Depths)";
                     return "All ores unlocked";
                 case SkillType.Dungeoneering:
                     if (l < HardLevel) return $"Level {HardLevel}: Hard difficulty";
+                    if (l < FrozenDepthsLevel) return $"Level {FrozenDepthsLevel}: the Frozen Depths";
                     if (l < NightmareLevel) return $"Level {NightmareLevel}: Nightmare difficulty";
-                    return "All difficulties unlocked";
+                    if (l < 36) return $"Every 4 levels: +1 max Heat (now {Dungeon.HeatState.MaxUnlockedForLevel(l)})";
+                    return "Everything unlocked";
                 case SkillType.Combat:
                     return "Every level: more damage and crit";
                 default:
@@ -138,6 +145,7 @@ namespace DungeonSkills.Progression
             if (profile.FavoredSkill == skill) mult *= 1.25f;
             int xp = Mathf.Max(1, Mathf.RoundToInt(baseXp * mult));
             int levels = profile.AddSkillXp(skill, xp);
+            profile.AddPetXp(Mathf.RoundToInt(xp * Pets.XpShare));
             XpGained?.Invoke(skill, xp, levels);
         }
     }

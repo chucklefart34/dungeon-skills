@@ -288,6 +288,58 @@ namespace DungeonSkills.UI
             return rt;
         }
 
+        /// <summary>A vertical scrolling list inside a card. Returns the content rect to add fixed-height rows to.</summary>
+        public static RectTransform ScrollList(RectTransform card, Vector2 padding, float spacing = 8f)
+        {
+            var view = Stretch("Viewport", card);
+            view.offsetMin = padding;
+            view.offsetMax = -padding;
+            view.gameObject.AddComponent<RectMask2D>();
+            var hit = view.gameObject.AddComponent<Image>();
+            hit.color = new Color(0f, 0f, 0f, 0f);
+            var content = MakeRect("Content", view, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, Vector2.zero);
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = spacing;
+            layout.childControlHeight = false;
+            layout.childControlWidth = true;
+            layout.childForceExpandHeight = false;
+            var fitter = content.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var scroll = card.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = view;
+            scroll.content = content;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 40f;
+            return content;
+        }
+
+        /// <summary>A thin progress bar; returns the fill rect (set anchorMax.x to the fraction).</summary>
+        public static RectTransform ProgressBar(Transform parent, Vector2 topLeft, Vector2 size, Color fill)
+        {
+            var bar = MakeRect("Bar", parent, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), topLeft, size);
+            MakeImage(bar, "ProgressBar", new Color(0f, 0f, 0f, 0.5f));
+            var f = MakeRect("Fill", bar, Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, 0.5f), Vector2.zero, Vector2.zero);
+            MakeImage(f, "Fill", fill);
+            return f;
+        }
+
+        /// <summary>A clickable list row (rounded card with a Button).</summary>
+        public static (RectTransform rt, Image bg) ListRow(Transform content, float height, Color color, UnityEngine.Events.UnityAction onClick)
+        {
+            var rt = MakeRect("Row", content, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), Vector2.zero, new Vector2(0f, height));
+            var bg = MakeImage(rt, "RowBg", color, null, onClick != null);
+            if (onClick != null)
+            {
+                var b = rt.gameObject.AddComponent<UnityEngine.UI.Button>();
+                b.targetGraphic = bg;
+                b.onClick.AddListener(onClick);
+                var fx = rt.gameObject.AddComponent<ButtonFx>();
+                fx.HoverScale = 1.012f;
+            }
+            return (rt, bg);
+        }
+
         /// <summary>Text anchored to a top-left position.</summary>
         public static Text TextAt(Transform parent, string text, Vector2 topLeft, Vector2 size, int fontSize, Color color, TextAnchor anchor = TextAnchor.UpperLeft)
         {

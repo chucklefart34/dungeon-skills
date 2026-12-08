@@ -76,7 +76,15 @@ namespace DungeonSkills.Core
             profile.UpgradesChanged += () => Player.ApplyUpgrades(profile);
             profile.EquipmentChanged += () => Player.ApplyUpgrades(profile);
             profile.SkillLevelUp += (skill, level) => Player.ApplyUpgrades(profile);
+            profile.ProgressChanged += () => Player.ApplyUpgrades(profile);
+            profile.Milestone += (title, detail) =>
+            {
+                Sfx.Play(SfxId.LevelUp, 0.7f, 1.15f, 0f);
+                if (Hud.Instance != null) Hud.Instance.Toast($"<color=#ffd36b><b>{title}</b></color>\n<size=24>{detail}</size>", 3.5f);
+            };
             Hud.Create();
+            // Arcade idle income while you were away, then keep it ticking.
+            gameObject.AddComponent<DungeonSkills.Arcade.ArcadeTicker>();
 
             if (interruptedRun)
             {
@@ -132,7 +140,7 @@ namespace DungeonSkills.Core
             RunSetupPanel.Instance.Open(def, config =>
             {
                 int cost = RunSetupPanel.EffectiveCost(config);
-                if (cost <= 0 || PlayerProfile.Current.TrySpend(cost)) EnterDungeon(def, config);
+                if (cost <= 0 || PlayerProfile.Current.TrySpend(cost)) EnterDungeon(config.Dungeon ?? def, config);
                 else Sfx.Play(SfxId.Error);
             });
         }
@@ -174,7 +182,7 @@ namespace DungeonSkills.Core
             if (_run == null || ModalDialog.Instance == null) return;
             var bag = PlayerProfile.Current.RunBag;
             ModalDialog.Instance.Show("LEAVE EARLY?",
-                "The extraction portal opens when the <b>Crystal Heart</b> is cleared.\n" +
+                $"The extraction portal opens when the <b>{_run.Def.FinalRoomName}</b> is cleared.\n" +
                 "Leave now and every stack in your Run Bag is <color=#ff9b8a>cut in half</color> (single items are lost), along with half the coins you found.\n\n" +
                 $"Currently carrying {bag.UsedSlots} stacks worth {bag.TotalValue} coins, plus {PlayerProfile.Current.RunCoins} coins.",
                 () => { },

@@ -84,9 +84,10 @@ namespace DungeonSkills.Dungeon
         public float XpMult => 1f + 0.1f * Level;
         public int EntryCost => 8 * Level;
 
-        /// <summary>Highest Heat you can pick: 3, plus one per Dungeoneering level (max 10).</summary>
-        public static int MaxUnlocked(PlayerProfile p) =>
-            Math.Min(MaxHeat, 3 + (p != null ? p.SkillLevel(SkillType.Dungeoneering) : 0));
+        /// <summary>Highest Heat you can pick: 1, plus one every 4 Dungeoneering levels (max 10 at level 36).</summary>
+        public static int MaxUnlocked(PlayerProfile p) => MaxUnlockedForLevel(p != null ? p.SkillLevel(SkillType.Dungeoneering) : 0);
+
+        public static int MaxUnlockedForLevel(int dungeoneering) => Math.Min(MaxHeat, 1 + dungeoneering / 4);
 
         /// <summary>Rolls <paramref name="level"/> random curses (non-stackable ones at most once).</summary>
         public static HeatState Roll(int level, int seed)
@@ -116,7 +117,7 @@ namespace DungeonSkills.Dungeon
                 var t = new LootTable().Item("cinder_shard", Math.Min(0.6f, 0.08f + 0.04f * Level))
                     .Item("ember_fang", 0.002f * Level).Item("ember_heart", 0.0015f * Level)
                     .Item("ember_helmet", 0.0015f * Level).Item("ember_chest", 0.001f * Level).Item("ember_boots", 0.0015f * Level);
-                if (Level >= 5) t.Item("infernal_ember", 0.02f + 0.01f * (Level - 5)).Item("cinderblade", 0.003f);
+                if (Level >= 5) t.Item("infernal_ember", 0.02f + 0.01f * (Level - 5)).Item("cinderblade", 0.003f).Item("pet_egg_ember", 0.0008f);
                 if (Level >= 8) t.Item("hellstone", 0.008f * (Level - 7)).Item("hellfire_edge", 0.0015f).Item("hellfire_sigil", 0.0015f);
                 return t;
             }
@@ -130,7 +131,7 @@ namespace DungeonSkills.Dungeon
                 if (Level <= 0) return null;
                 var t = new LootTable().Item("cinder_shard", 1f, 1, 1 + Level / 2)
                     .Item("ember_fang", 0.01f * Level).Item("ember_heart", 0.01f * Level).Item("ember_chest", 0.008f * Level);
-                if (Level >= 5) t.Item("infernal_ember", 0.3f, 1, 2).Item("cinderblade", 0.03f).Item("infernal_helmet", 0.02f).Item("infernal_boots", 0.02f);
+                if (Level >= 5) t.Item("infernal_ember", 0.3f, 1, 2).Item("pet_egg_ember", 0.01f).Item("cinderblade", 0.03f).Item("infernal_helmet", 0.02f).Item("infernal_boots", 0.02f);
                 if (Level >= 8) t.Item("hellstone", 0.15f).Item("hellfire_edge", 0.015f).Item("hellfire_sigil", 0.015f).Item("infernal_chest", 0.02f);
                 return t;
             }

@@ -10,8 +10,11 @@ namespace DungeonSkills.Core
         bool _dirty;
         float _dirtySince;
 
+        public static Autosaver Instance { get; private set; }
+
         public void Init(PlayerProfile profile)
         {
+            Instance = this;
             _profile = profile;
             profile.Stash.Changed += MarkDirty;
             profile.RunBag.Changed += MarkDirty;
@@ -20,6 +23,7 @@ namespace DungeonSkills.Core
             profile.CoinsChanged += MarkDirty;
             profile.UpgradesChanged += MarkDirty;
             profile.EquipmentChanged += MarkDirty;
+            profile.ProgressChanged += MarkDirty;
             Progression.SkillRewards.XpGained += (skill, xp, levels) => MarkDirty();
         }
 

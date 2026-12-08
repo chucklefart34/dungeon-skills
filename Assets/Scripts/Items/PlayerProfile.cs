@@ -176,6 +176,110 @@ namespace DungeonSkills.Items
 
         public void NotifyEquipmentChanged() => EquipmentChanged?.Invoke();
 
+        // ------------------------------------------------------------ Collections, bestiary, pets, arcade
+
+        public readonly System.Collections.Generic.Dictionary<string, int> Collected = new System.Collections.Generic.Dictionary<string, int>();
+        public readonly System.Collections.Generic.Dictionary<string, int> Kills = new System.Collections.Generic.Dictionary<string, int>();
+        public readonly System.Collections.Generic.List<OwnedPet> PetList = new System.Collections.Generic.List<OwnedPet>();
+        public string ActivePetId;
+        public DungeonSkills.Arcade.ArcadeState ArcadeData = new DungeonSkills.Arcade.ArcadeState();
+
+        /// <summary>Raised when collections, bestiary or pets change stats (or just need saving).</summary>
+        public event Action ProgressChanged;
+        /// <summary>(title, detail) for level-up style announcements.</summary>
+        public event Action<string, string> Milestone;
+
+        public int CollectedCount(string id) => Collected.TryGetValue(id, out var n) ? n : 0;
+        public int KillCount(string id) => Kills.TryGetValue(id, out var n) ? n : 0;
+
+        public void RecordCollect(ItemDefinition item, int amount)
+        {
+            if (item == null || amount <= 0 || item.Category != ItemCategory.Material) return;
+            int before = CollectedCount(item.Id);
+            Collected[item.Id] = before + amount;
+            int t0 = Collections.Tier(item, before), t1 = Collections.Tier(item, before + amount);
+            if (t1 > t0)
+            {
+                int coins = 0;
+                for (int t = t0 + 1; t <= t1; t++) coins += Collections.CoinReward(item, t);
+                AddCoins(coins);
+                var (stat, per) = Collections.Reward(item);
+                Milestone?.Invoke($"COLLECTION: {item.DisplayName} {Collections.Roman(t1)}",
+                    $"+{per * (t1 - t0):0.#} {StatBlock.Name(stat)}   +{coins} coins");
+            }
+            ProgressChanged?.Invoke();
+        }
+
+        public void RecordKill(Enemies.EnemyDefinition def)
+        {
+            if (def == null) return;
+            int before = KillCount(def.Id);
+            Kills[def.Id] = before + 1;
+            int t0 = Bestiary.Tier(def, before), t1 = Bestiary.Tier(def, before + 1);
+            if (t1 > t0)
+                Milestone?.Invoke($"BESTIARY: {def.DisplayName} {Collections.Roman(t1)}",
+                    t1 == 1 ? "+1 Strength, +3 Health. Drop table revealed!" : "+1 Strength, +3 Health");
+            if (t1 > t0) ProgressChanged?.Invoke();
+        }
+
+        public OwnedPet ActivePet => string.IsNullOrEmpty(ActivePetId) ? null : PetList.Find(x => x.Id == ActivePetId);
+
+        public OwnedPet FindPet(string id) => PetList.Find(x => x.Id == id);
+
+        /// <summary>Hatches one egg from the Stash/bag. A duplicate feeds the existing pet. Returns the pet.</summary>
+        public OwnedPet HatchEgg(ItemDefinition egg, out bool duplicate)
+        {
+            duplicate = false;
+            var def = Pets.ForEgg(egg.Id);
+            if (def == null || !TakeItems(egg, 1)) return null;
+            var pet = FindPet(def.Id);
+            if (pet != null)
+            {
+                duplicate = true;
+                pet.Xp += Pets.DuplicateEggXp * (1 + (int)def.Rarity);
+            }
+            else
+            {
+                pet = new OwnedPet { Id = def.Id };
+                PetList.Add(pet);
+                if (ActivePet == null) ActivePetId = def.Id;
+            }
+            ProgressChanged?.Invoke();
+            return pet;
+        }
+
+        public void SetActivePet(string id)
+        {
+            ActivePetId = id;
+            ProgressChanged?.Invoke();
+        }
+
+        public void AddPetXp(int xp)
+        {
+            var pet = ActivePet;
+            if (pet == null || xp <= 0) return;
+            int before = pet.Level;
+            pet.Xp += xp;
+            int after = pet.Level;
+            if (after > before)
+            {
+                Milestone?.Invoke($"PET LEVEL UP: {pet.Def.Name} {after}", pet.Def.Perk);
+                ProgressChanged?.Invoke();
+            }
+        }
+
+        /// <summary>Permanent bonus stats from collections, bestiary and the active pet.</summary>
+        public StatBlock BonusStats()
+        {
+            var s = Collections.TotalStats(this);
+            s.Add(Bestiary.TotalStats(this));
+            var pet = ActivePet;
+            if (pet != null && pet.Def != null) s.Add(Pets.Stats(pet.Def, pet.Level));
+            return s;
+        }
+
+        public void NotifyProgressChanged() => ProgressChanged?.Invoke();
+
         /// <summary>Owned amount of an item across Stash, Run Bag and Pouch.</summary>
         public int Owned(ItemDefinition item) => Stash.Count(item) + RunBag.Count(item) + Pouch.Count(item);
 

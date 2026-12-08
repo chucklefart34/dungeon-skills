@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using DungeonSkills.Items;
+using DungeonSkills.Progression;
 using UnityEngine;
 
 namespace DungeonSkills.Core
@@ -13,7 +14,7 @@ namespace DungeonSkills.Core
     /// </summary>
     public static class SaveSystem
     {
-        public const int Version = 4;
+        public const int Version = 5;
 
         [Serializable]
         class SlotData
@@ -23,6 +24,13 @@ namespace DungeonSkills.Core
             public int Count;
             public string Prefix;
             public int Stars;
+        }
+
+        [Serializable]
+        class CountData
+        {
+            public string Id;
+            public int Count;
         }
 
         [Serializable]
@@ -37,6 +45,11 @@ namespace DungeonSkills.Core
             public string EquippedWeapon;
             public string Animal;
             public int BestHeat;
+            public List<CountData> Collected = new List<CountData>();
+            public List<CountData> Kills = new List<CountData>();
+            public List<OwnedPet> Pets = new List<OwnedPet>();
+            public string ActivePet;
+            public DungeonSkills.Arcade.ArcadeState Arcade;
             public List<SlotData> Stash = new List<SlotData>();
             public List<SlotData> Bag = new List<SlotData>();
             public List<SlotData> Pouch = new List<SlotData>();
@@ -60,8 +73,13 @@ namespace DungeonSkills.Core
                     SkillXp = (int[])p.SkillXp.Clone(),
                     EquippedWeapon = "",
                     Animal = p.Animal,
-                    BestHeat = p.BestHeat
+                    BestHeat = p.BestHeat,
+                    Pets = new List<OwnedPet>(p.PetList),
+                    ActivePet = p.ActivePetId ?? "",
+                    Arcade = p.ArcadeData
                 };
+                foreach (var kv in p.Collected) data.Collected.Add(new CountData { Id = kv.Key, Count = kv.Value });
+                foreach (var kv in p.Kills) data.Kills.Add(new CountData { Id = kv.Key, Count = kv.Value });
                 Write(p.Stash, data.Stash);
                 Write(p.RunBag, data.Bag);
                 Write(p.Pouch, data.Pouch);
@@ -97,6 +115,11 @@ namespace DungeonSkills.Core
                 p.LoadSkillXp(data.SkillXp);
                 p.Animal = data.Animal ?? "";
                 p.BestHeat = data.BestHeat;
+                if (data.Collected != null) foreach (var c in data.Collected) if (!string.IsNullOrEmpty(c.Id)) p.Collected[c.Id] = c.Count;
+                if (data.Kills != null) foreach (var c in data.Kills) if (!string.IsNullOrEmpty(c.Id)) p.Kills[c.Id] = c.Count;
+                if (data.Pets != null) foreach (var pet in data.Pets) if (pet != null && Pets.Get(pet.Id) != null) p.PetList.Add(pet);
+                p.ActivePetId = string.IsNullOrEmpty(data.ActivePet) ? null : data.ActivePet;
+                if (data.Arcade != null) p.ArcadeData = data.Arcade;
                 // Saves from before the gear update stored a single equipped weapon id.
                 if (!string.IsNullOrEmpty(data.EquippedWeapon) && p.Equipment[0] == null)
                 {
@@ -104,6 +127,10 @@ namespace DungeonSkills.Core
                     if (old != null && old.IsWeapon) p.Equipment.Set(0, new ItemStack(old, 1, "sharp"));
                 }
                 if (data.Version < 4) MigrateUpgradeTiers(p, data.Tiers);
+                if (data.Version < 5)
+                    p.PendingNotice = (p.PendingNotice != null ? p.PendingNotice + "\n\n" : "") +
+                        "Big update! The skill cap is now 50 and levels take longer, so your levels were recalculated from your XP (no XP was lost). " +
+                        "New: the Frozen Depths (Dungeoneering 8), Collections & Bestiary (B), Pets (P) and the Arcade in the hub.";
                 interruptedRun = data.InRun;
                 return true;
             }

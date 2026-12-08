@@ -162,7 +162,7 @@ namespace DungeonSkills.UI
             _abilityText.supportRichText = true;
             var hint = UiFactory.MakeRect("Hint", safe, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(36f, -166f), new Vector2(1300f, 40f));
             _hint = UiFactory.Label(hint, "HintText",
-                "WASD move   Click/J attack   Space dodge   Q ability   E use   I bag   K skills   C stats   Wheel zoom   F2 touch",
+                "WASD move   Click/J attack   Space dodge   Q ability   E use   I bag   K skills   C stats   B collections   P pets   F2 touch",
                 19, TextAnchor.UpperLeft, new Color(1f, 1f, 1f, 0.5f));
 
             var prompt = UiFactory.MakeRect("Prompt", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 150f), new Vector2(1000f, 60f));
@@ -213,6 +213,8 @@ namespace DungeonSkills.UI
             _bagText = MenuTile("Bag", UiIcon.Bag, 0, () => { if (InventoryPanel.Instance != null) InventoryPanel.Instance.Toggle(); });
             MenuTile("Skills", UiIcon.Skills, 1, () => { if (SkillsPanel.Instance != null) SkillsPanel.Instance.Toggle(); });
             MenuTile("Stats", UiIcon.Stats, 2, () => { if (StatsPanel.Instance != null) StatsPanel.Instance.Toggle(); });
+            MenuTile("Collect", UiIcon.Book, 3, () => { if (CollectionsPanel.Instance != null) CollectionsPanel.Instance.Toggle(); });
+            MenuTile("Pets", UiIcon.Pet, 4, () => { if (PetsPanel.Instance != null) PetsPanel.Instance.Toggle(); });
 
             // Skill XP "action bar" (bottom centre, above the prompt).
             var xp = UiFactory.MakeRect("SkillXp", safe, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 220f), new Vector2(640f, 56f));
@@ -253,6 +255,9 @@ namespace DungeonSkills.UI
             ForgePanel.Create(canvas);
             SkillsPanel.Create(canvas);
             StatsPanel.Create(canvas);
+            CollectionsPanel.Create(canvas);
+            PetsPanel.Create(canvas);
+            ArcadePanel.Create(canvas);
             RunSetupPanel.Create(canvas);
             AnimalSelectPanel.Create(canvas);
             ModalDialog.Create(canvas);
@@ -471,6 +476,10 @@ namespace DungeonSkills.UI
                 SkillsPanel.Instance.Open();
             if (!GameInput.UIBlocking && GameInput.UIClosedFrame != Time.frameCount && GameInput.ToggleStatsPressed && StatsPanel.Instance != null)
                 StatsPanel.Instance.Open();
+            if (!GameInput.UIBlocking && GameInput.UIClosedFrame != Time.frameCount && GameInput.ToggleCollectionsPressed && CollectionsPanel.Instance != null)
+                CollectionsPanel.Instance.Open();
+            if (!GameInput.UIBlocking && GameInput.UIClosedFrame != Time.frameCount && GameInput.TogglePetsPressed && PetsPanel.Instance != null)
+                PetsPanel.Instance.Open();
 
             if (_toastTime > 0f)
             {

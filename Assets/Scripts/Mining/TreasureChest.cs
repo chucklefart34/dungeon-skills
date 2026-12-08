@@ -31,7 +31,7 @@ namespace DungeonSkills.Mining
             .Item("golem_helmet", 0.08f).Item("golem_boots", 0.08f).Item("crystal_helmet", 0.05f).Item("crystal_boots", 0.05f)
             .Item("crystal_rapier", 0.06f).Item("gilded_cutlass", 0.06f).Item("vampiric_fang", 0.04f).Item("crystal_pickaxe", 0.04f)
             .Item("gilded_helmet", 0.05f).Item("gilded_chest", 0.03f).Item("gilded_boots", 0.05f).Item("beetle_chest", 0.04f)
-            .Item("prismatic_prism", 0.05f).Item("vampire_tooth", 0.05f)
+            .Item("prismatic_prism", 0.05f).Item("vampire_tooth", 0.05f).Item("pet_egg_golden", 0.01f)
             .Coins(40, 80);
 
         Transform _lid;
@@ -40,7 +40,22 @@ namespace DungeonSkills.Mining
         bool _opened, _ornate;
         float _openTime;
 
-        public static TreasureChest Spawn(Transform parent, Vector3 worldPos, float yaw, bool ornate)
+        public static readonly LootTable FrozenLoot = new LootTable()
+            .Item("frost_shard", 0.8f, 2, 4).Item("glacite_ore", 0.4f, 1, 3).Item("wolf_pelt", 0.3f, 1, 2).Item("iron_ore", 0.5f, 2, 4)
+            .Item("aurora_crystal", 0.06f).Item("frost_band", 0.05f).Item("snowflake_charm", 0.05f).Item("icicle_dagger", 0.04f)
+            .Item("frost_helmet", 0.03f).Item("frost_boots", 0.03f).Item("wolf_helmet", 0.03f).Item("wolf_boots", 0.03f)
+            .Item("pet_egg_frost", 0.008f)
+            .Coins(40, 90);
+
+        public static readonly LootTable FrozenOrnateLoot = new LootTable()
+            .Item("aurora_crystal", 1f, 1, 2).Item("glacite_ore", 1f, 2, 4).Item("permafrost_core", 0.4f).Item("frost_shard", 1f, 3, 6)
+            .Item("wolfclaw", 0.08f).Item("frostbite_saber", 0.06f).Item("glacial_greataxe", 0.03f).Item("glacite_pickaxe", 0.03f)
+            .Item("frost_chest", 0.06f).Item("wolf_chest", 0.06f).Item("aurora_helmet", 0.03f).Item("aurora_boots", 0.03f)
+            .Item("wolf_tooth_necklace", 0.06f).Item("aurora_charm", 0.03f)
+            .Item("pet_egg_frost", 0.04f)
+            .Coins(150, 300);
+
+        public static TreasureChest Spawn(Transform parent, Vector3 worldPos, float yaw, bool ornate, LootTable loot = null)
         {
             var go = new GameObject(ornate ? "OrnateChest" : "Chest");
             go.transform.SetParent(parent, false);
@@ -51,7 +66,7 @@ namespace DungeonSkills.Mining
 
             var chest = go.AddComponent<TreasureChest>();
             chest._ornate = ornate;
-            chest._loot = ornate ? OrnateLoot : WoodenLoot;
+            chest._loot = loot ?? (ornate ? OrnateLoot : WoodenLoot);
             SceneUtil.MeshObject("Base", BaseMesh(ornate), go.transform, Vector3.zero);
             chest._lid = new GameObject("LidPivot").transform;
             chest._lid.SetParent(go.transform, false);

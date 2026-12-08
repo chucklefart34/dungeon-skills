@@ -15,6 +15,8 @@ namespace DungeonSkills.Dungeon
         public Difficulty Difficulty = Difficulty.Normal;
         /// <summary>Heat level and its rolled curses (null = Heat 0).</summary>
         public HeatState Heat;
+        /// <summary>Which dungeon (chosen on the setup screen).</summary>
+        public DungeonDefinition Dungeon;
 
         public FocusInfo FocusData => FocusInfo.Get(Focus);
         public DifficultyInfo DifficultyData => DifficultyInfo.Get(Difficulty);

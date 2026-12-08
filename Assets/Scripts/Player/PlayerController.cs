@@ -97,6 +97,8 @@ namespace DungeonSkills.Player
         {
             if (profile == null) return;
             var gear = profile.GearStats(out var set);
+            gear.Add(profile.BonusStats());   // collections, bestiary and the active pet
+            if (PetFollower.Instance != null || profile.ActivePet != null) PetFollower.Sync(this, profile.ActivePet);
             var weapon = profile.EquippedWeapon;
             var tool = profile.EquippedTool;
             int combat = profile.SkillLevel(Progression.SkillType.Combat);

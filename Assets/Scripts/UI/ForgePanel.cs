@@ -256,6 +256,12 @@ namespace DungeonSkills.UI
             var p = Profile;
             var recipe = _selected;
             if (recipe == null) return;
+            if (!Progression.Collections.RecipeUnlocked(recipe, p, out string lockReason))
+            {
+                Sfx.Play(SfxId.Error);
+                Hud.Instance?.Toast(lockReason, 2.5f);
+                return;
+            }
             if (!p.HasRoomForGear)
             {
                 Sfx.Play(SfxId.Error);
@@ -321,10 +327,11 @@ namespace DungeonSkills.UI
 
             foreach (var row in _rows)
             {
-                bool afford = p.CanAfford(row.Recipe);
+                bool unlocked = Progression.Collections.RecipeUnlocked(row.Recipe, p, out _);
+                bool afford = unlocked && p.CanAfford(row.Recipe);
                 row.Bg.color = row.Recipe == _selected ? RowSelected : RowNormal;
                 var item = row.Recipe.Result;
-                row.Sub.text = (afford ? "<color=#9be38a>Can forge</color>" : "<color=#ff8f80>Missing materials</color>") +
+                row.Sub.text = (!unlocked ? "<color=#b9a8ff>Locked (collection)</color>" : afford ? "<color=#9be38a>Can forge</color>" : "<color=#ff8f80>Missing materials</color>") +
                                $"   <color=#8a8698>{item.Rarity} {item.TypeName.ToLowerInvariant()}</color>";
                 row.Icon.color = afford ? Color.white : new Color(1f, 1f, 1f, 0.55f);
             }
@@ -358,9 +365,11 @@ namespace DungeonSkills.UI
                 foreach (var s in inv.Stacks) if (s.Item == it) owns++;
             _dNote.text = owns > 0 ? $"You own {owns}. Notes: {14 + (int)it.Rarity * 5} on the anvil." : $"Notes on the anvil: {14 + (int)it.Rarity * 5}. Harder for rarer items.";
 
-            bool can = p.CanAfford(r) && p.HasRoomForGear;
+            bool recipeUnlocked = Progression.Collections.RecipeUnlocked(r, p, out string why);
+            bool can = recipeUnlocked && p.CanAfford(r) && p.HasRoomForGear;
             _dButton.GetComponent<Image>().color = can ? Theme.Good : Theme.Disabled;
-            _dButtonLabel.text = can ? "Forge" : !p.HasRoomForGear ? "No room" : "Need materials";
+            _dButtonLabel.text = !recipeUnlocked ? "Locked" : can ? "Forge" : !p.HasRoomForGear ? "No room" : "Need materials";
+            if (!recipeUnlocked) _dNote.text = $"<color=#b9a8ff>{why}</color>";
         }
 
         /// <summary>Stat lines at 1, 3 and 5 stars, plus a comparison with what's equipped in that slot.</summary>

@@ -48,6 +48,9 @@ namespace DungeonSkills.Items
             R("vampiric_fang", RecipeCategory.Weapons, 300, M("bat_wing", 20), M("slime_core", 3), M("prismatic_shard", 1)),
             R("cinderblade", RecipeCategory.Weapons, 600, M("cinder_shard", 12), M("iron_ore", 10), M("infernal_ember", 2)),
             R("executioner", RecipeCategory.Weapons, 700, M("golem_fragment", 8), M("gemheart", 1), M("void_essence", 2)),
+            R("frostbite_saber", RecipeCategory.Weapons, 500, M("frost_shard", 25), M("glacite_ore", 8)),
+            R("glacial_greataxe", RecipeCategory.Weapons, 1100, M("glacite_ore", 20), M("permafrost_core", 2), M("wolf_pelt", 10)),
+            R("aurora_blade", RecipeCategory.Weapons, 2600, M("aurora_crystal", 12), M("frozen_heart", 1), M("permafrost_core", 3)),
             R("infernal_greatsword", RecipeCategory.Weapons, 1500, M("hellstone", 3), M("infernal_ember", 6), M("abyssal_core", 1)),
 
             // Armour (sets: wear all three for the bonus)
@@ -81,6 +84,18 @@ namespace DungeonSkills.Items
             R("void_helmet", RecipeCategory.Armour, 480, M("void_essence", 2), M("prismatic_shard", 2), M("iron_ore", 8)),
             R("void_chest", RecipeCategory.Armour, 650, M("void_essence", 4), M("prismatic_shard", 3), M("golem_fragment", 4)),
             R("void_boots", RecipeCategory.Armour, 480, M("void_essence", 2), M("prismatic_shard", 2), M("bat_wing", 8)),
+            R("frost_helmet", RecipeCategory.Armour, 350, M("frost_shard", 20), M("glacite_ore", 4)),
+            R("frost_chest", RecipeCategory.Armour, 480, M("frost_shard", 30), M("glacite_ore", 6)),
+            R("frost_boots", RecipeCategory.Armour, 350, M("frost_shard", 20), M("glacite_ore", 4)),
+            R("wolf_helmet", RecipeCategory.Armour, 350, M("wolf_pelt", 10), M("frost_shard", 8)),
+            R("wolf_chest", RecipeCategory.Armour, 480, M("wolf_pelt", 16), M("frost_shard", 10)),
+            R("wolf_boots", RecipeCategory.Armour, 350, M("wolf_pelt", 10), M("frost_shard", 8)),
+            R("aurora_helmet", RecipeCategory.Armour, 900, M("aurora_crystal", 5), M("glacite_ore", 10)),
+            R("aurora_chest", RecipeCategory.Armour, 1300, M("aurora_crystal", 8), M("permafrost_core", 1), M("glacite_ore", 14)),
+            R("aurora_boots", RecipeCategory.Armour, 900, M("aurora_crystal", 5), M("glacite_ore", 10)),
+            R("glacier_helmet", RecipeCategory.Armour, 2200, M("frozen_heart", 1), M("permafrost_core", 3), M("aurora_crystal", 4)),
+            R("glacier_chest", RecipeCategory.Armour, 3000, M("frozen_heart", 2), M("permafrost_core", 4), M("aurora_crystal", 6)),
+            R("glacier_boots", RecipeCategory.Armour, 2200, M("frozen_heart", 1), M("permafrost_core", 3), M("aurora_crystal", 4)),
             R("infernal_helmet", RecipeCategory.Armour, 1100, M("hellstone", 2), M("infernal_ember", 3), M("cinder_shard", 10)),
             R("infernal_chest", RecipeCategory.Armour, 1500, M("hellstone", 3), M("infernal_ember", 5), M("abyssal_core", 1)),
             R("infernal_boots", RecipeCategory.Armour, 1100, M("hellstone", 2), M("infernal_ember", 3), M("cinder_shard", 10)),
@@ -100,6 +115,10 @@ namespace DungeonSkills.Items
             R("beetle_brooch", RecipeCategory.Charms, 80, M("beetle_carapace", 3), M("gold_nugget", 1)),
             R("vampire_tooth", RecipeCategory.Charms, 160, M("bat_wing", 12), M("slime_core", 2)),
             R("prismatic_prism", RecipeCategory.Charms, 220, M("prismatic_shard", 3), M("crystal_shard", 8)),
+            R("frost_band", RecipeCategory.Charms, 200, M("frost_shard", 15), M("glacite_ore", 2)),
+            R("snowflake_charm", RecipeCategory.Charms, 200, M("frost_shard", 15), M("wolf_pelt", 2)),
+            R("wolf_tooth_necklace", RecipeCategory.Charms, 400, M("wolf_pelt", 12), M("gold_nugget", 3)),
+            R("aurora_charm", RecipeCategory.Charms, 900, M("aurora_crystal", 6), M("prismatic_shard", 3)),
             R("titan_ring", RecipeCategory.Charms, 500, M("gemheart", 1), M("golem_fragment", 6), M("gold_nugget", 3)),
 
             // Tools
@@ -109,6 +128,8 @@ namespace DungeonSkills.Items
             R("gilded_pickaxe", RecipeCategory.Tools, 250, M("gold_nugget", 3), M("prismatic_shard", 1), M("golem_fragment", 3)),
             R("crystal_pickaxe", RecipeCategory.Tools, 200, M("crystal_shard", 12), M("prismatic_shard", 1), M("iron_ore", 4)),
             R("voidsteel_pickaxe", RecipeCategory.Tools, 550, M("void_essence", 2), M("gold_nugget", 5)),
+            R("glacite_pickaxe", RecipeCategory.Tools, 900, M("glacite_ore", 16), M("permafrost_core", 1)),
+            R("aurora_pickaxe", RecipeCategory.Tools, 2400, M("aurora_crystal", 10), M("frozen_heart", 1), M("glacite_ore", 10)),
             R("infernal_pickaxe", RecipeCategory.Tools, 1300, M("hellstone", 2), M("infernal_ember", 4), M("gold_nugget", 6)),
         };
 

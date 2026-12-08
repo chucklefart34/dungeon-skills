@@ -43,10 +43,28 @@ namespace DungeonSkills.Mining
             Loot = new LootTable().Item("gold_nugget", 1f, 1, 2).Item("iron_ore", 0.5f, 1, 2).Item("gold_ring", 0.03f)
         };
 
+        public static readonly OreNodeDefinition Glacite = new OreNodeDefinition
+        {
+            Id = "glacite", DisplayName = "Glacite Deposit", Hits = 6, MinDepth = 1, RequiredLevel = SkillInfo.GlaciteLevel, Xp = 60f, Rock = PaletteColor.WolfGrey, Ore = PaletteColor.Ice,
+            Loot = new LootTable().Item("glacite_ore", 1f, 2, 3).Item("frost_shard", 0.5f, 1, 2).Item("geode_charm", 0.01f).Item("pet_egg_rock", 0.003f)
+        };
+
+        public static readonly OreNodeDefinition Aurora = new OreNodeDefinition
+        {
+            Id = "aurora", DisplayName = "Aurora Vein", Hits = 8, MinDepth = 3, RequiredLevel = SkillInfo.AuroraLevel, Xp = 120f, Rock = PaletteColor.IceDeep, Ore = PaletteColor.Portal,
+            Loot = new LootTable().Item("aurora_crystal", 1f, 1, 2).Item("glacite_ore", 0.6f, 1, 2).Item("permafrost_core", 0.05f).Item("pet_egg_rock", 0.006f)
+        };
+
+        public static readonly OreNodeDefinition IceCluster = new OreNodeDefinition
+        {
+            Id = "ice", DisplayName = "Ice Cluster", Hits = 4, Crystal = true, Xp = 30f, Ore = PaletteColor.Frost,
+            Loot = new LootTable().Item("frost_shard", 1f, 2, 4).Item("aurora_crystal", 0.05f)
+        };
+
         public static readonly OreNodeDefinition CrystalCluster = new OreNodeDefinition
         {
             Id = "crystal", DisplayName = "Crystal Cluster", Hits = 3, Crystal = true, Xp = 10f, Ore = PaletteColor.Crystal,
-            Loot = new LootTable().Item("crystal_shard", 1f, 2, 3).Item("prismatic_shard", 0.08f)
+            Loot = new LootTable().Item("crystal_shard", 1f, 2, 3).Item("prismatic_shard", 0.08f).Item("pet_egg_rock", 0.002f)
         };
     }
 

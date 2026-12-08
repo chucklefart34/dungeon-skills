@@ -205,6 +205,33 @@ namespace DungeonSkills.Visual
             return b.ToMesh("Signpost");
         });
 
+        /// <summary>A chunky arcade cabinet (the screen is a separate glowing mesh).</summary>
+        public static Mesh ArcadeMachine() => Cached("arcade", () =>
+        {
+            var b = new MeshBuilder();
+            b.Box(new Vector3(0f, 0.55f, 0f), new Vector3(0.95f, 1.1f, 0.75f), PaletteColor.PortalDeep, PaletteColor.Portal);
+            // Control panel sloping forward.
+            b.SetTransform(new Vector3(0f, 1.15f, 0.25f), Quaternion.Euler(25f, 0f, 0f));
+            b.Box(Vector3.zero, new Vector3(0.95f, 0.12f, 0.45f), PaletteColor.Black);
+            b.Box(new Vector3(-0.2f, 0.12f, 0f), new Vector3(0.06f, 0.18f, 0.06f), PaletteColor.MetalDark);
+            b.Blob(new Vector3(-0.2f, 0.24f, 0f), Vector3.one * 0.07f, PaletteColor.FlowerRed, 3, 0.05f);
+            b.Blob(new Vector3(0.12f, 0.08f, 0.05f), Vector3.one * 0.05f, PaletteColor.FlowerYellow, 4, 0.05f);
+            b.Blob(new Vector3(0.26f, 0.08f, -0.03f), Vector3.one * 0.05f, PaletteColor.Crystal, 5, 0.05f);
+            b.ResetTransform();
+            // Upper cabinet and marquee.
+            b.Box(new Vector3(0f, 1.65f, -0.12f), new Vector3(0.95f, 0.9f, 0.5f), PaletteColor.PortalDeep);
+            b.Box(new Vector3(0f, 2.2f, -0.05f), new Vector3(1.05f, 0.25f, 0.65f), PaletteColor.Portal);
+            return b.ToMesh("Arcade");
+        });
+
+        public static Mesh ArcadeScreen() => Cached("arcadescreen", () =>
+        {
+            var b = new MeshBuilder();
+            b.Box(new Vector3(0f, 1.66f, 0.14f), new Vector3(0.75f, 0.6f, 0.04f), PaletteColor.Crystal);
+            b.Box(new Vector3(0f, 2.2f, 0.28f), new Vector3(0.85f, 0.14f, 0.02f), PaletteColor.FlowerYellow);
+            return b.ToMesh("ArcadeScreen");
+        });
+
         /// <summary>A grassy burrow with a little doorway and a sign: where you switch animals.</summary>
         public static Mesh AnimalDen() => Cached("den", () =>
         {

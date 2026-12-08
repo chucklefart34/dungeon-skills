@@ -72,6 +72,14 @@ namespace DungeonSkills.Items
                 "A flame that never goes out. Drops at Heat 5 and above.");
             Add("hellstone", "Hellstone", Rarity.Legendary, IconShape.Chunk, PaletteColor.Black, PaletteColor.Ember, 450,
                 "Molten rock from the hottest depths. Drops at Heat 8 and above.");
+            // ---------------- Frozen Depths materials
+            Add("frost_shard", "Frost Shard", Rarity.Common, IconShape.Gem, PaletteColor.Ice, PaletteColor.Frost, 12, "Never melts. Common in the Frozen Depths.");
+            Add("wolf_pelt", "Wolf Pelt", Rarity.Uncommon, IconShape.Wing, PaletteColor.WolfGrey, PaletteColor.Snow, 20, "Thick and warm. Dropped by Snow Wolves.");
+            Add("glacite_ore", "Glacite Ore", Rarity.Uncommon, IconShape.Chunk, PaletteColor.Ice, PaletteColor.IceDeep, 28, "Blue ore mined in the Frozen Depths (Mining 14).");
+            Add("aurora_crystal", "Aurora Crystal", Rarity.Rare, IconShape.Gem, PaletteColor.Portal, PaletteColor.Frost, 90, "Shimmers with every colour of the northern lights (Mining 20).");
+            Add("permafrost_core", "Permafrost Core", Rarity.Epic, IconShape.Orb, PaletteColor.IceDeep, PaletteColor.Frost, 220, "The frozen heart of an Ice Golem.");
+            Add("frozen_heart", "Frozen Heart", Rarity.Legendary, IconShape.Orb, PaletteColor.Frost, PaletteColor.IceDeep, 900, "Dropped by the Glacier Titan. Powers the best frost gear.");
+
             Add("gemheart", "Gemheart", Rarity.Epic, IconShape.Gem, PaletteColor.Hurt, PaletteColor.Gold, 150,
                 "The core of a Gemheart Golem. Required for the finest forge work.");
 
@@ -147,6 +155,20 @@ namespace DungeonSkills.Items
             Weapon("abyssal_reaper", "Abyssal Reaper", Rarity.Legendary, "SCYTHE", PaletteColor.Black, PaletteColor.PortalDeep, 1000, 1.4f,
                 new StatBlock { Damage = 56, Strength = 35, CritDamage = 45 }, "Drops only on Nightmare.", WeaponSpecial.Execute);
 
+            // ---------------- Frozen Depths weapons
+            Weapon("icicle_dagger", "Icicle Dagger", Rarity.Uncommon, "DAGGER", PaletteColor.IceDeep, PaletteColor.Ice, 140, 0.85f,
+                new StatBlock { Damage = 34, AttackSpeed = 30, CritChance = 10 }, "Drops from Frost Sprites.", WeaponSpecial.Frostbite);
+            Weapon("wolfclaw", "Wolfclaw", Rarity.Rare, "GAUNTLET", PaletteColor.WolfGrey, PaletteColor.Snow, 260, 1.05f,
+                new StatBlock { Damage = 44, Strength = 20, Speed = 8 }, "Drops from Snow Wolves.", WeaponSpecial.Lifesteal);
+            Weapon("frostbite_saber", "Frostbite Saber", Rarity.Rare, "SWORD", PaletteColor.IceDeep, PaletteColor.Frost, 320, 1.1f,
+                new StatBlock { Damage = 50, CritDamage = 30, Strength = 10 }, "Every cut chills to the bone.", WeaponSpecial.Frostbite);
+            Weapon("glacial_greataxe", "Glacial Greataxe", Rarity.Epic, "AXE", PaletteColor.WolfGrey, PaletteColor.Ice, 650, 1.35f,
+                new StatBlock { Damage = 72, Strength = 45, AttackSpeed = -15 }, "Heavy enough to stop a glacier.", WeaponSpecial.Frostbite);
+            Weapon("titans_maul", "Titan's Maul", Rarity.Legendary, "HAMMER", PaletteColor.IceDeep, PaletteColor.Frost, 1600, 1.5f,
+                new StatBlock { Damage = 88, Strength = 60, Defense = 30, AttackSpeed = -20 }, "Drops from the Glacier Titan.", WeaponSpecial.Execute);
+            Weapon("aurora_blade", "Aurora Blade", Rarity.Legendary, "SWORD", PaletteColor.IceDeep, PaletteColor.Portal, 1800, 1.25f,
+                new StatBlock { Damage = 80, CritChance = 20, CritDamage = 80 }, "Forged from the northern lights.", WeaponSpecial.Frostbite);
+
             // ---------------- Pickaxes (tool slot)
             Gear("old_pickaxe", "Old Pickaxe", Rarity.Common, EquipSlot.Tool, "PICKAXE", null, IconShape.Pickaxe, PaletteColor.Wood, PaletteColor.MetalDark, 5,
                 new StatBlock { MiningSpeed = 0 }, "Chipped, but it still works.").BladeColor = PaletteColor.MetalDark;
@@ -160,6 +182,10 @@ namespace DungeonSkills.Items
                 new StatBlock { MiningSpeed = 75, MiningFortune = 20 }, "Rings with every strike.").BladeColor = PaletteColor.Crystal;
             Gear("infernal_pickaxe", "Infernal Pickaxe", Rarity.Legendary, EquipSlot.Tool, "PICKAXE", null, IconShape.Pickaxe, PaletteColor.Black, PaletteColor.Ember, 900,
                 new StatBlock { MiningSpeed = 200, MiningFortune = 50, MagicFind = 5 }, "Melts through stone.").BladeColor = PaletteColor.Ember;
+            Gear("glacite_pickaxe", "Glacite Pickaxe", Rarity.Epic, EquipSlot.Tool, "PICKAXE", null, IconShape.Pickaxe, PaletteColor.WolfGrey, PaletteColor.Ice, 600,
+                new StatBlock { MiningSpeed = 160, MiningFortune = 40 }, "Cold steel for cold stone.").BladeColor = PaletteColor.Ice;
+            Gear("aurora_pickaxe", "Aurora Pickaxe", Rarity.Legendary, EquipSlot.Tool, "PICKAXE", null, IconShape.Pickaxe, PaletteColor.IceDeep, PaletteColor.Portal, 1500,
+                new StatBlock { MiningSpeed = 240, MiningFortune = 70, MagicFind = 8 }, "Every swing leaves a ribbon of light.").BladeColor = PaletteColor.Portal;
             Gear("voidsteel_pickaxe", "Voidsteel Pickaxe", Rarity.Epic, EquipSlot.Tool, "PICKAXE", null, IconShape.Pickaxe, PaletteColor.ShellDark, PaletteColor.Portal, 400,
                 new StatBlock { MiningSpeed = 140, MiningFortune = 30 }, "Stone parts before it.").BladeColor = PaletteColor.Portal;
 
@@ -210,6 +236,32 @@ namespace DungeonSkills.Items
                 new StatBlock { Defense = 35, Strength = 20, Health = 30, CritDamage = 20 }, new StatBlock { Defense = 60, Strength = 30, Health = 60, CritDamage = 30 }, new StatBlock { Defense = 30, Strength = 18, Speed = 10, CritDamage = 15 }
             });
 
+            ArmorPiece("frost", "Frostguard", Rarity.Rare, PaletteColor.Ice, 250, new[]
+            {
+                new StatBlock { Defense = 35, Health = 25 }, new StatBlock { Defense = 60, Health = 45 }, new StatBlock { Defense = 30, Health = 20, Speed = 4 }
+            });
+            ArmorPiece("wolf", "Wolfpelt", Rarity.Rare, PaletteColor.WolfGrey, 250, new[]
+            {
+                new StatBlock { Defense = 20, Strength = 12, CritChance = 3 }, new StatBlock { Defense = 35, Strength = 18, CritChance = 4 }, new StatBlock { Defense = 18, Speed = 10, Strength = 8 }
+            });
+            ArmorPiece("aurora", "Aurora", Rarity.Epic, PaletteColor.Portal, 600, new[]
+            {
+                new StatBlock { Defense = 35, MagicFind = 5, CritDamage = 20 }, new StatBlock { Defense = 55, MagicFind = 6, CritDamage = 30, CritChance = 5 }, new StatBlock { Defense = 30, MagicFind = 4, Speed = 8 }
+            });
+            ArmorPiece("glacier", "Glacier Titan", Rarity.Legendary, PaletteColor.Frost, 1400, new[]
+            {
+                new StatBlock { Defense = 70, Health = 60, Strength = 20 }, new StatBlock { Defense = 110, Health = 110, Strength = 30 }, new StatBlock { Defense = 60, Health = 50, Strength = 18, Speed = 6 }
+            });
+
+            // ---------------- Pet eggs (hatch them in the Pets menu)
+            Egg("pet_egg_slime", "Slime Egg", Rarity.Uncommon, PaletteColor.Slime, PaletteColor.SlimeDark, "Wobbles. A rare drop from slimes.");
+            Egg("pet_egg_bat", "Bat Egg", Rarity.Rare, PaletteColor.ShellDark, PaletteColor.Hurt, "Hangs upside down. A rare drop from bats.");
+            Egg("pet_egg_rock", "Rock Egg", Rarity.Rare, PaletteColor.Stone, PaletteColor.Crystal, "Found inside ore. Is it even alive?");
+            Egg("pet_egg_golden", "Golden Egg", Rarity.Epic, PaletteColor.Gold, PaletteColor.FlowerYellow, "Rarely found in ornate chests and the Arcade.");
+            Egg("pet_egg_frost", "Frost Egg", Rarity.Epic, PaletteColor.Ice, PaletteColor.Frost, "Cold to the touch. Found in the Frozen Depths.");
+            Egg("pet_egg_ember", "Ember Egg", Rarity.Legendary, PaletteColor.Ember, PaletteColor.Hurt, "Hatches only in fire. Drops at Heat 5+.");
+            Egg("pet_egg_titan", "Titan Egg", Rarity.Legendary, PaletteColor.IceDeep, PaletteColor.Frost, "A rare drop from the Glacier Titan.");
+
             // ---------------- Accessories
             Gear("lucky_clover", "Lucky Clover", Rarity.Common, EquipSlot.Accessory, "ACCESSORY", null, IconShape.Charm, PaletteColor.Leaf, PaletteColor.LeafLight, 20,
                 new StatBlock { MagicFind = 3 }, "Four leaves, as it should be.");
@@ -239,7 +291,19 @@ namespace DungeonSkills.Items
             Charm("titan_ring", "Titan Ring", Rarity.Epic, IconShape.Ring, PaletteColor.StoneDark, PaletteColor.Gold, 300, new StatBlock { Health = 40, Defense = 25, Strength = 10 }, "Forged around a Gemheart.");
             Charm("ember_heart", "Ember Heart", Rarity.Rare, IconShape.Charm, PaletteColor.Hurt, PaletteColor.Ember, 160, new StatBlock { Strength = 12, CritDamage = 12 }, "Drops only in Heated dungeons.");
             Charm("hellfire_sigil", "Hellfire Sigil", Rarity.Legendary, IconShape.Charm, PaletteColor.Black, PaletteColor.Ember, 900, new StatBlock { Strength = 25, CritDamage = 30, CritChance = 5 }, "Drops only at Heat 8+.");
+            Charm("frost_band", "Frost Band", Rarity.Uncommon, IconShape.Ring, PaletteColor.Ice, PaletteColor.Frost, 90, new StatBlock { Defense = 15, Health = 15 }, "Cool and calming.");
+            Charm("snowflake_charm", "Snowflake Charm", Rarity.Uncommon, IconShape.Charm, PaletteColor.Snow, PaletteColor.Frost, 90, new StatBlock { Speed = 10, MagicFind = 3 }, "No two are the same.");
+            Charm("wolf_tooth_necklace", "Wolf Tooth Necklace", Rarity.Rare, IconShape.Charm, PaletteColor.Cream, PaletteColor.WolfGrey, 200, new StatBlock { Strength = 15, CritChance = 4 }, "Proof of the hunt.");
+            Charm("aurora_charm", "Aurora Charm", Rarity.Epic, IconShape.Gem, PaletteColor.Portal, PaletteColor.Frost, 450, new StatBlock { MagicFind = 10, CritDamage = 20 }, "Dances with light.");
+            Charm("frozen_heart_amulet", "Frozen Heart Amulet", Rarity.Legendary, IconShape.Charm, PaletteColor.Frost, PaletteColor.IceDeep, 1500, new StatBlock { Health = 80, Defense = 40, Strength = 20 }, "Drops from the Glacier Titan.");
             Charm("abyssal_eye", "Abyssal Eye", Rarity.Legendary, IconShape.Ring, PaletteColor.Black, PaletteColor.Portal, 900, new StatBlock { MagicFind = 15, CritChance = 5 }, "Drops only on Nightmare. It's watching.");
+        }
+
+        static void Egg(string id, string name, Rarity rarity, PaletteColor color, PaletteColor accent, string description)
+        {
+            var d = Add(id, name, rarity, IconShape.Egg, color, accent, 50 * (1 + (int)rarity * (int)rarity), description + " Hatch it in the Pets menu (P).");
+            d.Category = ItemCategory.PetEgg;
+            d.MaxStack = 16;
         }
 
         static string SpecialText(WeaponSpecial s)
@@ -249,6 +313,7 @@ namespace DungeonSkills.Items
                 case WeaponSpecial.Lifesteal: return "Ability: Lifesteal. Melee hits heal you for 6% of the damage dealt.";
                 case WeaponSpecial.Burn: return "Ability: Burn. Melee hits set enemies on fire (3 ticks of 12% damage).";
                 case WeaponSpecial.Execute: return "Ability: Execute. +75% damage to enemies under 30% health.";
+                case WeaponSpecial.Frostbite: return "Ability: Frostbite. Melee hits slow enemies by 40% for 2 seconds.";
                 default: return null;
             }
         }

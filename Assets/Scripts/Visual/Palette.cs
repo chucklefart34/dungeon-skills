@@ -19,7 +19,8 @@ namespace DungeonSkills.Visual
         FlowerYellow, FlowerPurple, Ember, Moss, Slime,
         SlimeDark, Shell, ShellDark, Hurt, Copper,
         IronOre, FurBrown, FurLight, Pink, ShellGreen, TurtleSkin,
-        Beak, Feather, FeatherGrey
+        Beak, Feather, FeatherGrey,
+        Ice, IceDeep, Snow, SnowShade, Frost, WolfGrey
     }
 
     public static class Palette
@@ -38,7 +39,8 @@ namespace DungeonSkills.Visual
             "#F3D24C", "#B47BE0", "#FF8A3D", "#6E8F3A", "#7BD860",
             "#3F9E4A", "#4C3B6E", "#2D2446", "#FF5A5A", "#D2783C",
             "#E0CDB4", "#A97B56", "#EEE2CF", "#F2A7B5", "#5E7F3E", "#9DB36A",
-            "#F2A23A", "#F3F1EA", "#B9BDC4"
+            "#F2A23A", "#F3F1EA", "#B9BDC4",
+            "#9FD8EE", "#4E8FC2", "#EEF4F8", "#BFD0DE", "#C8F4FF", "#8C96A6"
         };
 
         static Texture2D _texture;
